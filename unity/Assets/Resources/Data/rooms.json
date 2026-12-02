@@ -841,7 +841,7 @@
         "delay": 0
        },
        {
-        "enemy": "bee",
+        "enemy": "poisonJelly",
         "side": "left",
         "delay": 600
        },
@@ -871,7 +871,7 @@
         "delay": 1200
        },
        {
-        "enemy": "bee",
+        "enemy": "poisonJelly",
         "side": "left",
         "delay": 1500
        }
@@ -968,7 +968,7 @@
         "delay": 1200
        },
        {
-        "enemy": "bee",
+        "enemy": "poisonJelly",
         "side": "left",
         "delay": 1500
        },
@@ -2057,6 +2057,1479 @@
        },
        {
         "enemy": "sandworm",
+        "side": "right",
+        "delay": 60400
+       }
+      ],
+      "timeout": 0
+     }
+    ]
+   ]
+  },
+  {
+   "id": "pierWalk",
+   "name": "木棧道",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 1900,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "features": {
+    "water": [
+     {
+      "x0": 1300,
+      "x1": 1500
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 700
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 2400
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "parrotDeck",
+   "name": "海盜甲板",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 15784120,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "tidePool",
+   "name": "潮池",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 13164784,
+   "features": {
+    "water": [
+     {
+      "x0": 300,
+      "x1": 700
+     },
+     {
+      "x0": 1300,
+      "x1": 1700
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 2400
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "wreckYard",
+   "name": "沉船堆",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 14207160,
+   "features": {
+    "water": [
+     {
+      "x0": 1400,
+      "x1": 1800
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitKing",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1500
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2800
+       }
+      ],
+      "timeout": 24000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitKing",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1500
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 2800
+       }
+      ],
+      "timeout": 24000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "octopusPier",
+   "name": "章魚棧橋",
+   "scene": "harborDock",
+   "kind": "boss",
+   "width": 1600,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 12110048,
+   "features": {
+    "water": [
+     {
+      "x0": 1150,
+      "x1": 1600
+     },
+     {
+      "x0": 0,
+      "x1": 250
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "dockOctopus",
+        "side": "right",
+        "delay": 800
+       }
+      ],
+      "timeout": 0
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 20000
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 40000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 60000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 60400
+       }
+      ],
+      "timeout": 0
+     }
+    ]
+   ]
+  },
+  {
+   "id": "crystalGallery",
+   "name": "水晶迴廊",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 1900,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 2400
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1000
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1300
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "boneCrypt",
+   "name": "地下骨窟",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 1800,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 12634336,
+   "features": {
+    "dark": {
+     "vision": 0.42
+    }
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 700
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1500
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 700
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 2000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2800
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "frostLake",
+   "name": "冰湖",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 13691128,
+   "features": {
+    "ice": [
+     {
+      "x0": 500,
+      "x1": 1500
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "kingsTunnel",
+   "name": "舊王都地道",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 11581656,
+   "features": {
+    "dark": {
+     "vision": 0.48
+    },
+    "ice": [
+     {
+      "x0": 1200,
+      "x1": 1600
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 1400
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "knightGate",
+   "name": "騎士之門",
+   "scene": "iceCave",
+   "kind": "boss",
+   "width": 1600,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 13160680,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonKnight",
+        "side": "right",
+        "delay": 800
+       }
+      ],
+      "timeout": 0
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 20000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 20400
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 40000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 60000
+       },
+       {
+        "enemy": "iceBat",
         "side": "right",
         "delay": 60400
        }

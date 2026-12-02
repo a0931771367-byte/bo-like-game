@@ -109,9 +109,9 @@ export const ROOM_AFFIXES: RoomAffixDef[] = [
   { id: 'rush', name: '急襲', desc: '波次間隔減半，敵人 HP -20%', effect: { kind: 'rush', waveTimeoutMult: 0.5, hpMult: 0.8 } },
 ];
 
-/** 精英怪：金色輪廓、放大、一個詞綴。第 1 章關閉，第 2 章 15%，第 3 章 25%。 */
+/** 精英怪：金色輪廓、放大、一個詞綴。第 1 章關閉，第 2 章 15%，第 3 章 25%，第 4 章 28%，第 5 章 30%（12/2）。 */
 export const ELITE: EliteRules = {
-  chanceByChapterOrder: [0, 0.15, 0.25],
+  chanceByChapterOrder: [0, 0.15, 0.25, 0.28, 0.3],
   hpMult: 2.5,
   atkMult: 1.4,
   sizeMult: 1.3,

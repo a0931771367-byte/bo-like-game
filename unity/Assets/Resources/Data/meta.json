@@ -204,7 +204,9 @@
   "chanceByChapterOrder": [
    0,
    0.15,
-   0.25
+   0.25,
+   0.28,
+   0.3
   ],
   "hpMult": 2.5,
   "atkMult": 1.4,

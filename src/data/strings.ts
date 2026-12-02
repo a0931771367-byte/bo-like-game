@@ -120,7 +120,6 @@ export const STRINGS: Record<string, string> = {
   'card.set': '套裝：{name}',
   'card.setHint': '同一位 Boss 的 2 張卡一起裝備時生效',
   'card.slotsFull': '卡片格已滿，先卸下一張',
-  'card.soon': '效果即將推出',
   'card.owned': '已取得',
   'card.equipped': '裝備中',
   'card.maxStars': '已滿星',
@@ -149,6 +148,17 @@ export const STRINGS: Record<string, string> = {
   'hint.crab': '沙蟹正面有硬殼，繞到背後打',
   'hint.guardianBeam': '紅線是雷射預告，用閃避穿過去',
   'hint.guardianQuake': '石像砸地時跳起來躲震波',
+  'hint.hermit': '寄居蟹縮進殼裡了，繞到背後打，或用擊飛技能破殼',
+  'hint.parrotBomb': '地上的紅圈是炸彈落點，離開紅圈',
+  'hint.tentacle': '水面冒泡，觸手要伸出來了；觸手橫掃時跳起來躲',
+  'hint.water': '水裡走得慢，盡量在木板上打',
+  'hint.octopusSlam': '紅區是觸手拍地的位置，跳起來躲震波',
+  'hint.octopusInk': '噴墨會讓畫面變暗，用閃避穿過去',
+  'hint.skeleton': '骷髏兵散架後會再站起來，打碎骨堆',
+  'hint.iceSpirit': '碰到冰霧會變慢，先閃開',
+  'hint.ice': '冰面會滑，提早放開方向',
+  'hint.dark': '好暗，注意敵人身上的紅色預警',
+  'hint.knightCharge': '紅線是騎士的衝鋒路線，用閃避穿過去；撞牆後是攻擊時機',
 
   // ---- 通用 ----
   'common.ok': '好',
@@ -166,4 +176,6 @@ export const BOSS_LINES: Record<string, { enter: string; die: string }> = {
   wolfLord: { enter: '嗷嗚——！', die: '嗚……' },
   treant: { enter: '誰……在吵……我的……睡眠……', die: '……霧……散了……' },
   ruinGuardian: { enter: '……闖入者……退下……', die: '……封印……已破……' },
+  dockOctopus: { enter: '（海水翻湧，八條觸手拍上棧橋）', die: '（大章魚吐出一塊刻字的船板，沉回海裡）' },
+  skeletonKnight: { enter: '……王都……不許……通過……', die: '……我……想起來了……' },
 };
