@@ -59,9 +59,12 @@ BACKGROUNDS = {  # room bg key -> layer folder(s), later folders override earlie
 }
 FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'batch6-chapter3/fx', 'batch9-chapter4/fx', 'batch10-chapter5/fx',
            'batch7-later-classes/artificer/fx', 'batch7-later-classes/priest/fx', 'batch7-later-classes/assassin/fx']
+PORTRAITS = ('batch13-missing-art/portraits', {'swordsman': 'swordsman', 'mage': 'mage', 'ranger': 'archer', 'artificer': 'merchant', 'priest': 'acolyte', 'assassin': 'thief'})
+PICKUPS = 'batch12-pickups'   # 48 px icons; the @2x files are the ones imported, under the plain name
+BOSS_BG = {'chapter3_boss': ('batch13-missing-art/bg_chapter3_boss/bg_chapter3_boss.png', 'chapter3')}  # one painting + the chapter's ground
 ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items', 'batch9-chapter4/items', 'batch10-chapter5/items']
 UI_DIR = 'batch3-ui'
-RUN_FIX = {'swordsman': 'batch11-run-fix/swordsman'}  # class id -> folder with the redrawn run frames + anims_run.json
+RUN_FIX = {'swordsman': 'batch11-run-fix/swordsman', 'mage': 'batch11-run-fix/mage'}  # class id -> folder with the redrawn run frames + anims_run.json
 BG_SCALE = {'L0_sky': 0.5, 'L1_mid': 0.5, 'L2_near': 0.5, 'L3_ground': 1.0, 'L4_fg_top': 0.5, 'L4_fg_bottom': 0.5}
 
 
@@ -272,6 +275,29 @@ def main():
     done.append(f'fx {copy_pngs(src, FX_DIRS, "fx")}')
     done.append(f'items {copy_pngs(src, ITEM_DIRS, "items")}')
     if import_ui(src, manifest): done.append('ui')
+    # HUD portraits per class (art names -> game ids), over the batch 3 swordsman one.
+    pd = os.path.join(src, PORTRAITS[0])
+    if os.path.isdir(pd):
+        for art, cid in PORTRAITS[1].items():
+            f = os.path.join(pd, f'portrait_{art}.png')
+            if os.path.isfile(f):
+                save(Image.open(f).convert('RGBA'), 'ui', f'portrait_{cid}.png')
+        done.append('portraits')
+    kd = os.path.join(src, PICKUPS)
+    if os.path.isdir(kd):
+        for f in sorted(os.listdir(kd)):
+            if f.endswith('@2x.png'):
+                save(Image.open(os.path.join(kd, f)).convert('RGBA'), 'items', f.replace('@2x', ''))
+        done.append('pickups')
+    for key, (painting, ground_from) in BOSS_BG.items():
+        f = os.path.join(src, painting)
+        if os.path.isfile(f) and ground_from in manifest['bg']:
+            im = Image.open(f).convert('RGB')
+            save(im, 'bg', key, 'L0_sky.png')
+            shutil.copyfile(os.path.join(OUT, 'bg', ground_from, 'L3_ground.png'), os.path.join(OUT, 'bg', key, 'L3_ground.png'))
+            # Drawn for a 1080-high frame; the game view is 720 high.
+            manifest['bg'][key] = {'L0_sky': {'w': round(im.width / 1.5, 1), 'h': round(im.height / 1.5, 1)}, 'L3_ground': manifest['bg'][ground_from]['L3_ground']}
+            done.append('bg ' + key)
     os.makedirs(OUT, exist_ok=True)
     json.dump(manifest, open(mpath, 'w'), indent=1, ensure_ascii=False)
     print('\n'.join(done))

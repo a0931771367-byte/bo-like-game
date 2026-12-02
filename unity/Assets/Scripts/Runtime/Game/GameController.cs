@@ -443,7 +443,7 @@ namespace BoLike.Game
             switch (run.Chapter.id)
             {
                 case "grassland": return new ChapterProps { chest = "item_chest", checkpoint = "item_checkpoint_lantern", barrel = "item_stump_barrel" };
-                case "mistForest": return new ChapterProps { chest = "item_chest_vine", checkpoint = "item_checkpoint_lantern" };
+                case "mistForest": return new ChapterProps { chest = "item_chest_vine", checkpoint = "item_checkpoint_lantern", barrel = "item_mist_keg" };
                 case "desertRuins": return new ChapterProps { chest = "item_chest_sand", checkpoint = "item_checkpoint_obelisk", barrel = "item_clay_urn" };
             }
             return null;

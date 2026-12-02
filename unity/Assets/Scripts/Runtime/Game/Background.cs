@@ -83,6 +83,7 @@ namespace BoLike.Game
             switch (folder)
             {
                 case "chapter2": groundH = 480f; groundTop = 500f; soil = new Color(0.07f, 0.12f, 0.13f); break;
+                case "chapter3_boss":
                 case "chapter3": groundH = 620f; groundTop = 538f; soil = new Color(0.3f, 0.16f, 0.08f); break;
                 // 船塢: the deck is the top 14% of the painting, the rest is the water under the pier.
                 case "chapter4": groundH = 849f; groundTop = 500f; soil = new Color(0.55f, 0.5f, 0.38f); break;

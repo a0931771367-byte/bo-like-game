@@ -20,6 +20,7 @@ namespace BoLike.Game
             public float age, flyT = -1;
             public bool auto, taken;
             public Vector3 rest, flyFrom;
+            public SpriteRenderer icon; public Sprite baseSprite, shineSprite;
         }
 
         Transform lootRoot;
@@ -56,7 +57,7 @@ namespace BoLike.Game
                 {
                     var b = new Breakable { x = xs[i], y = World.LanePx, index = i };
                     world.Breakables.Add(b);
-                    const float heightPx = 92;
+                    const float heightPx = 94; // about two thirds of a hero's height
                     var go = new GameObject("Barrel");
                     go.transform.SetParent(lootRoot, false);
                     go.transform.position = Space.ToWorld(b.x, World.LanePx - 6) + new Vector3(0, heightPx / 2 * Space.Scale, 0);
@@ -193,11 +194,21 @@ namespace BoLike.Game
                 Part(SpriteBank.Circle, 42, Colors.Rgb(color, 1f), order + 1);
                 Part(SpriteBank.Circle, 16, Colors.Rgb(0xffffff, 0.9f), order + 2).transform.localPosition = new Vector3(-0.04f, 0.05f, 0);
             }
+            // Painted icon (batch 12) over a soft glow; its "_shine" frame flashes every second or so. Orb when the art is missing.
+            SpriteRenderer shineSr = null; Sprite baseSprite = null, shineSprite = null;
+            void Icon(string name, int color)
+            {
+                baseSprite = FinalArt.Item(name);
+                if (baseSprite == null) { Orb(color); return; }
+                Part(SpriteBank.SoftCircle, 92, Colors.Rgb(color, 0.5f), order);
+                shineSr = Part(baseSprite, 54, Color.white, order + 1);
+                shineSprite = FinalArt.Item(name + "_shine");
+            }
             switch (kind)
             {
-                case LootKind.Heal: Orb(0x5fe36a); break;
-                case LootKind.Sp: Orb(0x4aa8ff); break;
-                case LootKind.Stardust: Orb(0xffe08a); break;
+                case LootKind.Heal: Icon("pickup_hp", 0xff7a8a); break;
+                case LootKind.Sp: Icon("pickup_sp", 0x4aa8ff); break;
+                case LootKind.Stardust: Icon("pickup_stardust", 0xffe08a); break;
                 case LootKind.Potion:
                     var pot = FinalArt.Item("item_potion_hp");
                     if (pot != null) { Part(SpriteBank.SoftCircle, 70, Colors.Rgb(0xff6b6b, 0.4f), order); Part(pot, 64, Color.white, order + 1); }
@@ -210,6 +221,7 @@ namespace BoLike.Game
                     break;
             }
             var pk = new Pickup { kind = kind, x = x, tr = go.transform, auto = auto || roomCleared };
+            pk.icon = shineSr; pk.baseSprite = baseSprite; pk.shineSprite = shineSprite;
             pk.rest = Space.ToWorld(x, World.LanePx) + new Vector3(0, 34 * Space.Scale, 0);
             go.transform.position = pk.rest;
             if (kind == LootKind.Gem) gemSourceOf[pk] = gemSource;
@@ -274,6 +286,7 @@ namespace BoLike.Game
             {
                 var pk = pickups[i];
                 pk.age += dt;
+                if (pk.icon != null && pk.shineSprite != null) pk.icon.sprite = pk.age % 1.1f > 0.92f ? pk.shineSprite : pk.baseSprite;
                 if (!pk.taken)
                 {
                     // A short hop out of the barrel, then it bobs on the lane until somebody walks over it.

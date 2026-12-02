@@ -199,7 +199,7 @@ namespace BoLike.Editor
             if (world?.Player != null)
             {
                 world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
-                if (!bossSpawned && tag != "run" && tag != "full" && t > seconds * 0.55)
+                if (!bossSpawned && tag == "" && t > seconds * 0.55)
                 {
                     // Drop the chapter's boss in so its frames get captured without playing the whole stage.
                     bossSpawned = true;
@@ -208,8 +208,16 @@ namespace BoLike.Editor
                     world.SpawnEnemy(BoLike.Data.GameDb.Enemy(boss), world.Player.x + 330, world.Player.y);
                 }
                 // Loot check: break the room's barrels early and drop one gem so the pickups and the counter get captured.
+                // -shotTag loot: one of every pickup laid out in front of the hero, who stands still.
+                if (tag == "loot" && lootShown == 0 && t > 1.6)
+                {
+                    lootShown = 1;
+                    int k = 0;
+                    foreach (LootKind kind in Enum.GetValues(typeof(LootKind)))
+                        Call("SpawnPickup", kind, world.Player.x + 110 + 85 * k++, false, kind == LootKind.Gem ? 2 : 0);
+                }
                 // Timed a moment before a capture so the flying pieces and the gem on the ground are in the picture.
-                if (tag != "run" && tag != "full" && lootShown == 0 && t > 3.0 && nextShot - now < 0.12)
+                if (tag == "" && lootShown == 0 && t > 3.0 && nextShot - now < 0.12)
                 {
                     lootShown = 1;
                     foreach (var b in world.Breakables.ToArray()) world.BreakNear(b.x, b.y, 1);
@@ -228,6 +236,7 @@ namespace BoLike.Editor
                     float dx = near.x - world.Player.x, dy = near.y - world.Player.y;
                     move = new Vector2(Mathf.Abs(dx) > 95 ? Mathf.Sign(dx) : 0, Mathf.Abs(dy) > 14 ? -Mathf.Sign(dy) : 0);
                 }
+                if (tag == "loot") move = Vector2.zero;
                 GameInput.MoveOverride = move;
                 var kb = Keyboard.current;
                 if (kb != null)
