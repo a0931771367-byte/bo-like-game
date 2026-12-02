@@ -123,6 +123,45 @@ export interface ClassDef {
 export type EnemyBehavior = 'hopper' | 'melee' | 'lunger' | 'bossSlime' | 'flyer' | 'turret' | 'bossTreant'
   | 'burrower' | 'reviver' | 'crab' | 'bossGuardian';
 
+/**
+ * 第 4、5 章敵人的「目標行為」（design/09）。`behavior` 先填現有行為讓遊戲能跑（降級版），
+ * 程式部實作後把 `behavior` 換成 `ai.kind`。Unity 端 EnemyDef 尚無此欄位，Newtonsoft 會略過，不影響載入。
+ */
+export type EnemyAiSpec =
+  /** 寄居蟹：正面連續被打 `hideAfterHits` 下（2 秒內）縮殼 `hideMs`；縮殼時正面傷害 ×`hideFrontMult`，背面照常；
+   *  擊飛類攻擊（launch > 0）破殼：硬直 `brokenStunMs`、這段期間受傷 ×`brokenMult`。縮殼冷卻 `cooldown`。 */
+  | { kind: 'hermit'; hideAfterHits: number; hideMs: number; hideFrontMult: number; breakOnLaunch: boolean; brokenStunMs: number; brokenMult: number; cooldown: number; miniBoss?: boolean }
+  /** 海盜鸚鵡：在空中保持距離 `keepDist`，前搖後丟炸彈。炸彈拋物線 `flightMs` 落在「丟出瞬間玩家的 x」，
+   *  落點紅圈 `fuseMs` 後爆炸，左右各 `radius` px、`power` × ATK。單線：往左右走出紅圈或閃避。 */
+  | { kind: 'bomber'; keepDist: [number, number]; throwRange: number; flightMs: number; fuseMs: number; radius: number; power: number }
+  /** 觸手：只在房間 `features.water` 的 x 區間出現。冒泡 `bubbleMs` → 伸出 `emergeMs` → 前搖（windup）→ 橫掃
+   *  `reach` px、`power` × ATK（跳躍可閃）→ 潛回 `retreatMs`（無敵）→ 在離玩家最近的水面重新冒出。 */
+  | { kind: 'tentacle'; bubbleMs: number; emergeMs: number; reach: number; power: number; jumpable: boolean; retreatMs: number }
+  /** 冰靈：飄浮（bob）並保持距離，吐出慢速冰霧往前飄 `range` px；碰到 `power` × ATK 並減速（移速 ×`slow`，`slowMs`）。 */
+  | { kind: 'frostCaster'; keepDist: [number, number]; puffSpeed: number; range: number; radius: number; power: number; slow: number; slowMs: number }
+  /** 骷髏兵：沿用 reviver（骨堆＝繃帶堆）；另有 `blockChance` 機率正面舉盾 `blockMs`（正面傷害 ×`blockFrontMult`）；
+   *  聖屬性擊殺不留骨堆。 */
+  | { kind: 'skeleton'; blockChance: number; blockMs: number; blockFrontMult: number; holyNoRevive: boolean }
+  /** 布丁變體：普攻命中附加狀態。poison：每秒 `dpsAtk` × ATK；slow：移速 ×`mult`。 */
+  | { kind: 'hopperStatus'; status: 'poison' | 'slow'; ms: number; dpsAtk?: number; mult?: number }
+  /** 船塢大章魚：拍地（紅區寬 `zoneWidth` 落在玩家 x，`windup` 後砸下並放震波，跳躍可躲）＋噴墨（直線
+   *  `range` px，閃避可穿過；命中後畫面柔邊圓形遮罩變暗 `darkMs`，光圈半徑 `visionRadius` × 畫面高）。 */
+  | { kind: 'bossOctopus'; slam: { windup: number; zoneWidth: number; power: number; shockRadius: number }; ink: { windup: number; sprayMs: number; range: number; power: number; darkMs: number; visionRadius: number } }
+  /** 骷髏騎士：衝鋒（前搖 `windup` 紅線，橫衝 `distance` px，閃避可穿過；撞牆硬直 `wallStaggerMs`）＋砸地
+   *  （前搖紅區，前方 `reach` px 冒冰刺，跳躍或後撤可躲）。美術沒有揮砍格，近身也用砸地。 */
+  | { kind: 'bossKnight'; charge: { windup: number; distance: number; speedMult: number; power: number; wallStaggerMs: number }; slam: { windup: number; reach: number; power: number } };
+
+/** 房間地形（第 4、5 章）。遊戲改為單線左右移動（罐子 12/2 定案），地形一律是地面上的 x 區間；`dark` 為整間黑暗房。 */
+export interface RoomFeatures {
+  /** 水面區：踩入移速 ×0.7，觸手只從這裡出現。 */
+  water?: { x0: number; x1: number }[];
+  /** 滑冰面：慣性滑行（停止輸入後滑 0.4 秒）。 */
+  ice?: { x0: number; x1: number }[];
+  /** 黑暗房：全螢幕暗角＋主角周圍光圈，光圈半徑 = `vision` × 畫面高；不蓋 HUD 與攻擊鍵。
+   *  敵人的紅色預警（紅圈、紅線、預警格外光暈）、飛行道具與冰霧一律畫在暗角之上，光圈外也看得到。 */
+  dark?: { vision: number };
+}
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -156,7 +195,9 @@ export interface EnemyDef {
   /** turret only: projectiles per volley (default 1). */
   volley?: number;
   /** Boss only: scripted phases. `at` is the HP fraction that triggers the phase. */
-  phases?: { at: number; action: 'petrify' | 'summon' | 'enrage'; duration?: number; spawn?: string[]; mult?: number }[];
+  phases?: { at: number; action: 'petrify' | 'summon' | 'enrage' | 'submerge'; duration?: number; spawn?: string[]; mult?: number; dark?: boolean }[];
+  /** 第 4、5 章的目標行為與參數（見 EnemyAiSpec）。 */
+  ai?: EnemyAiSpec;
 }
 
 export interface SpawnDef {
@@ -310,6 +351,8 @@ export interface RoomDef {
   tint?: number;
   /** The seed picks one wave set per visit; each set is one full room. */
   waveSets: RoomWaveDef[][];
+  /** 第 4、5 章地形（水面、滑冰、黑暗）。 */
+  features?: RoomFeatures;
 }
 
 export interface UnlockDef {
@@ -385,6 +428,8 @@ export interface ChapterDef {
   /** AudioManager music / ambience keys for the exploration rooms; absent = chapter 1's. */
   music?: string;
   ambience?: string;
+  /** 章節道具的美術鍵（Final/items/…）：寶箱、可破壞桶、檢查點、章節寶石。 */
+  props?: { chest: string; barrel: string; checkpoint: string; gem: string };
 }
 
 export interface RunStageDef {

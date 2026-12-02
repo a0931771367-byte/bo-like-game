@@ -1,0 +1,273 @@
+using System;
+using System.IO;
+using System.Reflection;
+using BoLike.Game;
+using BoLike.Sim;
+using BoLike.Systems;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace BoLike.Editor
+{
+    /// <summary>
+    /// Plays a stage by itself and saves screenshots, so art changes can be checked from the terminal:
+    ///   Unity -projectPath unity -executeMethod BoLike.Editor.ShotRunner.Run -shotClass swordsman -shotStage 1-1 -shotSeconds 20
+    /// Pictures go to Builds/shots/. The player's save file is copied before the run and put back afterwards.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class ShotRunner
+    {
+        const string Key = "BoLike.ShotRunner";
+        const string OutDir = "Builds/shots";
+        static double t0, nextShot, nextTap;
+        static int shot;
+        static GameController gc;
+        static int lootShown;
+        static string cls, stage, tag;
+        static float seconds;
+        static bool started, bossSpawned;
+        static int segment;
+
+        static ShotRunner()
+        {
+            if (SessionState.GetString(Key, "") == "") return;
+            EditorApplication.playModeStateChanged += OnState;
+            EditorApplication.update += Tick;
+        }
+
+        static string Arg(string name, string fallback)
+        {
+            var a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == name) return a[i + 1];
+            return fallback;
+        }
+
+        public static void Run()
+        {
+            Directory.CreateDirectory(OutDir);
+            string save = Path.Combine(Application.persistentDataPath, "save.json");
+            foreach (var f in Directory.Exists(Application.persistentDataPath) ? Directory.GetFiles(Application.persistentDataPath) : new string[0])
+                File.Copy(f, Path.Combine(OutDir, "savebackup_" + Path.GetFileName(f)), true);
+            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}");
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            EditorApplication.playModeStateChanged += OnState;
+            EditorApplication.update += Tick;
+            EditorApplication.EnterPlaymode();
+        }
+
+        static void OnState(PlayModeStateChange c)
+        {
+            Debug.Log($"[ShotRunner] state {c}");
+            if (c != PlayModeStateChange.EnteredEditMode || SessionState.GetString(Key, "") == "") return;
+            SessionState.SetString(Key, "");
+            // Put the save files back the way they were.
+            foreach (var f in Directory.GetFiles(OutDir, "savebackup_*"))
+            {
+                File.Copy(f, Path.Combine(Application.persistentDataPath, Path.GetFileName(f).Substring("savebackup_".Length)), true);
+                File.Delete(f);
+            }
+            EditorApplication.Exit(0);
+        }
+
+        /// <summary>Batch mode has no game view, so render the main camera into a texture (the uGUI overlay is not included).
+        /// Lets the capture run while the Mac is busy with another full-screen app.</summary>
+        static void CameraShot(string file)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32);
+            var prev = cam.targetTexture;
+            // Overlay canvases are not part of a camera render: hang them on the camera for this one frame so the HUD shows.
+            var moved = new System.Collections.Generic.List<(Canvas c, int order)>();
+            foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                moved.Add((c, c.sortingOrder));
+                c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f;
+                c.sortingOrder = Mathf.Min(32767, 32200 + c.sortingOrder);
+            }
+            Canvas.ForceUpdateCanvases();
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.targetTexture = prev;
+            foreach (var (c, order) in moved) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; }
+            var active = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(file, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        static int fullRoom;
+        static double resumeAt;
+        static double fullRoomAt;
+        static bool fullForced;
+        static T Field<T>(string name) => (T)typeof(GameController).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
+        static void Call(string name, params object[] args) => typeof(GameController).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, args);
+
+        /// <summary>
+        /// -shotTag full: plays the stage from its first room to the boss. Picks the first perk of every offer, walks to
+        /// the door, and reports each room. A room that takes too long has its monsters removed (logged as "forced") so the
+        /// run still reaches the later rooms; a room that then still does not end is reported as STUCK. True = segment over.
+        /// </summary>
+        static bool FullRun(World world, double now, double t)
+        {
+            var run = Field<RunState>("run");
+            bool finished = Field<bool>("finished");
+            var overlay = Field<GameObject>("overlay");
+            if (run.roomIndex != fullRoom)
+            {
+                fullRoom = run.roomIndex; fullRoomAt = now; fullForced = false;
+                Debug.Log($"[ShotRunner] FULL {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId} affix={run.AffixAt(fullRoom)} elite={run.EliteAt(fullRoom)} barrels={world.Breakables.Count} t={t:0}");
+            }
+            if (overlay != null)
+            {
+                var choices = Field<System.Collections.Generic.List<BoLike.Data.PerkDef>>("perkChoices");
+                if (choices != null && choices.Count > 0) { Call("PickPerk", choices[0]); return false; }
+                if (finished)
+                {
+                    Debug.Log($"[ShotRunner] FULL DONE {cls} {stage} rooms={run.roomsCleared}/{run.CombatRooms} boss={run.bossKilled} gems={GameController.GemCount(run.gemMask)} barrelPotions={run.barrelPotions} t={t:0}");
+                    CameraShot($"{OutDir}/full{cls}_{stage}_result.png");
+                    Time.timeScale = 1f;
+                    segment++; started = false; resumeAt = EditorApplication.timeSinceStartup + 1.0;
+                    Bootstrap.ToTitle();
+                    return true;
+                }
+                return false;
+            }
+            double inRoom = now - fullRoomAt;
+            bool cleared = Field<bool>("roomCleared");
+            if (!cleared && !fullForced && inRoom > (run.InBossRoom ? 45 : 30))
+            {
+                fullForced = true;
+                Debug.Log($"[ShotRunner] FULL forced room {fullRoom + 1}: alive={world.AliveEnemies} after {inRoom:0}s");
+            }
+            if (fullForced && !cleared) foreach (var e in world.Enemies.ToArray()) if (!e.dead && !e.Submerged) e.TakeHit(new HitInfo { damage = 99999 });
+            if (inRoom > 75 && !finished)
+            {
+                Debug.Log($"[ShotRunner] FULL STUCK {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId}: cleared={cleared} alive={world.AliveEnemies} pending={Field<int>("pendingSpawns")} doorOpen={Field<bool>("doorOpen")} wave={Field<int>("waveIndex")} px={world.Player.x:0} width={world.StageWidth:0} lock={world.LockRight:0} state={world.Player.state}");
+                foreach (var e in world.Enemies) if (!e.dead) Debug.Log($"[ShotRunner]   alive {e.def.id} x={e.x:0} state={e.state} submerged={e.Submerged} canBeHit={e.CanBeHit}");
+                CameraShot($"{OutDir}/full{cls}_{stage}_stuck.png");
+                Time.timeScale = 1f;
+                segment++; started = false; resumeAt = EditorApplication.timeSinceStartup + 1.0;
+                Bootstrap.ToTitle();
+                return true;
+            }
+            return false;
+        }
+
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying) return;
+            AudioListener.volume = 0f; // 罐子 12/2: automated runs are silent; this only lives in the batch process, not in his own Play sessions
+            var parts = SessionState.GetString(Key, "").Split('|');
+            if (parts.Length < 4) return;
+            double now = EditorApplication.timeSinceStartup;
+            if (!started)
+            {
+                if (Time.frameCount < 30) return;
+                if (segment > 0 && now < resumeAt) return; // let the title rebuild for a second
+                started = true;
+                // -shotClass / -shotStage take comma lists: one segment per pair, played one after another.
+                var cl = parts[0].Split(','); var sl = parts[1].Split(',');
+                if (segment >= Mathf.Max(cl.Length, sl.Length)) { GameInput.MoveOverride = null; EditorApplication.ExitPlaymode(); return; }
+                cls = cl[Mathf.Min(segment, cl.Length - 1)]; stage = sl[Mathf.Min(segment, sl.Length - 1)];
+                seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false; lootShown = 0;
+                foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                    if (c.name == "Title") UnityEngine.Object.Destroy(c.gameObject);
+                gc = GameController.Launch(cls, stage, 12345);
+                Debug.Log($"[ShotRunner] launched {cls} {stage}");
+                t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
+                fullRoom = -1; fullForced = false; if (tag == "full") Time.timeScale = 2.5f;
+                return;
+            }
+            double t = now - t0;
+            // Story scenes block the stage: press their skip button.
+            foreach (var btn in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None))
+            {
+                var label = btn.GetComponentInChildren<UnityEngine.UI.Text>();
+                if (label != null && label.text == "跳過") btn.onClick.Invoke();
+            }
+            var world = (World)typeof(GameController).GetField("world", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
+            if (tag == "full" && world?.Player != null && FullRun(world, now, t)) return;
+            if (world?.Player != null)
+            {
+                world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
+                if (!bossSpawned && tag == "" && t > seconds * 0.55)
+                {
+                    // Drop the chapter's boss in so its frames get captured without playing the whole stage.
+                    bossSpawned = true;
+                    string boss = stage.StartsWith("mist") || stage.StartsWith("2") ? "treant" : stage.StartsWith("desert") ? "ruinGuardian" : stage.StartsWith("harbor") ? "dockOctopus" : stage.StartsWith("ice") ? "skeletonKnight" : "jellyKing";
+                    foreach (var e in world.Enemies.ToArray()) if (!e.dead) e.TakeHit(new HitInfo { damage = 99999 });
+                    world.SpawnEnemy(BoLike.Data.GameDb.Enemy(boss), world.Player.x + 330, world.Player.y);
+                }
+                // Loot check: break the room's barrels early and drop one gem so the pickups and the counter get captured.
+                // -shotTag loot: one of every pickup laid out in front of the hero, who stands still.
+                if (tag == "loot" && lootShown == 0 && t > 1.6)
+                {
+                    lootShown = 1;
+                    int k = 0;
+                    foreach (LootKind kind in Enum.GetValues(typeof(LootKind)))
+                        Call("SpawnPickup", kind, world.Player.x + 110 + 85 * k++, false, kind == LootKind.Gem ? 2 : 0);
+                }
+                // Timed a moment before a capture so the flying pieces and the gem on the ground are in the picture.
+                if (tag == "" && lootShown == 0 && t > 3.0 && nextShot - now < 0.12)
+                {
+                    lootShown = 1;
+                    foreach (var b in world.Breakables.ToArray()) world.BreakNear(b.x, b.y, 1);
+                }
+                else if (lootShown == 1 && t > 4.5 && nextShot - now < 0.3)
+                {
+                    lootShown = 2;
+                    typeof(GameController).GetMethod("DropGem", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, new object[] { 1, world.Player.x + 200 });
+                }
+                // Walk right, towards whatever is alive; stop next to it and swing.
+                Enemy near = null; float best = 1e9f;
+                if (tag != "run") foreach (var e in world.Enemies) if (!e.dead && Mathf.Abs(e.x - world.Player.x) < best) { best = Mathf.Abs(e.x - world.Player.x); near = e; }
+                Vector2 move = Vector2.right;
+                if (near != null)
+                {
+                    float dx = near.x - world.Player.x, dy = near.y - world.Player.y;
+                    move = new Vector2(Mathf.Abs(dx) > 95 ? Mathf.Sign(dx) : 0, Mathf.Abs(dy) > 14 ? -Mathf.Sign(dy) : 0);
+                }
+                if (tag == "loot") move = Vector2.zero;
+                GameInput.MoveOverride = move;
+                var kb = Keyboard.current;
+                if (kb != null)
+                {
+                    var st = new KeyboardState();
+                    if (move.x > 0) st.Press(UnityEngine.InputSystem.Key.D); if (move.x < 0) st.Press(UnityEngine.InputSystem.Key.A);
+                    if (move.y > 0) st.Press(UnityEngine.InputSystem.Key.W); if (move.y < 0) st.Press(UnityEngine.InputSystem.Key.S);
+                    InputSystem.QueueStateEvent(kb, st);
+                }
+                if (now >= nextTap)
+                {
+                    nextTap = now + (tag == "full" ? 0.11 : 0.28);
+                    int n = (int)(t / 0.28);
+                    if (near != null && best < 170) GameInput.Press(n % 23 == 22 ? GameAction.Skill0 : n % 37 == 36 ? GameAction.Skill1 : GameAction.Attack);
+                }
+            }
+            if (now >= nextShot)
+            {
+                nextShot = now + (tag == "run" ? 0.08 : tag == "full" ? 7.0 : t < 8 ? 0.83 : 1.7); // -shotTag run: a burst, to see the run cycle frame by frame
+                Debug.Log($"[ShotRunner] shot {shot} t={t:0.0} x={world?.Player?.x:0} state={world?.Player?.state} dt={Time.deltaTime:0.0000} frame={Time.frameCount}");
+                string file = $"{OutDir}/{tag}{cls}_{stage}_{shot++:00}.png";
+                if (Application.isBatchMode) CameraShot(file); // no game view in batch mode: world only, without the HUD
+                else ScreenCapture.CaptureScreenshot(file);
+            }
+            if (t > seconds)
+            {
+                if (tag == "full") Debug.Log($"[ShotRunner] FULL TIMEOUT {cls} {stage} after {t:0}s in room {fullRoom + 1}");
+                Time.timeScale = 1f;
+                segment++; started = false; resumeAt = EditorApplication.timeSinceStartup + 1.0;
+                Bootstrap.ToTitle();
+            }
+        }
+    }
+}

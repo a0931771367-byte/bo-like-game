@@ -42,11 +42,36 @@ namespace BoLike.Game
         static float EaseOutBack(float k) { const float c1 = 1.70158f, c3 = c1 + 1; return 1 + c3 * Mathf.Pow(k - 1, 3) + c1 * Mathf.Pow(k - 1, 2); }
         float R(float a, float b) => a + (float)rand.NextDouble() * (b - a);
 
-        FxItem Make(string name, Sprite sprite, float px, float py, int color, float alpha, int order, float duration, float delay = 0)
+        /// <summary>
+        /// World position of an effect. The sim gives one y with the height already taken off ("y - h / 2"), which is
+        /// right while the strip is drawn 1:1. On the final backgrounds the strip is drawn shallower, so the depth is
+        /// needed on its own: the acting fighter's (World.FxLane), else the nearest fighter the point could belong to.
+        /// </summary>
+        Vector3 At(float px, float py, float lane = float.NaN)
+        {
+            if (Space.LaneK >= 0.999f) return Space.ToWorld(px, py);
+            if (float.IsNaN(lane)) lane = world.FxLane;
+            if (float.IsNaN(lane))
+            {
+                float best = 220f;
+                lane = Mathf.Clamp(py, Units.GroundTopPx, Units.GroundBottomPx);
+                void Try(Fighter f)
+                {
+                    if (f == null || py > f.y + 12 || py < f.y - f.z - 260) return;
+                    float d = Mathf.Abs(f.x - px);
+                    if (d < best) { best = d; lane = f.y; }
+                }
+                Try(world.Player);
+                foreach (var e in world.Enemies) Try(e);
+            }
+            return Space.ToWorld(px, lane, lane - py);
+        }
+
+        FxItem Make(string name, Sprite sprite, float px, float py, int color, float alpha, int order, float duration, float delay = 0, float lane = float.NaN)
         {
             var go = new GameObject(name);
             go.transform.SetParent(root, false);
-            go.transform.position = Space.ToWorld(px, py);
+            go.transform.position = At(px, py, lane);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = Colors.Rgb(color, alpha);
@@ -59,15 +84,81 @@ namespace BoLike.Game
             return item;
         }
 
-        public void Number(float x, float y, string text, int color, bool big = false)
+        /// <summary>Damage numbers from the art department's digit sheets (batch 3): pop, hold, rise and fade in 0.55 s.</summary>
+        bool SheetNumber(float x, float y, string text, bool big, int color)
         {
+            string name = big ? "crit" : text.StartsWith("+") ? "heal" : "normal";
+            var sheet = FinalArt.Numbers(name);
+            if (sheet == null || string.IsNullOrEmpty(sheet.chars) || FinalArt.Ui("dmg_" + name) == null) return false;
+            foreach (char ch in text) if (sheet.chars.IndexOf(ch) < 0) return false;
             var go = new GameObject("Number");
             go.transform.SetParent(root, false);
-            go.transform.position = Space.ToWorld(x + R(-10, 10), y);
+            go.transform.position = At(x + R(-14, 14), y + R(-8, 4));
+            float cw = sheet.cell_w * sheet.scale, chh = sheet.cell_h * sheet.scale;
+            float hPx = big ? 58f : 42f;               // height of a digit on screen, game px
+            float adv = hPx * sheet.cell_w / sheet.cell_h * 0.74f; // digits overlap a little, like the art's mock-ups
+            // Damage the hero takes is red, poison purple; the sheets' own colours cover hits, crits and heals.
+            Color tint = color == Colors.Hp ? new Color(1f, 0.42f, 0.42f) : color == Colors.Poison ? new Color(0.82f, 0.6f, 1f)
+                : color == Colors.Guard ? new Color(0.7f, 0.88f, 1f) : Color.white;
+            var edges = new System.Collections.Generic.List<SpriteRenderer>();
+            var srs = new SpriteRenderer[text.Length];
+            for (int i = 0; i < text.Length; i++)
+            {
+                var cell = FinalArt.Cell("ui/dmg_" + name, new Rect(sheet.chars.IndexOf(text[i]) * cw, 0, cw, chh));
+                if (cell == null) { UnityEngine.Object.Destroy(go); return false; }
+                var d = new GameObject("D").AddComponent<SpriteRenderer>();
+                d.transform.SetParent(go.transform, false);
+                d.sprite = cell;
+                d.sortingOrder = Space.OrderFxText + i;
+                float k = hPx * Space.Scale / cell.bounds.size.y;
+                d.transform.localScale = new Vector3(k, k, 1);
+                d.transform.localPosition = new Vector3((i - (text.Length - 1) / 2f) * adv * Space.Scale, 0, 0);
+                srs[i] = d;
+                // Dark silhouettes behind each digit: a thick outline that stays readable on white rock or snow.
+                for (int e = 0; e < 4; e++)
+                {
+                    var o = new GameObject("E").AddComponent<SpriteRenderer>();
+                    o.transform.SetParent(d.transform, false);
+                    o.sprite = cell;
+                    o.sortingOrder = Space.OrderFxText - 1;
+                    o.color = new Color(0.07f, 0.04f, 0.1f, 1f);
+                    float off = 3.2f * Space.Scale / k;
+                    o.transform.localPosition = new Vector3(e == 0 ? off : e == 1 ? -off : 0, e == 2 ? off : e == 3 ? -off : 0, 0);
+                    edges.Add(o);
+                }
+            }
+            var item = go.AddComponent<FxItem>();
+            item.duration = 0.7f;
+            item.start = go.transform.position;
+            float popScale = big ? 1.55f : 1.25f;
+            item.tick = (it, k) =>
+            {
+                float pop = k < 0.16f ? Mathf.Lerp(0.6f, popScale, k / 0.16f) : Mathf.Lerp(popScale, 1f, Mathf.Clamp01((k - 0.16f) / 0.14f));
+                it.transform.localScale = Vector3.one * pop;
+                float rise = Mathf.Clamp01((k - 0.35f) / 0.65f);
+                it.transform.position = it.start + new Vector3(0, EaseOutCubic(rise) * 0.55f, 0);
+                var c = new Color(tint.r, tint.g, tint.b, 1 - rise * rise);
+                foreach (var d in srs) d.color = c;
+                foreach (var o in edges) o.color = new Color(0.07f, 0.04f, 0.1f, c.a);
+            };
+            return true;
+        }
+
+        public void Number(float x, float y, string text, int color, bool big = false) => Number(x, y, text, color, big, 0.9f, big ? 40f : 30f);
+
+        /// <summary>A pickup label ("海珍珠 1/3"): larger than a damage number and on screen longer, same dark outline.</summary>
+        public void Label(float x, float y, string text, int color) => Number(x, y, text, color, true, 1.7f, 50f, false);
+
+        void Number(float x, float y, string text, int color, bool big, float seconds, float sizePx, bool sheet = true)
+        {
+            if (sheet && SheetNumber(x, y, text, big, color)) return;
+            var go = new GameObject("Number");
+            go.transform.SetParent(root, false);
+            go.transform.position = At(x + R(-10, 10), y);
             var tm = go.AddComponent<TextMesh>();
             tm.font = UI.UiKit.Font;
             tm.fontSize = 64;
-            tm.characterSize = (big ? 38f : 26f) / 64f * 0.1f;
+            tm.characterSize = sizePx / 64f * 0.1f;
             tm.fontStyle = FontStyle.Bold;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
@@ -76,25 +167,41 @@ namespace BoLike.Game
             var mr = go.GetComponent<MeshRenderer>();
             mr.sortingOrder = Space.OrderFxText;
             mr.sharedMaterial = UI.UiKit.Font.material;
-            // Fake outline: a dark copy offset behind the text.
-            var shadow = UnityEngine.Object.Instantiate(go, go.transform);
-            UnityEngine.Object.Destroy(shadow.GetComponent<FxItem>());
-            shadow.transform.localPosition = new Vector3(0.02f, -0.02f, 0);
-            shadow.GetComponent<TextMesh>().color = Colors.Rgb(0x1a1020);
-            shadow.GetComponent<MeshRenderer>().sortingOrder = Space.OrderFxText - 1;
+            // Outline: four dark copies around the text, so pale colours (gold, guard blue) still read on bright art.
+            var edges = new TextMesh[4];
+            var shadows = new GameObject[4];
+            for (int e = 0; e < 4; e++)
+            {
+                // Cloned unparented, then attached: cloning into the original would copy the earlier shadows along, and
+                // those extra copies never faded (a black smudge stayed where the text had been).
+                var shadow = UnityEngine.Object.Instantiate(go);
+                shadows[e] = shadow;
+                edges[e] = shadow.GetComponent<TextMesh>();
+                edges[e].color = Colors.Rgb(0x1a1020);
+                shadow.GetComponent<MeshRenderer>().sortingOrder = Space.OrderFxText - 1;
+            }
+            for (int e = 0; e < 4; e++)
+            {
+                var shadow = shadows[e];
+                shadow.transform.SetParent(go.transform, false);
+                shadow.transform.localScale = Vector3.one;
+                float off = 0.028f * Mathf.Max(1f, sizePx / 40f);
+                shadow.transform.localPosition = new Vector3(e == 0 ? off : e == 1 ? -off : 0, e == 2 ? off : e == 3 ? -off : 0, 0);
+            }
             var item = go.AddComponent<FxItem>();
             item.text = tm;
-            item.duration = 0.9f;
+            item.duration = seconds;
             item.start = go.transform.position;
             float popScale = big ? 1.4f : 1.15f;
             item.tick = (it, k) =>
             {
                 float pop = Mathf.Lerp(popScale, 1f, Mathf.Clamp01(k / 0.13f));
                 it.transform.localScale = Vector3.one * pop;
-                float rise = Mathf.Clamp01((k - 0.28f) / 0.72f);
+                float hold = seconds > 1f ? 0.6f : 0.28f;
+                float rise = Mathf.Clamp01((k - hold) / (1f - hold));
                 it.transform.position = it.start + new Vector3(0, EaseOutCubic(rise) * 0.7f, 0);
                 var c = tm.color; c.a = 1 - rise; tm.color = c;
-                var sc = shadow.GetComponent<TextMesh>(); var cc = sc.color; cc.a = 1 - rise; sc.color = cc;
+                foreach (var sc in edges) { var cc = sc.color; cc.a = 1 - rise; sc.color = cc; }
             };
         }
 
@@ -120,16 +227,39 @@ namespace BoLike.Game
             flash.tick = (o, k) => { o.transform.localScale = Vector3.one * r0 * Mathf.Lerp(1, 1.8f, k); var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
         }
 
+        /// <summary>The swordsman's painted slash arcs (batch 1: slashA/B/C, four frames each, additive), one per combo step.</summary>
+        bool FinalSlash(float x, float y, int facing, float radius, float depthY)
+        {
+            var p = world.Player;
+            if (p == null || p.cls.id != "swordsman" || world.FxLane != p.y || FinalArt.Class(p.cls.id) == null) return false;
+            string set = "slash" + "ABC"[Mathf.Clamp(p.state == FighterState.Attack ? p.combo : 2, 0, 2)];
+            var frames = new Sprite[4];
+            for (int i = 0; i < 4; i++) { frames[i] = FinalArt.Fx($"{set}_{i}"); if (frames[i] == null) return false; }
+            var it = Make("Slash", frames[0], x, y, 0xffffff, 1f, Space.Order(depthY) + 2, 0.2f, 0, depthY);
+            it.sr.sharedMaterial = FinalArt.Additive;
+            // Drawn at the hero's scale; a wider hit box gets a wider arc.
+            float px = 3f * FinalArt.HeroH / 382f * Mathf.Clamp(radius / 110f, 0.85f, 1.5f);
+            float k = px * Space.Scale * frames[0].pixelsPerUnit / 3f;
+            it.transform.localScale = new Vector3(k * facing, k, 1);
+            it.tick = (o, t) =>
+            {
+                o.sr.sprite = frames[Mathf.Min(3, (int)(t * 4))];
+                var c = o.sr.color; c.a = t < 0.6f ? 1f : 1 - (t - 0.6f) / 0.4f; o.sr.color = c;
+            };
+            return true;
+        }
+
         public void Slash(float x, float y, int facing, int color, float radius, float depthY)
         {
-            var it = Make("Slash", SpriteBank.Arc, x, y, color, 0.9f, Space.Order(depthY) + 1, 0.16f);
+            if (FinalSlash(x, y, facing, radius, depthY)) return;
+            var it = Make("Slash", SpriteBank.Arc, x, y, color, 0.9f, Space.Order(depthY) + 1, 0.16f, 0, depthY);
             it.transform.localScale = new Vector3(radius / 64f * facing, radius / 64f, 1);
             it.tick = (o, k) => { var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
         }
 
         public void Ring(float x, float y, float radius, int color, float depthY)
         {
-            var it = Make("Ring", SpriteBank.Ring, x, y, color, 0.8f, Space.Order(depthY), 0.36f);
+            var it = Make("Ring", SpriteBank.Ring, x, y, color, 0.8f, Space.Order(depthY), 0.36f, 0, depthY);
             it.tick = (o, k) =>
             {
                 float e = EaseOutCubic(k);
@@ -143,7 +273,7 @@ namespace BoLike.Game
         {
             var r = Make("Pillar", SpriteBank.Pixel, x, y, color, 0.9f, Space.Order(y) + 2, 0.26f);
             r.transform.localScale = new Vector3(26 / 4f, 520 / 4f, 1);
-            r.transform.position = Space.ToWorld(x, y - 260);
+            r.transform.position = At(x, y) + new Vector3(0, 260 * Space.Scale, 0);
             r.tick = (o, k) => { o.transform.localScale = new Vector3(26 / 4f * Mathf.Lerp(1, 0.3f, k), 520 / 4f, 1); var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
             var g = Make("PillarGlow", SpriteBank.SoftCircle, x, y, color, 0.6f, Space.Order(y) + 1, 0.26f);
             g.transform.localScale = new Vector3(140 / 64f, 46 / 64f, 1);
@@ -175,8 +305,11 @@ namespace BoLike.Game
             if (!views.TryGetValue(f, out var v) || v.Body.sprite == null) return;
             int tint = f is Player p ? p.cls.accent : 0xffffff;
             var it = Make("Ghost", v.Body.sprite, f.x, f.y - f.z, tint, 0.45f, Space.Order(f.y) - 1, 0.26f);
-            it.transform.rotation = v.View.rotation;
-            it.transform.localScale = new Vector3(v.BodyScale * f.facing, v.BodyScale, 1);
+            // Copy the body's world transform so the copy matches a rolling / squashed / re-pivoted sprite exactly.
+            var bt = v.Body.transform;
+            it.transform.position = new Vector3(bt.position.x, bt.position.y, it.transform.position.z);
+            it.transform.rotation = bt.rotation;
+            it.transform.localScale = bt.lossyScale;
             it.sr.material = SpriteBank.FlashMaterial;
             var mpb = new MaterialPropertyBlock();
             mpb.SetFloat("_Flash", 1f);
@@ -200,6 +333,26 @@ namespace BoLike.Game
         }
 
         public void Banner(string text, int color = 0xffffff, int size = 64) => hud.Banner(text, color, size);
+
+        public void Lob(float x0, float y0, float z0, float x1, float y1, float ms, string sprite)
+        {
+            var go = new GameObject("Lob");
+            go.transform.SetParent(root, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = FinalArt.Fx(sprite) ?? SpriteBank.Circle;
+            sr.sortingOrder = Space.OrderFx;
+            float size = 46f * Space.Scale / Mathf.Max(0.01f, sr.sprite.bounds.size.y);
+            go.transform.localScale = new Vector3(size, size, 1);
+            var item = go.AddComponent<FxItem>();
+            item.duration = Mathf.Max(0.05f, ms / 1000f);
+            item.tick = (it, k) =>
+            {
+                float z = z0 * (1 - k) + 4 * 110f * k * (1 - k); // from the thrower's height, over an arc, to the ground
+                it.transform.position = Space.ToWorld(Mathf.Lerp(x0, x1, k), Mathf.Lerp(y0, y1, k), z + 14);
+                it.transform.rotation = Quaternion.Euler(0, 0, -k * 400f);
+            };
+            item.tick(item, 0);
+        }
 
         public void Shake(float ms, float intensity) => cam.Shake(ms / 1000f, intensity);
     }

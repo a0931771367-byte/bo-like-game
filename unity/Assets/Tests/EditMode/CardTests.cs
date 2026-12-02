@@ -14,7 +14,7 @@ namespace BoLike.Tests
         [Test]
         public void EveryCardBelongsToABossWithOneSignature()
         {
-            Assert.AreEqual(12, GameDb.Cards.Count);
+            Assert.AreEqual(20, GameDb.Cards.Count);
             foreach (var boss in GameDb.Cards.Select(c => c.boss).Distinct())
             {
                 Assert.IsTrue(GameDb.Enemy(boss).boss, $"{boss} is not a boss");

@@ -13,7 +13,7 @@
   "class.swordsman.blurb": "耐打、好上手。靠連段與裂甲斬正面硬碰。",
   "class.mage.blurb": "站遠一點。火球、冰矛、落雷，先手就是防守。",
   "class.archer.blurb": "邊退邊射。箭雨清小怪，擊退箭保距離。",
-  "hint.move": "左手搖桿移動，可以上下走位",
+  "hint.move": "左手搖桿左右移動，看到紅色預警就閃避",
   "hint.attack": "連按攻擊打出連段，第三下會擊飛",
   "hint.skill": "技能鈕放技能，看 SP 夠不夠",
   "hint.skillPoint": "升級了！點技能鈕旁的 + 分配技能點",
@@ -69,6 +69,12 @@
   "settings.devUnlockAll": "開發者：全部解鎖（封測用）",
   "chapter.pick": "選擇目的地",
   "chapter.locked": "打倒 {boss} 後開放",
+  "gem.item_sea_pearl": "海珍珠",
+  "gem.item_ice_shard": "冰晶碎片",
+  "gem.fullShard": "集滿 3 顆！「{card}」碎片 +1",
+  "gem.fullStar": "集滿 3 顆！「{card}」升星 ★",
+  "gem.fullDust": "集滿 3 顆！額外 ✦ +{n}",
+  "loot.potion": "紅藥水 +1",
   "chapter.cleared": "已通關 {n} 次",
   "chapter.firstClear": "尚未通關",
   "chapter.resume": "繼續上一局（第 {n} 房）",
@@ -96,6 +102,9 @@
   "card.set": "套裝：{name}",
   "card.setHint": "同一位 Boss 的 2 張卡一起裝備時生效",
   "card.slotsFull": "卡片格已滿，先卸下一張",
+  "card.owned": "已取得",
+  "card.equipped": "裝備中",
+  "card.maxStars": "已滿星",
   "talent.title": "天賦",
   "talent.buy": "學習（{cost} 星塵）",
   "talent.owned": "已學會",
@@ -114,7 +123,18 @@
   "hint.revive": "打碎繃帶堆，不然木乃伊會再站起來",
   "hint.crab": "沙蟹正面有硬殼，繞到背後打",
   "hint.guardianBeam": "紅線是雷射預告，用閃避穿過去",
-  "hint.guardianQuake": "石像砸地時跳起來躲震波",
+  "hint.guardianQuake": "石像要砸地了，跳起來或往後退躲開震波",
+  "hint.hermit": "寄居蟹縮進殼裡了，繞到背後打，或用擊飛技能破殼",
+  "hint.parrotBomb": "地上的紅圈是炸彈落點，離開紅圈",
+  "hint.tentacle": "水面冒泡，觸手要伸出來了，先離開水邊；橫掃時跳起來或閃避",
+  "hint.water": "水裡走得慢，盡量在木板上打",
+  "hint.octopusSlam": "紅區是觸手拍地的位置，走出紅區；震波可以跳起來躲",
+  "hint.octopusInk": "噴墨會讓畫面變暗，用閃避穿過去",
+  "hint.skeleton": "骷髏兵散架後會再站起來，打碎骨堆",
+  "hint.iceSpirit": "碰到冰霧會變慢，先閃開",
+  "hint.ice": "冰面會滑，提早放開方向",
+  "hint.dark": "好暗，注意敵人身上的紅色預警",
+  "hint.knightCharge": "紅線是騎士的衝鋒路線，用閃避穿過去；撞牆後是攻擊時機",
   "common.ok": "好",
   "common.cancel": "取消",
   "common.back": "返回",
@@ -139,6 +159,14 @@
   "ruinGuardian": {
    "enter": "……闖入者……退下……",
    "die": "……封印……已破……"
+  },
+  "dockOctopus": {
+   "enter": "（海水翻湧，八條觸手拍上棧橋）",
+   "die": "（大章魚吐出一塊刻字的船板，沉回海裡）"
+  },
+  "skeletonKnight": {
+   "enter": "……王都……不許……通過……",
+   "die": "……我……想起來了……"
   }
  }
 }

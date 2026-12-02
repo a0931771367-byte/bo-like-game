@@ -162,8 +162,9 @@ namespace BoLike.Game
         void Scale(float k)
         {
             float d = z.o.radius * 2 * Space.Scale / 0.64f; // SoftCircle/Circle are 64 px wide at 100 px per unit
-            disc.transform.localScale = new Vector3(d * k, d * 0.62f * k, 1);
-            rim.transform.localScale = new Vector3(d * 1.08f * k, d * 0.67f * k, 1);
+            float flat = Mathf.Lerp(0.5f, 1f, Space.LaneK); // flatter where the strip is drawn shallow (final backgrounds)
+            disc.transform.localScale = new Vector3(d * k, d * 0.62f * k * flat, 1);
+            rim.transform.localScale = new Vector3(d * 1.08f * k, d * 0.67f * k * flat, 1);
         }
 
         void LateUpdate()

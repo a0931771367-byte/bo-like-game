@@ -34,6 +34,8 @@ namespace BoLike.Systems
         public string build;
         public string device;
         public string classId;
+        /// <summary>Chapter gems picked up this run (0–3).</summary>
+        public int gems;
         /// <summary>Chapter and stage the run played (S1); older logs have neither.</summary>
         public string chapterId, stageId;
         public string seed;

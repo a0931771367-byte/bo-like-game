@@ -55,7 +55,7 @@
   "color": 9080732,
   "behavior": "lunger",
   "attackRange": 240,
-  "windup": 450,
+  "windup": 560,
   "attackCd": 2200,
   "spriteH": 88
  },
@@ -142,9 +142,35 @@
   "color": 7102384,
   "behavior": "lunger",
   "attackRange": 260,
-  "windup": 400,
+  "windup": 500,
   "attackCd": 2000,
   "spriteH": 88
+ },
+ {
+  "id": "poisonJelly",
+  "name": "毒布丁",
+  "hp": 80,
+  "atk": 16,
+  "def": 1,
+  "mdef": 3,
+  "element": "poison",
+  "exp": 18,
+  "gold": 10,
+  "speed": 105,
+  "w": 46,
+  "h": 40,
+  "color": 9425231,
+  "behavior": "hopper",
+  "attackRange": 60,
+  "windup": 360,
+  "attackCd": 1400,
+  "spriteH": 72,
+  "ai": {
+   "kind": "hopperStatus",
+   "status": "poison",
+   "ms": 3000,
+   "dpsAtk": 0.2
+  }
  },
  {
   "id": "bee",
@@ -182,8 +208,8 @@
   "color": 14236475,
   "behavior": "turret",
   "attackRange": 520,
-  "windup": 600,
-  "attackCd": 2400,
+  "windup": 750,
+  "attackCd": 2700,
   "spriteH": 150
  },
  {
@@ -245,7 +271,7 @@
   "color": 14474480,
   "behavior": "lunger",
   "attackRange": 320,
-  "windup": 500,
+  "windup": 600,
   "attackCd": 1900,
   "boss": true,
   "spriteH": 150
@@ -291,10 +317,10 @@
   "color": 6270554,
   "behavior": "turret",
   "attackRange": 560,
-  "windup": 500,
+  "windup": 650,
   "attackCd": 2500,
   "spriteH": 150,
-  "volley": 3
+  "volley": 2
  },
  {
   "id": "mummy",
@@ -381,5 +407,354 @@
     "mult": 1.3
    }
   ]
+ },
+ {
+  "id": "hermitCrab",
+  "name": "寄居蟹",
+  "hp": 260,
+  "atk": 28,
+  "def": 14,
+  "mdef": 4,
+  "element": "water",
+  "exp": 46,
+  "gold": 24,
+  "speed": 100,
+  "w": 84,
+  "h": 56,
+  "color": 14711375,
+  "behavior": "crab",
+  "attackRange": 90,
+  "windup": 540,
+  "attackCd": 2000,
+  "spriteH": 96,
+  "facingDef": {
+   "front": 0.6,
+   "back": 1.5
+  },
+  "ai": {
+   "kind": "hermit",
+   "hideAfterHits": 4,
+   "hideMs": 1500,
+   "hideFrontMult": 0.2,
+   "breakOnLaunch": true,
+   "brokenStunMs": 1200,
+   "brokenMult": 1.5,
+   "cooldown": 5000
+  }
+ },
+ {
+  "id": "pirateParrot",
+  "name": "海盜鸚鵡",
+  "hp": 115,
+  "atk": 27,
+  "def": 2,
+  "mdef": 3,
+  "element": "wind",
+  "exp": 40,
+  "gold": 22,
+  "speed": 150,
+  "w": 56,
+  "h": 48,
+  "color": 4174719,
+  "behavior": "flyer",
+  "attackRange": 85,
+  "windup": 420,
+  "attackCd": 3200,
+  "spriteH": 96,
+  "ai": {
+   "kind": "bomber",
+   "keepDist": [
+    200,
+    320
+   ],
+   "throwRange": 340,
+   "flightMs": 600,
+   "fuseMs": 500,
+   "radius": 90,
+   "power": 1.2
+  }
+ },
+ {
+  "id": "tentacle",
+  "name": "觸手",
+  "hp": 200,
+  "atk": 30,
+  "def": 6,
+  "mdef": 4,
+  "element": "water",
+  "exp": 40,
+  "gold": 20,
+  "speed": 0,
+  "w": 60,
+  "h": 120,
+  "color": 10185681,
+  "behavior": "turret",
+  "attackRange": 260,
+  "windup": 450,
+  "attackCd": 2600,
+  "spriteH": 160,
+  "ai": {
+   "kind": "tentacle",
+   "bubbleMs": 600,
+   "emergeMs": 320,
+   "reach": 240,
+   "power": 1.2,
+   "jumpable": true,
+   "retreatMs": 1500
+  }
+ },
+ {
+  "id": "hermitKing",
+  "sprite": "hermitCrab",
+  "tint": 10115706,
+  "name": "巨鉗寄居蟹",
+  "hp": 1100,
+  "atk": 34,
+  "def": 18,
+  "mdef": 6,
+  "element": "water",
+  "exp": 160,
+  "gold": 90,
+  "speed": 85,
+  "w": 134,
+  "h": 90,
+  "color": 10115706,
+  "behavior": "crab",
+  "attackRange": 130,
+  "windup": 620,
+  "attackCd": 2000,
+  "spriteH": 154,
+  "facingDef": {
+   "front": 0.5,
+   "back": 1.5
+  },
+  "ai": {
+   "kind": "hermit",
+   "hideAfterHits": 4,
+   "hideMs": 2000,
+   "hideFrontMult": 0.2,
+   "breakOnLaunch": true,
+   "brokenStunMs": 1500,
+   "brokenMult": 1.5,
+   "cooldown": 6000,
+   "miniBoss": true
+  }
+ },
+ {
+  "id": "dockOctopus",
+  "name": "船塢大章魚",
+  "hp": 4100,
+  "atk": 34,
+  "def": 11,
+  "mdef": 9,
+  "element": "water",
+  "exp": 640,
+  "gold": 500,
+  "speed": 30,
+  "w": 180,
+  "h": 190,
+  "color": 12603502,
+  "behavior": "bossGuardian",
+  "attackRange": 190,
+  "windup": 700,
+  "attackCd": 2100,
+  "boss": true,
+  "spriteH": 300,
+  "phases": [
+   {
+    "at": 0.5,
+    "action": "submerge",
+    "duration": 3000,
+    "spawn": [
+     "tentacle",
+     "tentacle"
+    ]
+   },
+   {
+    "at": 0.25,
+    "action": "enrage",
+    "mult": 1.25
+   }
+  ],
+  "ai": {
+   "kind": "bossOctopus",
+   "slam": {
+    "windup": 800,
+    "zoneWidth": 520,
+    "power": 1.4,
+    "shockRadius": 320
+   },
+   "ink": {
+    "windup": 800,
+    "sprayMs": 600,
+    "range": 640,
+    "power": 0.6,
+    "darkMs": 2000,
+    "visionRadius": 0.35
+   }
+  }
+ },
+ {
+  "id": "iceBat",
+  "name": "冰霜蝙蝠",
+  "hp": 130,
+  "atk": 30,
+  "def": 2,
+  "mdef": 4,
+  "element": "water",
+  "exp": 44,
+  "gold": 24,
+  "speed": 175,
+  "w": 60,
+  "h": 46,
+  "color": 8366312,
+  "behavior": "flyer",
+  "attackRange": 85,
+  "windup": 450,
+  "attackCd": 1700,
+  "spriteH": 96
+ },
+ {
+  "id": "skeletonSoldier",
+  "name": "骷髏兵",
+  "hp": 230,
+  "atk": 32,
+  "def": 9,
+  "mdef": 4,
+  "element": "dark",
+  "exp": 48,
+  "gold": 26,
+  "speed": 80,
+  "w": 58,
+  "h": 84,
+  "color": 14605008,
+  "behavior": "reviver",
+  "attackRange": 85,
+  "windup": 450,
+  "attackCd": 1900,
+  "spriteH": 116,
+  "revive": {
+   "delay": 3000,
+   "pileHp": 90,
+   "fraction": 0.35
+  },
+  "ai": {
+   "kind": "skeleton",
+   "blockChance": 0.2,
+   "blockMs": 600,
+   "blockFrontMult": 0.1,
+   "holyNoRevive": true
+  }
+ },
+ {
+  "id": "iceSpirit",
+  "name": "冰靈",
+  "hp": 170,
+  "atk": 28,
+  "def": 3,
+  "mdef": 12,
+  "element": "water",
+  "exp": 46,
+  "gold": 24,
+  "speed": 70,
+  "w": 56,
+  "h": 60,
+  "color": 11067632,
+  "behavior": "turret",
+  "attackRange": 420,
+  "windup": 500,
+  "attackCd": 2800,
+  "spriteH": 104,
+  "ai": {
+   "kind": "frostCaster",
+   "keepDist": [
+    260,
+    400
+   ],
+   "puffSpeed": 200,
+   "range": 260,
+   "radius": 70,
+   "power": 0.5,
+   "slow": 0.6,
+   "slowMs": 2000
+  }
+ },
+ {
+  "id": "iceJelly",
+  "name": "冰布丁",
+  "hp": 105,
+  "atk": 25,
+  "def": 2,
+  "mdef": 4,
+  "element": "water",
+  "exp": 30,
+  "gold": 16,
+  "speed": 110,
+  "w": 46,
+  "h": 40,
+  "color": 9427184,
+  "behavior": "hopper",
+  "attackRange": 60,
+  "windup": 360,
+  "attackCd": 1400,
+  "spriteH": 76,
+  "ai": {
+   "kind": "hopperStatus",
+   "status": "slow",
+   "ms": 1500,
+   "mult": 0.7
+  }
+ },
+ {
+  "id": "skeletonKnight",
+  "name": "骷髏騎士",
+  "hp": 4600,
+  "atk": 36,
+  "def": 12,
+  "mdef": 10,
+  "element": "dark",
+  "exp": 760,
+  "gold": 600,
+  "speed": 70,
+  "w": 150,
+  "h": 200,
+  "color": 5925530,
+  "behavior": "lunger",
+  "attackRange": 340,
+  "windup": 600,
+  "attackCd": 2000,
+  "boss": true,
+  "spriteH": 270,
+  "phases": [
+   {
+    "at": 0.5,
+    "action": "summon",
+    "spawn": [
+     "skeletonSoldier",
+     "skeletonSoldier"
+    ],
+    "dark": true
+   },
+   {
+    "at": 0.2,
+    "action": "enrage",
+    "mult": 1.25
+   }
+  ],
+  "ai": {
+   "kind": "bossKnight",
+   "charge": {
+    "windup": 600,
+    "distance": 600,
+    "speedMult": 3,
+    "power": 1.5,
+    "wallStaggerMs": 1500
+   },
+   "slam": {
+    "windup": 640,
+    "reach": 300,
+    "power": 1.4
+   }
+  }
  }
 ]

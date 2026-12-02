@@ -146,6 +146,16 @@ namespace BoLike.Data
         public int? tint;
         /// <summary>The run seed picks one wave set per visit.</summary>
         public List<List<RoomWaveDef>> waveSets;
+        /// <summary>第 4、5 章地形: water / ice x-ranges and darkness.</summary>
+        public RoomFeatures features;
+    }
+
+    public class RoomFeatures
+    {
+        public List<Span> water, ice;
+        public DarkDef dark;
+        public class Span { public float x0, x1; }
+        public class DarkDef { public float vision = 0.55f; }
     }
 
     public class RoomTable
@@ -170,12 +180,15 @@ namespace BoLike.Data
         public ChapterUnlock unlock;
         /// <summary>AudioManager music / ambience keys; bossTrack is the chapter boss's own track (chapter-end bosses only).</summary>
         public string music, ambience, bossTrack;
+        /// <summary>Art keys (Final/items/…) of the chapter's chest, breakable barrel, checkpoint and gem.</summary>
+        public ChapterProps props;
 
         /// <summary>No stages yet (data not delivered): shown in the menu as "coming soon", never startable.</summary>
         public bool Playable => stages != null && stages.Count > 0;
     }
 
     public class ChapterUnlock { public string bossKill; }
+    public class ChapterProps { public string chest, barrel, checkpoint, gem; }
 
     public class StageFinale
     {
@@ -339,7 +352,7 @@ namespace BoLike.Data
             return chanceByChapterOrder[System.Math.Clamp(chapterOrder - 1, 0, chanceByChapterOrder.Count - 1)];
         }
 
-        public bool Eligible(EnemyDef def) => def != null && !def.boss && (excludeBehaviors == null || !excludeBehaviors.Contains(def.behavior));
+        public bool Eligible(EnemyDef def) => def != null && !def.BigBar && def.AiKind != "tentacle" && (excludeBehaviors == null || !excludeBehaviors.Contains(def.behavior));
     }
 
     public class AffixRules

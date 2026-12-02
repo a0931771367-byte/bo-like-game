@@ -96,18 +96,19 @@ export const ROOMS: Record<string, RoomDef> = {
       ],
     ],
   },
+  // 12/2：毒布丁（pudding_poison）放進孢子窪地，各換掉 1 隻蜜蜂，強度不變。
   sporeHollow: {
     id: 'sporeHollow', name: '孢子窪地', scene: 'mistForest', kind: 'combat', width: 1700, bg: 'bg_chapter2', bgGroundY: 546, tint: 0xbfe6d8,
     waveSets: [
       [
-        wave(14000, sp('mushroom', 'right', 0), sp('bee', 'left', 600), sp('mushroom', 'left', 1600)),
-        wave(16000, sp('mushroom', 'right', 0), sp('mushroom', 'left', 300), sp('bee', 'right', 1200), sp('bee', 'left', 1500)),
+        wave(14000, sp('mushroom', 'right', 0), sp('poisonJelly', 'left', 600), sp('mushroom', 'left', 1600)),
+        wave(16000, sp('mushroom', 'right', 0), sp('mushroom', 'left', 300), sp('bee', 'right', 1200), sp('poisonJelly', 'left', 1500)),
         wave(18000, sp('mushroom', 'right', 0), sp('flower', 'left', 400), sp('mushroom', 'left', 1600), sp('bee', 'right', 2400)),
       ],
       [
         wave(14000, sp('mushroom', 'left', 0), sp('mushroom', 'right', 400), sp('bee', 'right', 1200)),
         wave(16000, sp('flower', 'right', 0), sp('mushroom', 'left', 500), sp('mushroom', 'right', 1400), sp('bee', 'left', 2200)),
-        wave(18000, sp('mushroom', 'right', 0), sp('mushroom', 'left', 0), sp('bee', 'right', 1200), sp('bee', 'left', 1500), sp('flower', 'right', 2600)),
+        wave(18000, sp('mushroom', 'right', 0), sp('mushroom', 'left', 0), sp('bee', 'right', 1200), sp('poisonJelly', 'left', 1500), sp('flower', 'right', 2600)),
       ],
     ],
   },
@@ -220,6 +221,161 @@ export const ROOMS: Record<string, RoomDef> = {
         wave(0, sp('ruinGuardian', 'right', 800)),
         // 定時加小怪；HP 50% 的石化階段另由 ENEMIES.ruinGuardian.phases 召 2 木乃伊。
         wave(0, sp('sandworm', 'left', 20000), sp('sandworm', 'left', 20400), sp('cactusTurret', 'left', 40000), sp('sandworm', 'right', 60000), sp('sandworm', 'right', 60400)),
+      ],
+    ],
+  },
+
+  // ---- 第 4 章 海岸船塢（design/09，12/2）----
+  // 房間主題：棧道教縮殼與繞背、甲板教躲炸彈（看地上紅圈，只看 x）、潮池教「水面冒泡＝觸手」、沉船堆是中 Boss 巨鉗寄居蟹。
+  // 水面區用 x 區間；觸手的 side 只決定從哪一側最近的水面冒出（程式部）。
+  pierWalk: {
+    id: 'pierWalk', name: '木棧道', scene: 'harborDock', kind: 'combat', width: 1900, bg: 'bg_chapter4', bgGroundY: 420,
+    features: { water: [{ x0: 1300, x1: 1500 }] },
+    waveSets: [
+      [
+        wave(14000, sp('hermitCrab', 'right', 0), sp('hermitCrab', 'left', 700), sp('pirateParrot', 'right', 1400)),
+        wave(16000, sp('hermitCrab', 'right', 0), sp('pirateParrot', 'left', 400), sp('hermitCrab', 'right', 1200), sp('pirateParrot', 'left', 2000)),
+        wave(18000, sp('hermitCrab', 'left', 0), sp('hermitCrab', 'right', 300), sp('pirateParrot', 'right', 1200), sp('pirateParrot', 'left', 1800), sp('tentacle', 'right', 2600)),
+      ],
+      [
+        wave(14000, sp('pirateParrot', 'right', 0), sp('hermitCrab', 'left', 500), sp('hermitCrab', 'right', 1200)),
+        wave(16000, sp('hermitCrab', 'right', 0), sp('hermitCrab', 'left', 300), sp('pirateParrot', 'right', 1400), sp('pirateParrot', 'left', 2000)),
+        wave(18000, sp('pirateParrot', 'left', 0), sp('pirateParrot', 'right', 400), sp('hermitCrab', 'right', 1200), sp('hermitCrab', 'left', 1800), sp('tentacle', 'right', 2400)),
+      ],
+    ],
+  },
+  parrotDeck: {
+    id: 'parrotDeck', name: '海盜甲板', scene: 'harborDock', kind: 'combat', width: 2000, bg: 'bg_chapter4', bgGroundY: 420, tint: 0xf0d8b8,
+    waveSets: [
+      [
+        wave(14000, sp('pirateParrot', 'right', 0), sp('pirateParrot', 'left', 800), sp('hermitCrab', 'right', 1400)),
+        wave(16000, sp('pirateParrot', 'right', 0), sp('pirateParrot', 'right', 400), sp('hermitCrab', 'left', 1200), sp('pirateParrot', 'left', 2000)),
+        wave(18000, sp('pirateParrot', 'left', 0), sp('pirateParrot', 'right', 300), sp('hermitCrab', 'right', 1000), sp('pirateParrot', 'left', 1800), sp('hermitCrab', 'right', 2600)),
+      ],
+      [
+        wave(14000, sp('pirateParrot', 'left', 0), sp('hermitCrab', 'right', 500), sp('pirateParrot', 'right', 1300)),
+        wave(16000, sp('hermitCrab', 'right', 0), sp('pirateParrot', 'left', 300), sp('pirateParrot', 'right', 1400), sp('hermitCrab', 'left', 2200)),
+        wave(18000, sp('pirateParrot', 'right', 0), sp('pirateParrot', 'left', 0), sp('hermitCrab', 'right', 1000), sp('pirateParrot', 'left', 1800), sp('hermitCrab', 'right', 2600)),
+      ],
+    ],
+  },
+  tidePool: {
+    id: 'tidePool', name: '潮池', scene: 'harborDock', kind: 'combat', width: 2000, bg: 'bg_chapter4', bgGroundY: 420, tint: 0xc8e0f0,
+    features: { water: [{ x0: 300, x1: 700 }, { x0: 1300, x1: 1700 }] },
+    waveSets: [
+      [
+        wave(15000, sp('tentacle', 'right', 0), sp('hermitCrab', 'left', 600), sp('hermitCrab', 'right', 1400)),
+        wave(17000, sp('tentacle', 'left', 0), sp('tentacle', 'right', 400), sp('pirateParrot', 'right', 1200), sp('hermitCrab', 'left', 2000)),
+        wave(19000, sp('tentacle', 'right', 0), sp('hermitCrab', 'left', 300), sp('hermitCrab', 'right', 1000), sp('pirateParrot', 'left', 1800), sp('tentacle', 'left', 2400)),
+      ],
+      [
+        wave(15000, sp('hermitCrab', 'right', 0), sp('tentacle', 'left', 500), sp('pirateParrot', 'right', 1300)),
+        wave(17000, sp('tentacle', 'right', 0), sp('hermitCrab', 'left', 300), sp('hermitCrab', 'right', 1400), sp('tentacle', 'left', 2200)),
+        wave(19000, sp('tentacle', 'left', 0), sp('tentacle', 'right', 0), sp('pirateParrot', 'right', 1000), sp('hermitCrab', 'left', 1800), sp('pirateParrot', 'right', 2600)),
+      ],
+    ],
+  },
+  // 第 3 波固定是中 Boss；房池 4 間每局都會抽到，所以每局必遇一次（槽位隨機）。
+  wreckYard: {
+    id: 'wreckYard', name: '沉船堆', scene: 'harborDock', kind: 'combat', width: 2000, bg: 'bg_chapter4', bgGroundY: 420, tint: 0xd8c8b8,
+    features: { water: [{ x0: 1400, x1: 1800 }] },
+    waveSets: [
+      [
+        wave(15000, sp('hermitCrab', 'right', 0), sp('pirateParrot', 'left', 600), sp('tentacle', 'right', 1400)),
+        wave(17000, sp('hermitCrab', 'right', 0), sp('hermitCrab', 'left', 400), sp('pirateParrot', 'right', 1200), sp('pirateParrot', 'left', 2000)),
+        wave(24000, sp('hermitKing', 'right', 0), sp('pirateParrot', 'left', 1500), sp('hermitCrab', 'left', 2800)),
+      ],
+      [
+        wave(15000, sp('pirateParrot', 'right', 0), sp('hermitCrab', 'left', 500), sp('hermitCrab', 'right', 1200)),
+        wave(17000, sp('tentacle', 'right', 0), sp('hermitCrab', 'left', 300), sp('pirateParrot', 'right', 1400), sp('hermitCrab', 'left', 2200)),
+        wave(24000, sp('hermitKing', 'left', 0), sp('pirateParrot', 'right', 1500), sp('tentacle', 'right', 2800)),
+      ],
+    ],
+  },
+  octopusPier: {
+    id: 'octopusPier', name: '章魚棧橋', scene: 'harborDock', kind: 'boss', width: 1600, bg: 'bg_chapter4', bgGroundY: 420, tint: 0xb8c8e0,
+    features: { water: [{ x0: 1150, x1: 1600 }, { x0: 0, x1: 250 }] },
+    waveSets: [
+      [
+        wave(0, sp('dockOctopus', 'right', 800)),
+        // 定時加小怪；HP 50% 潛水階段另由 ENEMIES.dockOctopus.phases 叫 2 條觸手。
+        wave(0, sp('pirateParrot', 'left', 20000), sp('hermitCrab', 'left', 40000), sp('pirateParrot', 'left', 60000), sp('pirateParrot', 'right', 60400)),
+      ],
+    ],
+  },
+
+  // ---- 第 5 章 雪山水晶冰洞（design/09，12/2）----
+  // 房間主題：迴廊熱身（冰布丁、蝙蝠）、骨窟教「打碎骨堆」（黑暗房）、冰湖教滑冰面＋冰霧減速、地道綜合（黑暗＋滑冰）。
+  crystalGallery: {
+    id: 'crystalGallery', name: '水晶迴廊', scene: 'iceCave', kind: 'combat', width: 1900, bg: 'bg_chapter5', bgGroundY: 420,
+    waveSets: [
+      [
+        wave(14000, sp('iceJelly', 'right', 0), sp('iceJelly', 'left', 400), sp('iceBat', 'right', 1200)),
+        wave(16000, sp('iceBat', 'right', 0), sp('iceJelly', 'left', 300), sp('skeletonSoldier', 'right', 1200), sp('iceJelly', 'left', 2000)),
+        wave(18000, sp('iceBat', 'left', 0), sp('iceBat', 'right', 300), sp('skeletonSoldier', 'right', 1000), sp('iceJelly', 'left', 1800), sp('iceJelly', 'right', 2400)),
+      ],
+      [
+        wave(14000, sp('iceBat', 'right', 0), sp('iceJelly', 'left', 500), sp('iceJelly', 'right', 1000)),
+        wave(16000, sp('skeletonSoldier', 'right', 0), sp('iceJelly', 'left', 300), sp('iceBat', 'right', 1300), sp('iceJelly', 'left', 2000)),
+        wave(18000, sp('iceBat', 'left', 0), sp('iceBat', 'right', 0), sp('skeletonSoldier', 'left', 1000), sp('iceJelly', 'right', 1800), sp('iceSpirit', 'right', 2600)),
+      ],
+    ],
+  },
+  boneCrypt: {
+    id: 'boneCrypt', name: '地下骨窟', scene: 'iceCave', kind: 'combat', width: 1800, bg: 'bg_chapter5', bgGroundY: 420, tint: 0xc0c8e0,
+    features: { dark: { vision: 0.55 } },
+    waveSets: [
+      [
+        wave(15000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 700), sp('iceBat', 'right', 1500)),
+        wave(17000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'right', 400), sp('iceJelly', 'left', 1200), sp('iceBat', 'left', 2000)),
+        wave(19000, sp('skeletonSoldier', 'left', 0), sp('skeletonSoldier', 'right', 300), sp('iceJelly', 'right', 700), sp('iceBat', 'left', 2000), sp('iceBat', 'right', 2800)),
+      ],
+      [
+        wave(15000, sp('skeletonSoldier', 'left', 0), sp('iceJelly', 'right', 500), sp('skeletonSoldier', 'right', 1300)),
+        wave(17000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 300), sp('iceBat', 'right', 1400), sp('iceJelly', 'left', 2200)),
+        wave(19000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 0), sp('iceBat', 'right', 1000), sp('iceJelly', 'left', 1800), sp('iceBat', 'right', 2600)),
+      ],
+    ],
+  },
+  frostLake: {
+    id: 'frostLake', name: '冰湖', scene: 'iceCave', kind: 'combat', width: 2000, bg: 'bg_chapter5', bgGroundY: 420, tint: 0xd0e8f8,
+    features: { ice: [{ x0: 500, x1: 1500 }] },
+    waveSets: [
+      [
+        wave(14000, sp('iceSpirit', 'right', 0), sp('iceBat', 'left', 600), sp('iceJelly', 'right', 1200)),
+        wave(16000, sp('iceSpirit', 'left', 0), sp('iceBat', 'right', 400), sp('iceBat', 'left', 1200), sp('iceJelly', 'right', 2000)),
+        wave(18000, sp('iceSpirit', 'right', 0), sp('iceSpirit', 'left', 300), sp('skeletonSoldier', 'right', 1000), sp('iceBat', 'left', 1800), sp('iceBat', 'right', 2600)),
+      ],
+      [
+        wave(14000, sp('iceBat', 'right', 0), sp('iceSpirit', 'left', 500), sp('iceJelly', 'right', 1300)),
+        wave(16000, sp('iceSpirit', 'right', 0), sp('iceJelly', 'left', 300), sp('iceBat', 'right', 1400), sp('skeletonSoldier', 'left', 2200)),
+        wave(18000, sp('iceSpirit', 'left', 0), sp('iceBat', 'right', 0), sp('iceBat', 'left', 1000), sp('skeletonSoldier', 'right', 1800), sp('iceSpirit', 'right', 2600)),
+      ],
+    ],
+  },
+  kingsTunnel: {
+    id: 'kingsTunnel', name: '舊王都地道', scene: 'iceCave', kind: 'combat', width: 2000, bg: 'bg_chapter5', bgGroundY: 420, tint: 0xb0b8d8,
+    features: { dark: { vision: 0.58 }, ice: [{ x0: 1200, x1: 1600 }] },
+    waveSets: [
+      [
+        wave(15000, sp('skeletonSoldier', 'right', 0), sp('iceSpirit', 'left', 600), sp('iceBat', 'right', 1400)),
+        wave(17000, sp('skeletonSoldier', 'right', 0), sp('iceBat', 'left', 300), sp('iceBat', 'right', 1200), sp('iceJelly', 'left', 2000)),
+        wave(19000, sp('skeletonSoldier', 'left', 0), sp('skeletonSoldier', 'right', 300), sp('iceSpirit', 'right', 1000), sp('iceBat', 'left', 1800), sp('iceJelly', 'right', 2600)),
+      ],
+      [
+        wave(15000, sp('iceBat', 'left', 0), sp('skeletonSoldier', 'right', 500), sp('iceJelly', 'right', 1200)),
+        wave(17000, sp('skeletonSoldier', 'right', 0), sp('iceSpirit', 'left', 300), sp('skeletonSoldier', 'left', 1400), sp('iceBat', 'right', 2200)),
+        wave(19000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 0), sp('iceBat', 'right', 1000), sp('iceSpirit', 'left', 1800), sp('iceBat', 'right', 2600)),
+      ],
+    ],
+  },
+  knightGate: {
+    id: 'knightGate', name: '騎士之門', scene: 'iceCave', kind: 'boss', width: 1600, bg: 'bg_chapter5', bgGroundY: 420, tint: 0xc8d0e8,
+    waveSets: [
+      [
+        wave(0, sp('skeletonKnight', 'right', 800)),
+        // 定時加小怪；HP 50% 怒吼另由 ENEMIES.skeletonKnight.phases 叫 2 隻骷髏兵並轉黑暗房。
+        wave(0, sp('iceBat', 'left', 20000), sp('iceBat', 'left', 20400), sp('iceSpirit', 'left', 40000), sp('iceBat', 'right', 60000), sp('iceBat', 'right', 60400)),
       ],
     ],
   },

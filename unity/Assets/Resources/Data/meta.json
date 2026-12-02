@@ -163,11 +163,11 @@
   {
    "id": "poisonGround",
    "name": "毒沼",
-   "desc": "地面兩塊區域持續扣血",
+   "desc": "地面一塊毒池持續扣血，用閃避穿過去",
    "effect": {
     "kind": "poisonGround",
-    "zones": 2,
-    "dpsFraction": 0.01
+    "zones": 1,
+    "dpsFraction": 0.008
    }
   },
   {
@@ -204,7 +204,9 @@
   "chanceByChapterOrder": [
    0,
    0.15,
-   0.25
+   0.25,
+   0.28,
+   0.3
   ],
   "hpMult": 2.5,
   "atkMult": 1.4,

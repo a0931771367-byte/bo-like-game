@@ -65,7 +65,29 @@ namespace BoLike.Sim
         readonly HashSet<int> phasesDone = new();
         int beamDir = 1;
         bool beamFired;
-        public override bool CanBeHit => Pile || (!dead && !Burrowed);
+        public override bool CanBeHit => Pile || (!dead && !Burrowed && !Submerged);
+
+        // ---- chapter 4/5 behaviours (design doc 09 §6); each is switched on by def.ai.kind ----
+        string Ai => def.ai?.kind;
+        /// <summary>Throws or shoots from a distance: does not take one of the two melee attack slots.</summary>
+        public bool Ranged => def.behavior == EnemyBehavior.Turret || Ai == "bomber";
+        /// <summary>寄居蟹: inside the shell (front hits ×hideFrontMult) / shell broken (stunned, takes more).</summary>
+        public double HideUntil, BrokenUntil;
+        public bool Hiding => !dead && Now < HideUntil;
+        public bool Broken => !dead && Now < BrokenUntil;
+        double hideReadyAt, frontHitsAt, blockReadyAt; int frontHits;
+        /// <summary>骷髏兵: shield up, front hits ×blockFrontMult.</summary>
+        public double BlockUntil;
+        public bool Blocking => !dead && Now < BlockUntil;
+        Element lastHitElement = Element.Neutral;
+        /// <summary>觸手: under water (untargetable, invisible); <see cref="BubbleUntil"/> > 0 while bubbles warn where it comes up.</summary>
+        public bool Submerged; public double BubbleUntil; double submergeUntil, rippleAt;
+        /// <summary>骷髏騎士: stunned after charging into the room's edge.</summary>
+        public double StaggerUntil;
+        public bool Staggered => !dead && Now < StaggerUntil;
+        float slamX, lungeFromX;
+        /// <summary>Wind-up of the ground slam in ms (the view blinks the warning frame over it).</summary>
+        public float StompWindup => Ai == "bossOctopus" || Ai == "bossKnight" ? def.ai.slam?.windup ?? 700 : 520;
 
         /// <summary>爆裂 elite: the death explosion's hit on the player.</summary>
         public HitInfo ExplosionHit(float powerMult, int dir) => MakeHit(powerMult, 240, 0, 0, dir);
@@ -89,6 +111,7 @@ namespace BoLike.Sim
             facing = world.Player != null && x > world.Player.x ? -1 : 1;
             phase = Rng.Value * 1000f;
             if (def.behavior == EnemyBehavior.Burrower && def.burrow != null) Burrowed = true;
+            if (Ai == "tentacle") { Submerged = true; BubbleUntil = Now + def.ai.bubbleMs; }
         }
 
         public Defender Defender() => new()
@@ -154,9 +177,13 @@ namespace BoLike.Sim
                     break;
                 case FighterState.Windup:
                     vx = vy = 0;
+                    // 騎士衝鋒: a red line along the lane shows where the charge will go.
+                    if (Ai == "bossKnight" && (int)(stateTime / 80) != (int)((stateTime - ms) / 80))
+                        for (int k = 1; k <= 6; k++) Fx.Spark(x + lungeDir * (60 + k * 95), y - 40, 0xff4d4d, 0.6f);
                     if (stateTime >= def.windup) DoAttack();
                     break;
                 case FighterState.Lunge:
+                    if (Ai == "bossKnight") { UpdateCharge(); break; }
                     vx = lungeDir * def.speed * 2.6f;
                     vy = 0;
                     if (stateTime > 90 && stateTime < 420) TryHitPlayer(def.attackRange * 0.35f, 1.1f, 260, 0, 500);
@@ -164,7 +191,8 @@ namespace BoLike.Sim
                     break;
                 case FighterState.Attack:
                     vx = vy = 0;
-                    if (stateTime >= 70 && stateTime <= 190) TryHitPlayer(def.attackRange, 1, 220, 0, 420);
+                    if (Ai == "tentacle") { if (stateTime >= 70 && stateTime <= 220) TryHitPlayer(def.ai.reach, def.ai.power, 300, 0, 450, false, def.ai.jumpable); }
+                    else if (!Ranged && stateTime >= 70 && stateTime <= 190) TryHitPlayer(def.attackRange, 1, 220, 0, 420);
                     if (stateTime >= 360) SetState(FighterState.Recover);
                     break;
                 case FighterState.Slam:
@@ -172,11 +200,13 @@ namespace BoLike.Sim
                     break;
                 case FighterState.Stomp:
                     vx = vy = 0;
-                    if (stateTime >= 520)
+                    if (stateTime >= StompWindup)
                     {
-                        if (def.behavior == EnemyBehavior.BossGuardian)
+                        if (Ai == "bossOctopus") OctopusSlamLand();
+                        else if (Ai == "bossKnight") KnightSlamLand();
+                        else if (def.behavior == EnemyBehavior.BossGuardian)
                         {
-                            // 砸地震波: a wide ground wave that launches; airborne players (z > 90) are missed.
+                            // 砸地震波: a wide ground wave that launches; players in the air (z > World.JumpDodgeZ) are missed.
                             Fx.Shake(260, 0.016f);
                             Fx.Ring(x, y, 320, 0xc9b28a, y - 1);
                             Fx.Dust(x, y, 18, 2.2f);
@@ -196,7 +226,7 @@ namespace BoLike.Sim
                     break;
                 case FighterState.Beam:
                     vx = vy = 0;
-                    if (stateTime < 700)
+                    if (stateTime < BeamWarnMs)
                     {
                         // Telegraph: a red line of sparks along the lane, refreshed every 80 ms.
                         if ((int)(stateTime / 80) != (int)((stateTime - ms) / 80))
@@ -205,6 +235,22 @@ namespace BoLike.Sim
                     else if (!beamFired)
                     {
                         beamFired = true;
+                        if (Ai == "bossOctopus")
+                        {
+                            // 噴墨: a straight jet; being hit darkens the view for a while.
+                            var ink = def.ai.ink;
+                            world.SpawnProjectile(new ProjectileOpts
+                            {
+                                owner = this, targets = Team.Player, x = x + beamDir * 60, y = y, z = 60, dir = beamDir, speed = 1800, color = 0x3a2a5a,
+                                range = ink.range, pierce = 9, make = _ =>
+                                {
+                                    var hit = MakeHit(ink.power, 200, 0, 300, beamDir);
+                                    hit.inkMs = ink.darkMs; hit.inkVision = ink.visionRadius;
+                                    return hit;
+                                },
+                            });
+                        }
+                        else
                         world.SpawnProjectile(new ProjectileOpts
                         {
                             owner = this, targets = Team.Player, x = x + beamDir * 60, y = y, z = 60, dir = beamDir, speed = 2600, color = 0xff4d4d,
@@ -213,14 +259,15 @@ namespace BoLike.Sim
                         world.Sfx.Play("guardianBeam");
                         Fx.Shake(200, 0.01f);
                     }
-                    if (stateTime >= 1000) SetState(FighterState.Recover);
+                    if (stateTime >= BeamWarnMs + 300) SetState(FighterState.Recover);
                     break;
                 case FighterState.Recover:
                     vx *= 0.85f;
                     if (stateTime >= (def.boss ? 500 : 400))
                     {
-                        retreatUntil = def.behavior == EnemyBehavior.Lunger ? Now + 900 : 0;
+                        retreatUntil = def.behavior == EnemyBehavior.Lunger && !def.boss ? Now + 900 : 0;
                         SetState(FighterState.Idle);
+                        if (Ai == "tentacle") { Submerged = true; BubbleUntil = 0; submergeUntil = Now + def.ai.retreatMs; Fx.Dust(x, y, 6, 1f); }
                     }
                     break;
                 case FighterState.Hurt:
@@ -245,7 +292,7 @@ namespace BoLike.Sim
             {
                 // (A knocked bee falls and lands like everyone else; hovering through Knock left it sliding forever.)
                 // Bees hover instead of falling; a dive drops them to the player's height.
-                float hover = state == FighterState.Attack ? 10 : 58 + Mathf.Sin((float)((Now + phase) / 180)) * 9;
+                float hover = state == FighterState.Attack && Ai != "bomber" ? 10 : 58 + Mathf.Sin((float)((Now + phase) / 180)) * 9;
                 z += (hover - z) * Math.Min(1, dt * 10);
                 vz = 0;
             }
@@ -326,10 +373,20 @@ namespace BoLike.Sim
                 if (state != FighterState.Idle) SetState(FighterState.Idle);
                 return;
             }
+            if (Hiding || Blocking || Staggered || Broken)
+            {
+                vx = vy = 0;
+                if (state != FighterState.Idle) SetState(FighterState.Idle);
+                return;
+            }
+            if (Ai == "tentacle" && Submerged) { ThinkSubmerged(p); return; }
             facing = dx >= 0 ? 1 : -1;
             float sp = def.speed * SpeedMult;
             if (Rooted && !def.boss) sp = 0;
-            bool canAttack = Now >= attackReadyAt;
+            // 10-D1: at most two ordinary monsters attack at once; the others wait just outside their reach.
+            bool slot = world.AttackSlotFree(this);
+            bool canAttack = Now >= attackReadyAt && slot;
+            float holdDist = def.attackRange + 50;
             bool aligned = Math.Abs(dy) < 36;
             int sdx = Math.Sign(dx);
 
@@ -341,7 +398,7 @@ namespace BoLike.Sim
                         if (dist < def.attackRange && aligned && canAttack) { SetState(FighterState.Windup); return; }
                         vz = 330;
                         z = 1;
-                        vx = sdx * sp * (dist > 60 ? 1 : 0);
+                        vx = sdx * sp * (dist > (slot ? 60 : holdDist) ? 1 : 0);
                         vy = Clamp1(dy) * sp * 0.5f;
                     }
                     return;
@@ -395,6 +452,18 @@ namespace BoLike.Sim
                     vy = dist < def.attackRange * 2.5f ? Clamp1(dy / 20) * sp * 0.35f : 0;
                     break;
                 case EnemyBehavior.BossGuardian:
+                    if (Ai == "bossOctopus")
+                    {
+                        // Only the two moves the art has: the slam (also up close) and the ink jet from range.
+                        if (canAttack)
+                        {
+                            if (dist > 300 && dist < def.ai.ink.range && Rng.Chance(0.5)) StartBeam(sdx);
+                            else StartOctopusSlam(p);
+                            return;
+                        }
+                        vx = sdx * sp * (dist > 220 ? 1 : 0);
+                        break;
+                    }
                     if (canAttack)
                     {
                         if (dist < def.attackRange && aligned) { SetState(FighterState.Windup); return; }
@@ -406,6 +475,20 @@ namespace BoLike.Sim
                     break;
                 case EnemyBehavior.Lunger:
                 {
+                    if (Ai == "bossKnight")
+                    {
+                        if (canAttack)
+                        {
+                            if (dist < def.ai.slam.reach * 0.8f) { StartKnightSlam(); return; }
+                            lungeDir = sdx == 0 ? 1 : sdx;
+                            world.RequestHint("hint.knightCharge");
+                            Fx.Number(x, y - h - 40, "!!", 0xff4d4d, true);
+                            SetState(FighterState.Windup);
+                            return;
+                        }
+                        vx = sdx * sp * (dist > 170 ? 1 : 0);
+                        break;
+                    }
                     // Never back off past where the player can follow: a wolf pinned against the room edge
                     // used to retreat forever and become unreachable.
                     bool cornered = Cornered(-sdx);
@@ -432,6 +515,13 @@ namespace BoLike.Sim
                     break;
                 case EnemyBehavior.Flyer:
                     // Circle in from the side, then sting when lined up.
+                    if (Ai == "bomber")
+                    {
+                        // 海盜鸚鵡: hovers at throwing distance and lobs bombs at where the player stands.
+                        if (dist < def.ai.throwRange && canAttack) { SetState(FighterState.Windup); return; }
+                        vx = KeepDistance(dist, sdx, sp);
+                        break;
+                    }
                     if (dist < def.attackRange && aligned && canAttack) { SetState(FighterState.Windup); return; }
                     vx = sdx * sp * (dist > 70 ? 1 : Cornered(-sdx) ? 0 : -0.4f);
                     vy = Clamp1(dy / 16) * sp * 0.8f;
@@ -439,6 +529,18 @@ namespace BoLike.Sim
                 case EnemyBehavior.Turret:
                     // Rooted: turn to face, spit when the player is roughly on the same lane.
                     vx = vy = 0;
+                    if (Ai == "tentacle")
+                    {
+                        if (dist < def.ai.reach && canAttack) { SetState(FighterState.Windup); return; }
+                        break;
+                    }
+                    if (Ai == "frostCaster")
+                    {
+                        // 冰靈: drifts to keep its distance and breathes a slow frost cloud.
+                        if (dist < def.attackRange && canAttack) { world.RequestHint("hint.iceSpirit"); SetState(FighterState.Windup); return; }
+                        vx = KeepDistance(dist, sdx, sp);
+                        break;
+                    }
                     if (dist < def.attackRange && dist > 60 && Math.Abs(dy) < 70 && canAttack) { SetState(FighterState.Windup); return; }
                     break;
                 case EnemyBehavior.BossTreant:
@@ -457,6 +559,19 @@ namespace BoLike.Sim
                     vy = Clamp1(dy / 20) * sp * 0.5f;
                     break;
             }
+            if (!slot && Now >= attackReadyAt && dist < holdDist && !Ranged)
+                vx = dist > holdDist - 30 || Cornered(-sdx) ? 0 : -sdx * sp * 0.5f; // waiting for a turn: hover out of reach
+            // A boss stops one body away instead of walking into the player (審查部 12/2: it covered the hero).
+            if (def.boss && dist < def.w / 2 + 80 && Math.Sign(vx) == sdx) vx = 0;
+            // 10-D2: monsters standing inside each other drift apart, so a crowd on the single lane stays readable.
+            if (!def.boss && def.behavior != EnemyBehavior.Turret && !Airborne)
+                foreach (var o in world.Enemies)
+                {
+                    if (o == this || o.dead || o.def.boss || o.Airborne) continue;
+                    float gap = x - o.x;
+                    if (Math.Abs(gap) >= 36) continue;
+                    vx += (gap > 0 || (gap == 0 && GetHashCode() > o.GetHashCode()) ? 1 : -1) * 60f * (1 - Math.Abs(gap) / 36f);
+                }
             bool moving = Math.Abs(vx) + Math.Abs(vy) > 1;
             if (moving && state != FighterState.Walk) SetState(FighterState.Walk);
             if (!moving && state != FighterState.Idle) SetState(FighterState.Idle);
@@ -478,7 +593,7 @@ namespace BoLike.Sim
             attackReadyAt = Now + def.attackCd + 1600;
             Fx.Number(x, y - h - 40, "!!", 0xff4d4d, true);
             world.Sfx.Play("guardianBeamWarn");
-            world.RequestHint("hint.guardianBeam");
+            world.RequestHint(Ai == "bossOctopus" ? "hint.octopusInk" : "hint.guardianBeam");
             SetState(FighterState.Beam);
         }
 
@@ -491,14 +606,21 @@ namespace BoLike.Sim
                 var ph = def.phases[i];
                 if (phasesDone.Contains(i) || hp > maxHp * ph.at) continue;
                 phasesDone.Add(i);
-                if (ph.action == "petrify")
+                // petrify (石像) and submerge (章魚) take the boss out of the fight while helpers come; summon (骷髏騎士) only calls helpers.
+                if (ph.action == "petrify" || ph.action == "submerge" || ph.action == "summon")
                 {
-                    PetrifiedUntil = Now + (ph.duration > 0 ? ph.duration : 4000);
-                    vx = vy = 0;
-                    SetState(FighterState.Idle);
-                    Fx.Ring(x, y, 200, 0xc9b28a, y - 1);
-                    Fx.Number(x, y - h - 60, "石化！", 0xc9b28a, true);
-                    world.Sfx.Play("guardianPetrify");
+                    if (ph.action != "summon")
+                    {
+                        PetrifiedUntil = Now + (ph.duration > 0 ? ph.duration : 4000);
+                        vx = vy = 0;
+                        SetState(FighterState.Idle);
+                    }
+                    if (ph.dark) world.PhaseDark = 0.55f; // 骷髏騎士: the room goes dark for the rest of the fight
+                    bool stone = ph.action == "petrify";
+                    int col = stone ? 0xc9b28a : ph.action == "submerge" ? 0x6fc3df : 0xb9a6ff;
+                    Fx.Ring(x, y, 200, col, y - 1);
+                    Fx.Number(x, y - h - 60, stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : "召喚！", col, true);
+                    world.Sfx.Play(stone ? "guardianPetrify" : "bossGrowl");
                     if (ph.spawn != null)
                         for (int k = 0; k < ph.spawn.Count; k++)
                         {
@@ -533,7 +655,25 @@ namespace BoLike.Sim
         {
             attackReadyAt = Now + def.attackCd;
             if (def.behavior == EnemyBehavior.Lunger) { SetState(FighterState.Lunge); return; }
-            if (def.behavior == EnemyBehavior.Turret)
+            if (Ai == "bomber") { ThrowBomb(); SetState(FighterState.Attack); return; }
+            if (Ai == "frostCaster")
+            {
+                int fdir = facing; var ai = def.ai;
+                world.SpawnProjectile(new ProjectileOpts
+                {
+                    owner = this, targets = Team.Player, x = x + fdir * 30, y = y, z = 30, dir = fdir, speed = ai.puffSpeed, color = 0xbfe9ff,
+                    range = ai.range, make = _ =>
+                    {
+                        var hit = MakeHit(ai.power, 60, 0, 150, fdir);
+                        hit.slowMult = ai.slow; hit.slowMs = ai.slowMs;
+                        return hit;
+                    },
+                });
+                world.Sfx.Play("arrow", 0.5f);
+                SetState(FighterState.Attack);
+                return;
+            }
+            if (def.behavior == EnemyBehavior.Turret && Ai != "tentacle")
             {
                 int dir = facing;
                 int shots = Math.Max(1, def.volley); // 仙人掌哨: a volley of needles 120 ms apart
@@ -544,7 +684,7 @@ namespace BoLike.Sim
                         if (dead) return;
                         world.SpawnProjectile(new ProjectileOpts
                         {
-                            owner = this, targets = Team.Player, x = x + dir * 30, y = y, z = 70, dir = dir, speed = 430, color = 0x9bd45a,
+                            owner = this, targets = Team.Player, x = x + dir * 30, y = y, z = 30, dir = dir, speed = 430, color = 0x9bd45a,
                             range = def.attackRange + 80, make = _ => MakeHit(1, 240, 0, 400, dir),
                         });
                         world.Sfx.Play("arrow", 0.6f);
@@ -557,7 +697,168 @@ namespace BoLike.Sim
             Fx.Slash(x + facing * 30, y - h * 0.5f, facing, 0xffffff, 40 + def.w * 0.3f, y);
         }
 
-        void TryHitPlayer(float range, float powerMult, float knock, float launch, float stun, bool circle = false)
+        float KeepDistance(float dist, int sdx, float sp)
+        {
+            var kd = def.ai.keepDist;
+            float near = kd != null && kd.Length > 0 ? kd[0] : 200, far = kd != null && kd.Length > 1 ? kd[1] : near + 120;
+            if (dist < near) return Cornered(-sdx) ? 0 : -sdx * sp;
+            return dist > far ? sdx * sp : 0;
+        }
+
+        /// <summary>海盜鸚鵡: the bomb flies to where the player stood, a red circle shows for fuseMs, then it blows up.</summary>
+        void ThrowBomb()
+        {
+            var p = P; var ai = def.ai;
+            if (p == null) return;
+            float tx = p.x, ty = p.y;
+            Fx.Lob(x, y, z + 20, tx, ty, ai.flightMs, "parrot_bomb");
+            world.Sfx.Play("arrow", 0.5f);
+            world.Delay(ai.flightMs, () =>
+            {
+                world.SpawnZone(new ZoneOpts { x = tx, y = ty, radius = ai.radius, duration = ai.fuseMs, color = 0xff3b3b, what = "warn" });
+                world.RequestHint("hint.parrotBomb");
+                world.Delay(ai.fuseMs, () =>
+                {
+                    Fx.Ring(tx, ty, ai.radius * 1.3f, 0xff8a3b, ty - 1);
+                    Fx.Dust(tx, ty, 10, 1.6f);
+                    Fx.Shake(140, 0.008f);
+                    world.Sfx.Play("thunder", 0.7f);
+                    var pl = world.Player;
+                    if (pl == null || pl.dead || Math.Abs(pl.x - tx) > ai.radius + pl.w / 2) return;
+                    int dir = pl.x >= tx ? 1 : -1;
+                    if (pl.ReflectsProjectiles)
+                    {
+                        // 潮汐之鏡: the blast is thrown back at the parrot.
+                        if (!dead) TakeHit(pl.MakeHit(this, 1.2f, Element.Neutral, false, 160, 0, 300));
+                        Fx.Spark(pl.x, pl.y - 60, 0xffe08a, 1.3f);
+                        return;
+                    }
+                    pl.TakeHit(MakeHit(ai.power, 300, 380, 400, dir));
+                });
+            });
+        }
+
+        /// <summary>觸手 under water: waits out the retreat, moves to the water nearest the player, bubbles, then comes up.</summary>
+        void ThinkSubmerged(Player p)
+        {
+            vx = vy = 0;
+            if (state != FighterState.Idle) SetState(FighterState.Idle);
+            if (BubbleUntil <= 0)
+            {
+                if (Now < submergeUntil) return;
+                Relocate(p);
+                BubbleUntil = Now + def.ai.bubbleMs;
+            }
+            if (Now >= rippleAt) { rippleAt = Now + 160; Fx.Ring(x + Rng.Between(-16, 16), y, 34, 0xbfe9ff, y - 1); world.RequestHint("hint.tentacle"); }
+            if (Now >= BubbleUntil)
+            {
+                Submerged = false; BubbleUntil = 0;
+                facing = p.x >= x ? 1 : -1;
+                attackReadyAt = Now + def.ai.emergeMs;
+                Fx.Dust(x, y, 8, 1.2f);
+                Fx.Ring(x, y, 70, 0xbfe9ff, y - 1);
+            }
+        }
+
+        /// <summary>Moves to the point of water closest to the player, but not right under their feet.</summary>
+        void Relocate(Player p)
+        {
+            var water = world.Features?.water;
+            if (water == null || water.Count == 0 || p == null) return;
+            float best = x, bestD = float.MaxValue;
+            foreach (var w in water)
+            {
+                float a = Math.Min(w.x0, w.x1) + 40, b = Math.Max(w.x0, w.x1) - 40;
+                if (b < a) a = b = (w.x0 + w.x1) / 2;
+                float c = Mathf.Clamp(p.x, a, b);
+                // Keep 130 px from the player when the pool is wide enough.
+                if (Math.Abs(c - p.x) < 130)
+                {
+                    float left = p.x - 130, right = p.x + 130;
+                    bool lOk = left >= a, rOk = right <= b;
+                    if (lOk && rOk) c = Rng.Chance(0.5) ? left : right; else if (lOk) c = left; else if (rOk) c = right;
+                }
+                c = Mathf.Clamp(c, 60, world.StageWidth - 60);
+                float d = Math.Abs(c - p.x);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            x = best;
+        }
+
+        // ---- 船塢大章魚 ----
+        void StartOctopusSlam(Player p)
+        {
+            var sl = def.ai.slam;
+            slamX = p.x;
+            attackReadyAt = Now + def.attackCd + sl.windup;
+            Fx.Number(x, y - h - 40, "!", 0xff4d4d, true);
+            world.RequestHint("hint.octopusSlam");
+            world.SpawnZone(new ZoneOpts { x = slamX, y = y, radius = sl.zoneWidth / 2, duration = sl.windup, color = 0xff3b3b, what = "warn" });
+            SetState(FighterState.Stomp);
+        }
+
+        void OctopusSlamLand()
+        {
+            var sl = def.ai.slam; var p = P;
+            Fx.Shake(260, 0.016f);
+            Fx.Ring(slamX, y, sl.shockRadius, 0x6fc3df, y - 1);
+            Fx.Dust(slamX, y, 18, 2.2f);
+            world.Sfx.Play("guardianQuake");
+            if (p == null || p.dead) return;
+            float d = Math.Abs(p.x - slamX);
+            // Inside the red zone the tentacle lands on the player; the shockwave around it can be jumped.
+            bool hit = d < sl.zoneWidth / 2 + p.w / 2 ? p.z <= 90 : d < sl.shockRadius && p.z <= World.JumpDodgeZ;
+            if (hit) p.TakeHit(MakeHit(sl.power, 460, 520, 500, p.x >= slamX ? 1 : -1));
+        }
+
+        // ---- 骷髏騎士 ----
+        void StartKnightSlam()
+        {
+            attackReadyAt = Now + def.attackCd + def.ai.slam.windup;
+            Fx.Number(x, y - h - 40, "!", 0xbfe9ff, true);
+            world.SpawnZone(new ZoneOpts { x = x + facing * def.ai.slam.reach / 2, y = y, radius = def.ai.slam.reach / 2, duration = def.ai.slam.windup, color = 0xff3b3b, what = "warn" });
+            SetState(FighterState.Stomp);
+        }
+
+        void KnightSlamLand()
+        {
+            var sl = def.ai.slam; var p = P;
+            Fx.Shake(220, 0.014f);
+            for (int k = 1; k <= 4; k++) Fx.Pillar(x + facing * sl.reach * k / 4f, y, 0xbfe9ff);
+            Fx.Dust(x + facing * 80, y, 12, 1.8f);
+            world.Sfx.Play("guardianQuake");
+            if (p == null || p.dead) return;
+            float dx = p.x - x;
+            if (Math.Sign(dx) == facing && Math.Abs(dx) < sl.reach + p.w / 2 && p.z <= World.JumpDodgeZ)
+                p.TakeHit(MakeHit(sl.power, 420, 480, 500, facing));
+        }
+
+        /// <summary>衝鋒: runs `distance` px in a straight line; hitting the room's edge leaves the knight stunned.</summary>
+        void UpdateCharge()
+        {
+            var ch = def.ai.charge;
+            if (stateTime <= world.LastDt * 1000 + 0.5f) lungeFromX = x;
+            vx = lungeDir * Math.Max(700f, def.speed * ch.speedMult);
+            vy = 0;
+            TryHitPlayer(def.w * 0.5f + 10, ch.power, 420, 300, 500);
+            var (pmin, pmax) = world.PlayerBounds();
+            if ((lungeDir < 0 && x <= pmin + 12) || (lungeDir > 0 && x >= pmax - 12))
+            {
+                vx = 0;
+                StaggerUntil = Now + ch.wallStaggerMs;
+                Fx.Shake(260, 0.016f);
+                Fx.Dust(x, y, 14, 2f);
+                Fx.Number(x, y - h - 40, "撞牆！", 0xffd36b, true);
+                world.Sfx.Play("guardianQuake");
+                SetState(FighterState.Idle);
+            }
+            else if (Math.Abs(x - lungeFromX) >= ch.distance) { vx = 0; SetState(FighterState.Recover); }
+        }
+
+        /// <summary>How long the beam is telegraphed before it fires (設計文件 10-C2: 700 → 900 ms).</summary>
+        public const float BeamWarnMs = 900f;
+
+        void TryHitPlayer(float range, float powerMult, float knock, float launch, float stun, bool circle = false, bool jumpable = false)
         {
             var p = P;
             if (p == null || struck.Contains(p) || p.dead) return;
@@ -565,10 +866,19 @@ namespace BoLike.Sim
             bool inRange = circle
                 ? World.InCircle(p.x, p.y, x, y, range)
                 : Math.Sign(dx) == facing && Math.Abs(dx) < range + p.w / 2 && Math.Abs(p.y - y) < 50;
-            if (!inRange || p.z > 90) return;
+            // Ground waves are jumped over at the shared threshold; a direct strike still reaches a jumping player.
+            if (!inRange || p.z > (circle || jumpable ? World.JumpDodgeZ : 90f)) return;
             struck.Add(p);
             int dir = Math.Sign(dx);
-            p.TakeHit(MakeHit(powerMult, knock, launch, stun, dir == 0 ? 1 : dir));
+            var hit = MakeHit(powerMult, knock, launch, stun, dir == 0 ? 1 : dir);
+            hit.melee = !def.boss && !circle;
+            if (Ai == "hopperStatus")
+            {
+                // 毒布丁 / 冰布丁: the bite leaves poison or a slow.
+                if (def.ai.status == "poison") { hit.playerPoisonDps = def.atk * atkMult * def.ai.dpsAtk; hit.playerPoisonMs = def.ai.ms; }
+                else { hit.slowMult = def.ai.mult; hit.slowMs = def.ai.ms; }
+            }
+            p.TakeHit(hit);
         }
 
         HitInfo MakeHit(float powerMult, float knock, float launch, float stun, int dir)
@@ -591,6 +901,15 @@ namespace BoLike.Sim
         }
 
         public override bool TakeHit(HitInfo h)
+        {
+            // Effects raised while taking the hit belong to this fighter's depth, not the attacker's.
+            float lane = world.FxLane;
+            world.FxLane = y;
+            try { return TakeHitCore(h); }
+            finally { world.FxLane = lane; }
+        }
+
+        bool TakeHitCore(HitInfo h)
         {
             if (Pile)
             {
@@ -619,7 +938,71 @@ namespace BoLike.Sim
                 world.Sfx.Play("guard");
                 return false;
             }
-            if (def.behavior == EnemyBehavior.Crab && def.facingDef != null && h.source != null)
+            lastHitElement = h.element;
+            if (Ai == "hermit" && h.source != null)
+            {
+                var ai = def.ai;
+                bool front = Math.Sign(h.source.x - x) == facing || h.source.x == x;
+                if (Hiding)
+                {
+                    if (h.launch > 0 && ai.breakOnLaunch)
+                    {
+                        // A launcher cracks the shell open: stunned and soft for a moment.
+                        HideUntil = 0; BrokenUntil = Now + ai.brokenStunMs; hideReadyAt = Now + ai.cooldown;
+                        h.launch = 0;
+                        Fx.Number(x, y - this.h - 60 - z, "破殼！", 0xff9f43, true);
+                        Fx.Dust(x, y, 10, 1.4f);
+                        Fx.Spark(x, y - this.h / 2, 0xffe0b0, 1.6f);
+                        world.Sfx.Play("pileBreak");
+                    }
+                    else if (front)
+                    {
+                        h.damage = Math.Max(1, (int)StatFormulas.JsRound(h.damage * ai.hideFrontMult));
+                        h.knock = 0; h.stun = 0;
+                        Fx.Number(x, y - this.h - 60 - z, "硬殼", 0xa0a0ff, true);
+                        Fx.Spark(x + facing * 20, y - this.h / 2 - z, 0xdfe6ff, 1.4f);
+                        world.Sfx.Play("crabShellHit");
+                        world.RequestHint("hint.hermit");
+                    }
+                }
+                else if (front && !Broken && Now >= hideReadyAt)
+                {
+                    frontHits = Now - frontHitsAt < 2000 ? frontHits + 1 : 1;
+                    if (frontHits == 1) frontHitsAt = Now;
+                    if (frontHits >= ai.hideAfterHits)
+                    {
+                        frontHits = 0;
+                        HideUntil = Now + ai.hideMs; hideReadyAt = Now + ai.hideMs + ai.cooldown;
+                        Fx.Number(x, y - this.h - 60 - z, "縮殼", 0xa0a0ff, true);
+                        world.Sfx.Play("crabShellHit");
+                        world.RequestHint("hint.hermit");
+                    }
+                }
+                if (Broken)
+                {
+                    h.damage = Math.Max(1, (int)StatFormulas.JsRound(h.damage * ai.brokenMult));
+                    Fx.Number(x, y - this.h - 60 - z, "弱點！", 0xff9f43);
+                }
+            }
+            if (Ai == "skeleton" && h.source != null)
+            {
+                var ai = def.ai;
+                bool front = Math.Sign(h.source.x - x) == facing || h.source.x == x;
+                if (!Blocking && front && Now >= blockReadyAt && state != FighterState.Windup && state != FighterState.Attack
+                    && state != FighterState.Knock && !Airborne && Rng.Chance(ai.blockChance))
+                {
+                    BlockUntil = Now + ai.blockMs; blockReadyAt = Now + ai.blockMs + 1200;
+                }
+                if (Blocking && front)
+                {
+                    h.damage = Math.Max(1, (int)StatFormulas.JsRound(h.damage * ai.blockFrontMult));
+                    h.knock = 0; h.stun = 0; h.launch = 0;
+                    Fx.Number(x, y - this.h - 60 - z, "格擋", 0xdfe6ff, true);
+                    Fx.Spark(x + facing * 22, y - this.h / 2 - z, 0xdfe6ff, 1.4f);
+                    world.Sfx.Play("guard");
+                }
+            }
+            if (def.behavior == EnemyBehavior.Crab && def.facingDef != null && h.source != null && Ai != "hermit")
             {
                 // 沙蟹: the shell in front halves damage, the soft back takes extra (design doc 08 §2.5).
                 bool front = Math.Sign(h.source.x - x) == facing || h.source.x == x;
@@ -674,7 +1057,7 @@ namespace BoLike.Sim
                 world.OnEnemyKilled(this);
                 return true;
             }
-            if (def.boss)
+            if (def.BigBar)
             {
                 // Bosses have super armor except against launchers; they flinch briefly.
                 if (h.launch > 0 && hitCount % 4 == 0)
@@ -684,7 +1067,7 @@ namespace BoLike.Sim
                 else if (state != FighterState.Windup && state != FighterState.Slam)
                 {
                     vx = h.dir * h.knock * 0.25f;
-                    stunUntil = Now + Math.Min(h.stun, 220);
+                    stunUntil = Math.Max(stunUntil, Now + Math.Min(h.stun, 220));
                     SetState(FighterState.Hurt);
                 }
                 return true;
@@ -696,10 +1079,14 @@ namespace BoLike.Sim
                 vx = h.dir * Math.Max(200, h.knock * 0.7f);
                 SetState(FighterState.Knock);
             }
+            else if (Hiding || Blocking)
+            {
+                vx = 0; // holds its ground behind the shell or the shield
+            }
             else
             {
                 vx = h.dir * h.knock;
-                stunUntil = Now + h.stun;
+                stunUntil = Math.Max(Now + h.stun, Broken ? BrokenUntil : 0);
                 SetState(FighterState.Hurt);
             }
             return true;
@@ -726,14 +1113,16 @@ namespace BoLike.Sim
             Fx.Spark(x, y - h / 2, def.color, def.boss ? 3 : 1.6f);
             Fx.Dust(x, y, def.boss ? 14 : 6, def.boss ? 2 : 1);
             if (def.boss) { Fx.Flash(0.7f, 400); Fx.Shake(400, 0.012f); }
-            if (def.behavior == EnemyBehavior.Reviver && def.revive != null && !revived)
+            bool holy = def.ai != null && def.ai.holyNoRevive && lastHitElement == Element.Holy; // 聖屬性擊殺不留骨堆
+            if (def.behavior == EnemyBehavior.Reviver && def.revive != null && !revived && !holy)
             {
                 // 木乃伊: leaves a bandage pile that revives once unless the player breaks it.
                 Pile = true;
                 pileHp = def.revive.pileHp;
                 reviveAt = Now + def.revive.delay;
                 vx = vy = 0; z = 0; vz = 0;
-                Fx.Number(x, y - 50, "繃帶堆", 0xe0d6b0);
+                Fx.Number(x, y - 50, Ai == "skeleton" ? "骨堆" : "繃帶堆", 0xe0d6b0);
+                if (Ai == "skeleton") world.RequestHint("hint.skeleton");
                 return;
             }
             world.Delay(DyingMs, () => world.RemoveEnemy(this));

@@ -39,6 +39,101 @@ namespace BoLike.Sim
         /// <summary>Right edge the player cannot pass while a wave is active.</summary>
         public float LockRight = Units.ViewWidthPx;
         public bool Paused;
+        /// <summary>
+        /// 單線模式 (罐子 12/2): the final art is a pure side view, so everybody stands on one line and only moves left
+        /// and right. Each monster keeps a few pixels of its own depth so overlapping bodies draw in a stable order;
+        /// that is far inside every hit test's depth tolerance.
+        /// </summary>
+        public bool SingleLane;
+        public const float LanePx = (Units.GroundTopPx + Units.GroundBottomPx) / 2f;
+        int laneCounter;
+
+        /// <summary>設計文件 10-A: every attack that a jump avoids (shockwaves, ground poison, enemy shots) misses a player higher than this.</summary>
+        public const float JumpDodgeZ = 35f;
+        /// <summary>設計文件 10-D1: how many ordinary monsters may be winding up or striking the player at once.</summary>
+        public const int MeleeSlots = 2;
+
+        /// <summary>True when <paramref name="e"/> may start an attack: bosses and rooted turrets never wait, the rest share <see cref="MeleeSlots"/>.</summary>
+        public bool AttackSlotFree(Enemy e)
+        {
+            if (e.def.boss || e.Ranged) return true;
+            int busy = 0;
+            for (int i = 0; i < Enemies.Count; i++)
+            {
+                var o = Enemies[i];
+                if (o == e || o.dead || o.def.boss || o.Ranged) continue;
+                if (o.state == FighterState.Windup || o.state == FighterState.Attack || o.state == FighterState.Lunge) busy++;
+            }
+            return busy < MeleeSlots;
+        }
+
+        // ---------- room terrain (chapters 4 and 5) ----------
+        public RoomFeatures Features;
+        /// <summary>Darkness asked for by a boss phase (0 = none) and by 章魚 ink until <see cref="InkUntil"/>.</summary>
+        public float PhaseDark, InkVision; public double InkUntil;
+        /// <summary>Radius of the lit circle around the player as a fraction of the view height; 0 = the room is lit.</summary>
+        public float DarkVision
+        {
+            get
+            {
+                float v = 0;
+                void Take(float c) { if (c > 0 && (v == 0 || c < v)) v = c; }
+                Take(Features?.dark?.vision ?? 0); Take(PhaseDark); if (Now < InkUntil) Take(InkVision);
+                return v;
+            }
+        }
+        static bool In(System.Collections.Generic.List<RoomFeatures.Span> spans, float x)
+        {
+            if (spans == null) return false;
+            foreach (var s in spans) if (x >= s.x0 && x <= s.x1) return true;
+            return false;
+        }
+        public bool InWater(float x) => In(Features?.water, x);
+        public bool OnIce(float x) => In(Features?.ice, x);
+
+        // ---------- breakable barrels (設計文件 09 §9.1) ----------
+        public readonly List<Breakable> Breakables = new();
+        public event Action<Breakable> BreakableBroken;
+
+        void Break(Breakable b)
+        {
+            if (b.broken) return;
+            b.broken = true;
+            BreakableBroken?.Invoke(b);
+        }
+
+        /// <summary>Breaks every barrel within <paramref name="reach"/> px of x (lane depth within 80 px).</summary>
+        public void BreakNear(float x, float y, float reach)
+        {
+            for (int i = 0; i < Breakables.Count; i++)
+            {
+                var b = Breakables[i];
+                if (!b.broken && Math.Abs(b.x - x) <= reach + Breakable.HalfW && Math.Abs(b.y - y) <= 80f) Break(b);
+            }
+        }
+
+        void BreakFront(Fighter src, float range)
+        {
+            for (int i = 0; i < Breakables.Count; i++)
+            {
+                var b = Breakables[i];
+                if (b.broken || Math.Abs(b.y - src.y) > 80f) continue;
+                float dx = b.x - src.x;
+                if (Math.Sign(dx) != src.facing && Math.Abs(dx) > Breakable.HalfW) continue;
+                if (Math.Abs(dx) <= range + Breakable.HalfW) Break(b);
+            }
+        }
+
+        /// <summary>The player's shots, fire walls and damaging zones break barrels they touch.</summary>
+        void BreakByHazards()
+        {
+            bool any = false;
+            for (int i = 0; i < Breakables.Count; i++) if (!Breakables[i].broken) { any = true; break; }
+            if (!any) return;
+            for (int i = 0; i < Projectiles.Count; i++) { var o = Projectiles[i].o; if (o.targets == Team.Enemy) BreakNear(o.x, o.y, 14f); }
+            for (int i = 0; i < Walls.Count; i++) { var o = Walls[i].o; if (o.owner is Player) BreakNear(o.x, o.y, 45f); }
+            for (int i = 0; i < Zones.Count; i++) { var o = Zones[i].o; if (!o.hurtsPlayer && o.damage > 0) BreakNear(o.x, o.y, o.radius); }
+        }
 
         public event Action<Enemy> EnemySpawned;
         public event Action<Enemy> EnemyKilled;
@@ -88,6 +183,7 @@ namespace BoLike.Sim
                 src.struck.Add(t);
                 if (t.TakeHit(make(t))) n++;
             }
+            if (src is Player) BreakFront(src, range);
             return n;
         }
 
@@ -109,6 +205,7 @@ namespace BoLike.Sim
                 if (!ignoreStruck) src.struck.Add(t);
                 if (t.TakeHit(make(t))) n++;
             }
+            if (src is Player) BreakNear(x, y, r);
             return n;
         }
 
@@ -136,6 +233,7 @@ namespace BoLike.Sim
         public Enemy SpawnEnemy(EnemyDef def, float x, float y, float hpMult = 1f, float atkMult = 1f, Action<Enemy> setup = null)
         {
             var e = new Enemy(this, x, y, def, hpMult, atkMult);
+            if (SingleLane) { e.laneOffset = ((laneCounter++ * 7) % 5 - 2) * 5f; e.y = LanePx + e.laneOffset; }
             setup?.Invoke(e); // elite etc. before the view is created
             Enemies.Add(e);
             EnemySpawned?.Invoke(e);
@@ -144,6 +242,13 @@ namespace BoLike.Sim
 
         public void HitStop(float ms) => hitStopUntil = Math.Max(hitStopUntil, Now + ms);
         public void Toast(string msg) => Toasted?.Invoke(msg);
+        /// <summary>
+        /// Depth (lane y) of whoever is acting right now, NaN when nobody is. Effect calls give one y that already has
+        /// the height taken off ("y - h / 2"); the view needs the depth on its own to place them when the strip is drawn
+        /// shallower than it is simulated.
+        /// </summary>
+        public float FxLane = float.NaN;
+
         public void Delay(float ms, Action act) => delayed.Add((Now + ms, act));
 
         /// <summary>Counts consecutive player hits for the combo display.</summary>
@@ -202,9 +307,11 @@ namespace BoLike.Sim
                 }
             }
 
-            Player?.Update(dt);
-            for (int i = 0; i < Enemies.Count; i++) Enemies[i].Update(dt);
+            if (Player != null) { FxLane = Player.y; Player.Update(dt); }
+            for (int i = 0; i < Enemies.Count; i++) { FxLane = Enemies[i].y; Enemies[i].Update(dt); }
+            FxLane = float.NaN;
             for (int i = 0; i < Projectiles.Count; i++) Projectiles[i].Update(dt, TargetsOf(Projectiles[i].o.targets));
+            BreakByHazards();
             Projectiles.RemoveAll(p => p.done);
             for (int i = 0; i < Walls.Count; i++) Walls[i].Update(Enemies);
             Walls.RemoveAll(w => w.done);

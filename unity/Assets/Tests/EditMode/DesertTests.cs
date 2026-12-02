@@ -24,7 +24,7 @@ namespace BoLike.Tests
             Assert.IsNotNull(GameDb.Enemy("sandworm").burrow);
             Assert.IsNotNull(GameDb.Enemy("mummy").revive);
             Assert.IsNotNull(GameDb.Enemy("sandCrab").facingDef);
-            Assert.AreEqual(3, GameDb.Enemy("cactusTurret").volley);
+            Assert.AreEqual(2, GameDb.Enemy("cactusTurret").volley);
             Assert.AreEqual(2, GameDb.Enemy("ruinGuardian").phases.Count);
             Assert.AreEqual(EnemyBehavior.BossGuardian, GameDb.Enemy("ruinGuardian").behavior);
         }
@@ -101,14 +101,14 @@ namespace BoLike.Tests
         }
 
         [Test]
-        public void CactusTurretFiresAVolleyOfThree()
+        public void CactusTurretFiresAVolleyOfTwo()
         {
             var w = NewWorld(200);
             int shots = 0;
             w.ProjectileSpawned += _ => shots++;
             w.SpawnEnemy(GameDb.Enemy("cactusTurret"), 500, 500);
-            Run(w, 1.3f); // windup 500 ms + 3 shots 120 ms apart
-            Assert.AreEqual(3, shots);
+            Run(w, 1.3f); // windup 650 ms + 2 shots 120 ms apart (single lane, 12/2)
+            Assert.AreEqual(2, shots);
         }
 
         [Test]
