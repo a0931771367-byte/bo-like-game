@@ -94,10 +94,15 @@ namespace BoLike.Game
             float skyH = Units.ViewHeightPx + 30f, midH = H("L1_mid", 470f), nearH = H("L2_near", 470f);
             float fgTopH = H("L4_fg_top", 300f), fgBotH = H("L4_fg_bottom", 420f);
             //            layer        parallax  height on screen, top y (px)                order                 colour
-            Layer(folder, info, "L0_sky", 0.05f, skyH, -27f, Space.OrderSky, c, stageWidth);
+            // Boss room painting (審查 12/2): it does not scroll with the room. The statue (60.7% across the painting) sits
+            // at the middle of the screen when the camera is at the middle of the room, with 3% of drift for depth.
+            bool bossRoom = folder == "chapter3_boss";
+            if (bossRoom) Layer(folder, info, "L0_sky", 0.03f, skyH, -27f, Space.OrderSky, c, stageWidth, 0.607f);
+            else Layer(folder, info, "L0_sky", 0.05f, skyH, -27f, Space.OrderSky, c, stageWidth);
             Layer(folder, info, "L1_mid", 0.3f, midH, groundTop + 60f - midH, Space.OrderSky + 10, c, stageWidth);
             Layer(folder, info, "L2_near", 0.62f, nearH, groundTop + 42f - nearH, Space.OrderSky + 20, c, stageWidth);
-            Layer(folder, info, "L3_ground", 1f, groundH, groundTop, Space.OrderGround, c, stageWidth);
+            // The boss room floor is 15% darker so the fighters' ground shadows read against it.
+            Layer(folder, info, "L3_ground", 1f, groundH, groundTop, Space.OrderGround, bossRoom ? new Color(c.r * 0.85f, c.g * 0.85f, c.b * 0.85f, 1f) : c, stageWidth);
             var dark = new Color(c.r * 0.72f, c.g * 0.72f, c.b * 0.72f, 1f);
             Layer(folder, info, "L4_fg_top", 1.45f, fgTopH, -0.37f * fgTopH, Space.OrderForeground, dark, stageWidth);
             Layer(folder, info, "L4_fg_bottom", 1.45f, fgBotH, Units.ViewHeightPx - 0.31f * fgBotH, Space.OrderForeground, dark, stageWidth);
@@ -115,7 +120,7 @@ namespace BoLike.Game
         }
 
         void Layer(string folder, System.Collections.Generic.Dictionary<string, FinalArt.LayerInfo> info, string name, float factor,
-            float heightPx, float topPx, int order, Color colour, float stageWidth)
+            float heightPx, float topPx, int order, Color colour, float stageWidth, float? centreFrac = null)
         {
             var sprite = FinalArt.Sprite($"bg/{folder}/{name}");
             if (sprite == null || !info.TryGetValue(name, out var li)) return;
@@ -128,7 +133,15 @@ namespace BoLike.Game
             float span = Mathf.Max(0, stageWidth - Units.ViewWidthPx) * factor + Units.ViewWidthPx + slack * 2;
             int n = Mathf.CeilToInt(span / w);
             float y = -topPx * Space.Scale;
-            for (int i = 0; i < n; i++)
+            float left = -slack; int first = 0;
+            if (centreFrac.HasValue)
+            {
+                // One picture locked to the room's centre, with a mirrored copy on each side for wide screens.
+                float camMid = Mathf.Max(0, stageWidth - Units.ViewWidthPx) / 2f;
+                left = Units.ViewWidthPx / 2f + camMid * factor - centreFrac.Value * w;
+                first = -1; n = 2;
+            }
+            for (int i = first; i < n; i++)
             {
                 var sr = Make("Tile", sprite, order);
                 sr.transform.SetParent(root, false);
@@ -137,7 +150,7 @@ namespace BoLike.Game
                 sr.color = colour;
                 if (order == Space.OrderForeground) { var fm = FadeMaterialFor(sprite.texture); if (fm != null) sr.sharedMaterial = fm; }
                 // 1 px overlap hides hairline seams between tiles
-                sr.transform.localPosition = new Vector3((-slack + (flip ? i + 1 : i) * (w - 1)) * Space.Scale, y, 0);
+                sr.transform.localPosition = new Vector3((left + (flip ? i + 1 : i) * (w - 1)) * Space.Scale, y, 0);
                 sr.transform.localScale = new Vector3(sx, sy, 1);
             }
             layers.Add((root, factor));

@@ -121,9 +121,11 @@ namespace BoLike.UI
             t.raycastTarget = false;
             if (outline > 0)
             {
-                var o = go.AddComponent<Outline>();
-                o.effectColor = new Color(0, 0, 0, 0.9f);
-                o.effectDistance = new Vector2(outline, -outline);
+                // One even ring instead of Unity's four corner copies, which read as a displaced double image on big
+                // titles and as jagged blobs on 11–13 px numbers (審查 12/2). Small text gets a thinner ring.
+                var o = go.AddComponent<RingOutline>();
+                o.colour = new Color(0.05f, 0.03f, 0.08f, 1f);
+                o.radius = Mathf.Min(outline, Mathf.Max(1f, size / 14f));
             }
             return t;
         }

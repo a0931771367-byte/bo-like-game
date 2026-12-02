@@ -48,7 +48,8 @@ namespace BoLike.UI
             float px = 16, py = 10;
             if (F("portrait_bg") != null) UiKit.Sprite(layer, F("portrait_bg"), px, py, 88, 88);
             var face = F("portrait_" + P.cls.id);
-            if (face != null) UiKit.Sprite(layer, face, px + 6.5f, py + 6.5f, 75, 75);
+            // Art's stack at 264 px: portrait_bg, the 224 px face at (20, 20), portrait_frame. Drawn at one third.
+            if (face != null) UiKit.Sprite(layer, face, px + 20f / 3f, py + 20f / 3f, 224f / 3f, 224f / 3f);
             else
             {
                 // No painted portrait for this class yet: show the head of its standing frame through a round window.
@@ -68,8 +69,9 @@ namespace BoLike.UI
             if (F("portrait_frame") != null) UiKit.Sprite(layer, F("portrait_frame"), px, py, 88, 88);
             if (F("level_badge") != null)
             {
-                var badge = UiKit.Sprite(layer, F("level_badge"), px + 50, py + 58, 46, 36);
-                lvNum = UiKit.Text(badge.transform, 0, -1, "1", 16, 0xffffff, UiKit.Center, UiKit.Center, TextAnchor.MiddleCenter, true, 1);
+                // On the frame's lower-right rim, outside the round window: it must not cover a chin (審查 12/2).
+                var badge = UiKit.Sprite(layer, F("level_badge"), px + 66, py + 69, 38, 30);
+                lvNum = UiKit.Text(badge.transform, 0, -1, "1", 14, 0xffffff, UiKit.Center, UiKit.Center, TextAnchor.MiddleCenter, true, 1);
             }
             float bx = 112, by = 22;
             lvText = UiKit.Text(layer, bx + 6, 0, "", 15, 0xffffff, bold: true);
@@ -77,12 +79,12 @@ namespace BoLike.UI
             const float s = 300f / 720f;
             UiKit.Sprite(layer, F("hp_frame"), bx, by, 720 * s, 112 * s);
             hpBar = Fill(layer, F("hp_fill"), bx + 24 * s, by + 30 * s, 672 * s, 52 * s);
-            hpText = UiKit.Text(layer, bx + 720 * s - 16, by + 30 * s + 2, "", 13, 0xffffff, pivot: UiKit.TopRight, align: TextAnchor.UpperRight);
+            hpText = UiKit.Text(layer, bx + 720 * s - 16, by + 30 * s + 2, "", 13, 0xffffff, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 1);
             const float s2 = 216f / 720f;
             float sy = by + 112 * s - 6;
             UiKit.Sprite(layer, F("hp_frame"), bx, sy, 720 * s2, 112 * s2);
             spBar = Fill(layer, F("sp_fill") ?? F("hp_fill"), bx + 24 * s2, sy + 30 * s2, 672 * s2, 52 * s2);
-            spText = UiKit.Text(layer, bx + 720 * s2 - 12, sy + 30 * s2, "", 11, 0xffffff, pivot: UiKit.TopRight, align: TextAnchor.UpperRight);
+            spText = UiKit.Text(layer, bx + 720 * s2 - 12, sy + 30 * s2, "", 11, 0xffffff, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 1);
             float ey = sy + 112 * s2 - 1;
             UiKit.Rect(layer, bx + 8, ey, 200, 4, 0x2b2140, 0.8f);
             expBar = UiKit.Rect(layer, bx + 8, ey, 0, 4, Colors.Gold);
@@ -300,7 +302,15 @@ namespace BoLike.UI
 
         public void Banner(string text, int color, int size)
         {
-            var t = UiKit.Text(layer, 0, UiKit.H * 0.36f, text, size, color, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 4);
+            // A title that is still up makes room: it steps up a line and leaves early, so two titles never sit on
+            // top of each other (the chapter name and the first room's name did, 審查 12/2).
+            for (int i = 0; i < banners.Count; i++)
+            {
+                var (old, until, start) = banners[i];
+                old.rectTransform.anchoredPosition += new Vector2(0, (old.fontSize + size) * 0.62f);
+                banners[i] = (old, Mathf.Min(until, Time.time + 0.6f), start);
+            }
+            var t = UiKit.Text(layer, 0, UiKit.H * 0.36f, text, size, color, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 3);
             t.transform.SetAsLastSibling();
             banners.Add((t, Time.time + 1.9f, Time.time));
         }
