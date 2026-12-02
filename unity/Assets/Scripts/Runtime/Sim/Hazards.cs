@@ -68,7 +68,9 @@ namespace BoLike.Sim
                         return;
                     }
                     hit.Add(t);
-                    t.TakeHit(o.make(t));
+                    var ph = o.make(t);
+                    ph.projectile = true;
+                    t.TakeHit(ph);
                     world.HitStop(40f);
                     if (--hitsLeft <= 0) { Finish(); return; }
                     world.Fx.Spark(o.x, o.y - o.z, o.color, 0.6f);

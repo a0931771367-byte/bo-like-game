@@ -25,5 +25,7 @@ namespace BoLike.Sim
         public Fighter source;
         /// <summary>An ordinary monster's close-range strike: ignored during the player's short post-hit protection (設計文件 10-D3).</summary>
         public bool melee;
+        /// <summary>Delivered by a flying shot: an ordinary monster's shot is fully blocked by a frontal guard (設計文件 10 §9).</summary>
+        public bool projectile;
     }
 }

@@ -1078,6 +1078,15 @@ namespace BoLike.Sim
                     Sfx.Play("guard");
                     return false;
                 }
+                if (h.projectile && h.source is Enemy shooter && !shooter.def.boss)
+                {
+                    // A small monster's shot is stopped outright: no damage, a short step back and the guard sound.
+                    vx = h.dir * 120;
+                    fx.Spark(x + facing * 25, y - 60, Colors.Guard);
+                    fx.Number(x, y - 110, "擋下", Colors.Guard);
+                    Sfx.Play("guard");
+                    return false;
+                }
                 if (m.counterWindow > 0) counterUntil = Now + m.counterWindow; // 反擊: the next normal hit in the window is boosted
                 int dmg = Math.Max(1, (int)StatFormulas.JsRound(h.damage * m.guardDamageMult));
                 hp = Math.Max(1, hp - dmg);

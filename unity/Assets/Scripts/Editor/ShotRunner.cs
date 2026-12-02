@@ -79,9 +79,20 @@ namespace BoLike.Editor
             if (cam == null) return;
             var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32);
             var prev = cam.targetTexture;
+            // Overlay canvases are not part of a camera render: hang them on the camera for this one frame so the HUD shows.
+            var moved = new System.Collections.Generic.List<(Canvas c, int order)>();
+            foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                moved.Add((c, c.sortingOrder));
+                c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f;
+                c.sortingOrder = Mathf.Min(32767, 32200 + c.sortingOrder);
+            }
+            Canvas.ForceUpdateCanvases();
             cam.targetTexture = rt;
             cam.Render();
             cam.targetTexture = prev;
+            foreach (var (c, order) in moved) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; }
             var active = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
