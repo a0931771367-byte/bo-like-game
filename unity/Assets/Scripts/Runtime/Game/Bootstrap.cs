@@ -85,7 +85,7 @@ namespace BoLike.Game
             {
                 var c = ch;
                 bool ready = Progress.ChapterReady(c);
-                bool open = ready && Progress.ChapterUnlocked(save, c);
+                bool open = ready && (Application.isEditor || Progress.ChapterUnlocked(save, c)); // in the Unity editor every chapter is open for testing
                 bool selected = open && c.id == chapter.id;
                 var cb = UiKit.Button(layer, cx, 232, 284, 64, "", selected ? 0xf28c28 : open ? 0x1b1830 : 0x14121f, () =>
                 {
