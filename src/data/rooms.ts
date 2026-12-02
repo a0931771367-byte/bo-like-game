@@ -235,12 +235,12 @@ export const ROOMS: Record<string, RoomDef> = {
       [
         wave(14000, sp('hermitCrab', 'right', 0), sp('hermitCrab', 'left', 700), sp('pirateParrot', 'right', 1400)),
         wave(16000, sp('hermitCrab', 'right', 0), sp('pirateParrot', 'left', 400), sp('hermitCrab', 'right', 1200), sp('pirateParrot', 'left', 2000)),
-        wave(18000, sp('hermitCrab', 'left', 0), sp('hermitCrab', 'right', 300), sp('pirateParrot', 'right', 1200), sp('pirateParrot', 'left', 1800), sp('hermitCrab', 'right', 2600)),
+        wave(18000, sp('hermitCrab', 'left', 0), sp('hermitCrab', 'right', 300), sp('pirateParrot', 'right', 1200), sp('pirateParrot', 'left', 1800), sp('tentacle', 'right', 2600)),
       ],
       [
         wave(14000, sp('pirateParrot', 'right', 0), sp('hermitCrab', 'left', 500), sp('hermitCrab', 'right', 1200)),
         wave(16000, sp('hermitCrab', 'right', 0), sp('hermitCrab', 'left', 300), sp('pirateParrot', 'right', 1400), sp('pirateParrot', 'left', 2000)),
-        wave(18000, sp('pirateParrot', 'left', 0), sp('pirateParrot', 'right', 400), sp('hermitCrab', 'right', 1200), sp('hermitCrab', 'left', 1800), sp('hermitCrab', 'right', 2400)),
+        wave(18000, sp('pirateParrot', 'left', 0), sp('pirateParrot', 'right', 400), sp('hermitCrab', 'right', 1200), sp('hermitCrab', 'left', 1800), sp('tentacle', 'right', 2400)),
       ],
     ],
   },
@@ -255,7 +255,7 @@ export const ROOMS: Record<string, RoomDef> = {
       [
         wave(14000, sp('pirateParrot', 'left', 0), sp('hermitCrab', 'right', 500), sp('pirateParrot', 'right', 1300)),
         wave(16000, sp('hermitCrab', 'right', 0), sp('pirateParrot', 'left', 300), sp('pirateParrot', 'right', 1400), sp('hermitCrab', 'left', 2200)),
-        wave(18000, sp('pirateParrot', 'right', 0), sp('pirateParrot', 'left', 0), sp('hermitCrab', 'right', 1000), sp('pirateParrot', 'left', 1800), sp('pirateParrot', 'right', 2600)),
+        wave(18000, sp('pirateParrot', 'right', 0), sp('pirateParrot', 'left', 0), sp('hermitCrab', 'right', 1000), sp('pirateParrot', 'left', 1800), sp('hermitCrab', 'right', 2600)),
       ],
     ],
   },
@@ -323,17 +323,17 @@ export const ROOMS: Record<string, RoomDef> = {
   },
   boneCrypt: {
     id: 'boneCrypt', name: '地下骨窟', scene: 'iceCave', kind: 'combat', width: 1800, bg: 'bg_chapter5', bgGroundY: 420, tint: 0xc0c8e0,
-    features: { dark: { vision: 0.42 } },
+    features: { dark: { vision: 0.55 } },
     waveSets: [
       [
         wave(15000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 700), sp('iceBat', 'right', 1500)),
         wave(17000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'right', 400), sp('iceJelly', 'left', 1200), sp('iceBat', 'left', 2000)),
-        wave(19000, sp('skeletonSoldier', 'left', 0), sp('skeletonSoldier', 'right', 300), sp('skeletonSoldier', 'right', 700), sp('iceSpirit', 'left', 2000), sp('iceBat', 'right', 2800)),
+        wave(19000, sp('skeletonSoldier', 'left', 0), sp('skeletonSoldier', 'right', 300), sp('iceJelly', 'right', 700), sp('iceBat', 'left', 2000), sp('iceBat', 'right', 2800)),
       ],
       [
         wave(15000, sp('skeletonSoldier', 'left', 0), sp('iceJelly', 'right', 500), sp('skeletonSoldier', 'right', 1300)),
         wave(17000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 300), sp('iceBat', 'right', 1400), sp('iceJelly', 'left', 2200)),
-        wave(19000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 0), sp('iceSpirit', 'right', 1000), sp('skeletonSoldier', 'left', 1800), sp('iceBat', 'right', 2600)),
+        wave(19000, sp('skeletonSoldier', 'right', 0), sp('skeletonSoldier', 'left', 0), sp('iceBat', 'right', 1000), sp('iceJelly', 'left', 1800), sp('iceBat', 'right', 2600)),
       ],
     ],
   },
@@ -355,12 +355,12 @@ export const ROOMS: Record<string, RoomDef> = {
   },
   kingsTunnel: {
     id: 'kingsTunnel', name: '舊王都地道', scene: 'iceCave', kind: 'combat', width: 2000, bg: 'bg_chapter5', bgGroundY: 420, tint: 0xb0b8d8,
-    features: { dark: { vision: 0.48 }, ice: [{ x0: 1200, x1: 1600 }] },
+    features: { dark: { vision: 0.58 }, ice: [{ x0: 1200, x1: 1600 }] },
     waveSets: [
       [
         wave(15000, sp('skeletonSoldier', 'right', 0), sp('iceSpirit', 'left', 600), sp('iceBat', 'right', 1400)),
         wave(17000, sp('skeletonSoldier', 'right', 0), sp('iceBat', 'left', 300), sp('iceBat', 'right', 1200), sp('iceJelly', 'left', 2000)),
-        wave(19000, sp('skeletonSoldier', 'left', 0), sp('skeletonSoldier', 'right', 300), sp('iceSpirit', 'right', 1000), sp('iceBat', 'left', 1800), sp('skeletonSoldier', 'right', 2600)),
+        wave(19000, sp('skeletonSoldier', 'left', 0), sp('skeletonSoldier', 'right', 300), sp('iceSpirit', 'right', 1000), sp('iceBat', 'left', 1800), sp('iceJelly', 'right', 2600)),
       ],
       [
         wave(15000, sp('iceBat', 'left', 0), sp('skeletonSoldier', 'right', 500), sp('iceJelly', 'right', 1200)),

@@ -146,10 +146,10 @@ export type EnemyAiSpec =
   | { kind: 'hopperStatus'; status: 'poison' | 'slow'; ms: number; dpsAtk?: number; mult?: number }
   /** 船塢大章魚：拍地（紅區寬 `zoneWidth` 落在玩家 x，`windup` 後砸下並放震波，跳躍可躲）＋噴墨（直線
    *  `range` px，閃避可穿過；命中後畫面柔邊圓形遮罩變暗 `darkMs`，光圈半徑 `visionRadius` × 畫面高）。 */
-  | { kind: 'bossOctopus'; slam: { windup: number; zoneWidth: number; power: number; shockRadius: number }; ink: { windup: number; sprayMs: number; range: number; power: number; darkMs: number; visionRadius: number }; swipe: { range: number; power: number } }
+  | { kind: 'bossOctopus'; slam: { windup: number; zoneWidth: number; power: number; shockRadius: number }; ink: { windup: number; sprayMs: number; range: number; power: number; darkMs: number; visionRadius: number } }
   /** 骷髏騎士：衝鋒（前搖 `windup` 紅線，橫衝 `distance` px，閃避可穿過；撞牆硬直 `wallStaggerMs`）＋砸地
-   *  （前搖紅區，前方 `reach` px 冒冰刺，跳躍或後撤可躲）＋近身揮砍。 */
-  | { kind: 'bossKnight'; charge: { windup: number; distance: number; speedMult: number; power: number; wallStaggerMs: number }; slam: { windup: number; reach: number; power: number }; swing: { range: number; power: number } };
+   *  （前搖紅區，前方 `reach` px 冒冰刺，跳躍或後撤可躲）。美術沒有揮砍格，近身也用砸地。 */
+  | { kind: 'bossKnight'; charge: { windup: number; distance: number; speedMult: number; power: number; wallStaggerMs: number }; slam: { windup: number; reach: number; power: number } };
 
 /** 房間地形（第 4、5 章）。遊戲改為單線左右移動（罐子 12/2 定案），地形一律是地面上的 x 區間；`dark` 為整間黑暗房。 */
 export interface RoomFeatures {
@@ -157,7 +157,8 @@ export interface RoomFeatures {
   water?: { x0: number; x1: number }[];
   /** 滑冰面：慣性滑行（停止輸入後滑 0.4 秒）。 */
   ice?: { x0: number; x1: number }[];
-  /** 黑暗房：全螢幕暗角＋主角周圍光圈，光圈半徑 = `vision` × 畫面高；不蓋 HUD 與攻擊鍵。 */
+  /** 黑暗房：全螢幕暗角＋主角周圍光圈，光圈半徑 = `vision` × 畫面高；不蓋 HUD 與攻擊鍵。
+   *  敵人的紅色預警（紅圈、紅線、預警格外光暈）、飛行道具與冰霧一律畫在暗角之上，光圈外也看得到。 */
   dark?: { vision: number };
 }
 

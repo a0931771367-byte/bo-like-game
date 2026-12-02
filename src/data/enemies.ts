@@ -58,9 +58,9 @@ export const ENEMIES: Record<string, EnemyDef> = {
   hermitCrab: { id: 'hermitCrab', name: '寄居蟹', hp: 260, atk: 28, def: 14, mdef: 4, element: 'water', exp: 46, gold: 24, speed: 100,
     w: 84, h: 56, color: 0xe07a4f, behavior: 'crab', attackRange: 90, windup: 540, attackCd: 2000, spriteH: 96,
     facingDef: { front: 0.6, back: 1.5 },
-    ai: { kind: 'hermit', hideAfterHits: 3, hideMs: 1500, hideFrontMult: 0.2, breakOnLaunch: true, brokenStunMs: 1200, brokenMult: 1.5, cooldown: 5000 } },
+    ai: { kind: 'hermit', hideAfterHits: 4, hideMs: 1500, hideFrontMult: 0.2, breakOnLaunch: true, brokenStunMs: 1200, brokenMult: 1.5, cooldown: 5000 } },
   pirateParrot: { id: 'pirateParrot', name: '海盜鸚鵡', hp: 115, atk: 27, def: 2, mdef: 3, element: 'wind', exp: 40, gold: 22, speed: 150,
-    w: 56, h: 48, color: 0x3fb37f, behavior: 'flyer', attackRange: 85, windup: 420, attackCd: 2600, spriteH: 96,
+    w: 56, h: 48, color: 0x3fb37f, behavior: 'flyer', attackRange: 85, windup: 420, attackCd: 3200, spriteH: 96,
     ai: { kind: 'bomber', keepDist: [200, 320], throwRange: 340, flightMs: 600, fuseMs: 500, radius: 90, power: 1.2 } },
   tentacle: { id: 'tentacle', name: '觸手', hp: 200, atk: 30, def: 6, mdef: 4, element: 'water', exp: 40, gold: 20, speed: 0,
     w: 60, h: 120, color: 0x9b6bd1, behavior: 'turret', attackRange: 260, windup: 450, attackCd: 2600, spriteH: 160,
@@ -71,7 +71,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     w: 134, h: 90, color: 0x9a5a7a, behavior: 'crab', attackRange: 130, windup: 620, attackCd: 2000, spriteH: 154,
     facingDef: { front: 0.5, back: 1.5 },
     ai: { kind: 'hermit', hideAfterHits: 4, hideMs: 2000, hideFrontMult: 0.2, breakOnLaunch: true, brokenStunMs: 1500, brokenMult: 1.5, cooldown: 6000, miniBoss: true } },
-  // Boss：拍地（紅區寬 520＋震波，跳躍可躲）、噴墨（直線，閃避穿過；中了畫面變暗 2 秒）、近身觸手揮擊。
+  // Boss：拍地（紅區寬 520＋震波，跳躍可躲）、噴墨（直線，閃避穿過；中了畫面變暗 2 秒）。只設計美術有格的兩招；近身也用拍地。
   // HP 50% 潛水 3 秒（無敵）並從水面叫出 2 條觸手；HP 25% 狂怒 ATK ×1.25。降級版用 bossGuardian（震波≈拍地、雷射≈噴墨）。
   dockOctopus: { id: 'dockOctopus', name: '船塢大章魚', hp: 4100, atk: 34, def: 11, mdef: 9, element: 'water', exp: 640, gold: 500, speed: 30,
     w: 180, h: 190, color: 0xc0506e, behavior: 'bossGuardian', attackRange: 190, windup: 700, attackCd: 2100, boss: true, spriteH: 300,
@@ -80,7 +80,6 @@ export const ENEMIES: Record<string, EnemyDef> = {
       kind: 'bossOctopus',
       slam: { windup: 800, zoneWidth: 520, power: 1.4, shockRadius: 320 },
       ink: { windup: 800, sprayMs: 600, range: 640, power: 0.6, darkMs: 2000, visionRadius: 0.35 },
-      swipe: { range: 190, power: 1.0 },
     } },
 
   // ---- chapter 5: ice cave（design/09，12/2）----
@@ -88,8 +87,8 @@ export const ENEMIES: Record<string, EnemyDef> = {
     w: 60, h: 46, color: 0x7fa8e8, behavior: 'flyer', attackRange: 85, windup: 450, attackCd: 1700, spriteH: 96 },
   skeletonSoldier: { id: 'skeletonSoldier', name: '骷髏兵', hp: 230, atk: 32, def: 9, mdef: 4, element: 'dark', exp: 48, gold: 26, speed: 80,
     w: 58, h: 84, color: 0xdedad0, behavior: 'reviver', attackRange: 85, windup: 450, attackCd: 1900, spriteH: 116,
-    revive: { delay: 3000, pileHp: 90, fraction: 0.5 },
-    ai: { kind: 'skeleton', blockChance: 0.3, blockMs: 600, blockFrontMult: 0.1, holyNoRevive: true } },
+    revive: { delay: 3000, pileHp: 90, fraction: 0.35 },
+    ai: { kind: 'skeleton', blockChance: 0.2, blockMs: 600, blockFrontMult: 0.1, holyNoRevive: true } },
   iceSpirit: { id: 'iceSpirit', name: '冰靈', hp: 170, atk: 28, def: 3, mdef: 12, element: 'water', exp: 46, gold: 24, speed: 70,
     w: 56, h: 60, color: 0xa8e0f0, behavior: 'turret', attackRange: 420, windup: 500, attackCd: 2800, spriteH: 104,
     ai: { kind: 'frostCaster', keepDist: [260, 400], puffSpeed: 200, range: 260, radius: 70, power: 0.5, slow: 0.6, slowMs: 2000 } },
@@ -97,7 +96,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   iceJelly: { id: 'iceJelly', name: '冰布丁', hp: 105, atk: 25, def: 2, mdef: 4, element: 'water', exp: 30, gold: 16, speed: 110,
     w: 46, h: 40, color: 0x8fd8f0, behavior: 'hopper', attackRange: 60, windup: 360, attackCd: 1400, spriteH: 76,
     ai: { kind: 'hopperStatus', status: 'slow', ms: 1500, mult: 0.7 } },
-  // Boss：衝鋒（0.6 秒紅線，橫衝 600 px，閃避穿過；撞牆硬直 1.5 秒＝輸出時機）、砸地冰刺（前方 300 px，跳或退）、揮砍。
+  // Boss：衝鋒（0.6 秒紅線，橫衝 600 px，閃避穿過；撞牆硬直 1.5 秒＝輸出時機）、砸地冰刺（前方 300 px，跳或退）。近身也用砸地。
   // HP 50% 怒吼：叫 2 隻骷髏兵＋房間轉黑暗；HP 20% 狂怒 ATK ×1.25。降級版用 boss lunger（同銀牙狼王，衝鋒可玩）。
   skeletonKnight: { id: 'skeletonKnight', name: '骷髏騎士', hp: 4600, atk: 36, def: 12, mdef: 10, element: 'dark', exp: 760, gold: 600, speed: 70,
     w: 150, h: 200, color: 0x5a6a9a, behavior: 'lunger', attackRange: 340, windup: 600, attackCd: 2000, boss: true, spriteH: 270,
@@ -106,6 +105,5 @@ export const ENEMIES: Record<string, EnemyDef> = {
       kind: 'bossKnight',
       charge: { windup: 600, distance: 600, speedMult: 3, power: 1.5, wallStaggerMs: 1500 },
       slam: { windup: 640, reach: 300, power: 1.4 },
-      swing: { range: 200, power: 1.0 },
     } },
 };

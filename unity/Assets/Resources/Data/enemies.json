@@ -433,7 +433,7 @@
   },
   "ai": {
    "kind": "hermit",
-   "hideAfterHits": 3,
+   "hideAfterHits": 4,
    "hideMs": 1500,
    "hideFrontMult": 0.2,
    "breakOnLaunch": true,
@@ -459,7 +459,7 @@
   "behavior": "flyer",
   "attackRange": 85,
   "windup": 420,
-  "attackCd": 2600,
+  "attackCd": 3200,
   "spriteH": 96,
   "ai": {
    "kind": "bomber",
@@ -591,10 +591,6 @@
     "power": 0.6,
     "darkMs": 2000,
     "visionRadius": 0.35
-   },
-   "swipe": {
-    "range": 190,
-    "power": 1
    }
   }
  },
@@ -640,11 +636,11 @@
   "revive": {
    "delay": 3000,
    "pileHp": 90,
-   "fraction": 0.5
+   "fraction": 0.35
   },
   "ai": {
    "kind": "skeleton",
-   "blockChance": 0.3,
+   "blockChance": 0.2,
    "blockMs": 600,
    "blockFrontMult": 0.1,
    "holyNoRevive": true
@@ -758,10 +754,6 @@
     "windup": 640,
     "reach": 300,
     "power": 1.4
-   },
-   "swing": {
-    "range": 200,
-    "power": 1
    }
   }
  }

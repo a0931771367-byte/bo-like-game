@@ -2152,7 +2152,7 @@
         "delay": 1800
        },
        {
-        "enemy": "hermitCrab",
+        "enemy": "tentacle",
         "side": "right",
         "delay": 2600
        }
@@ -2229,7 +2229,7 @@
         "delay": 1800
        },
        {
-        "enemy": "hermitCrab",
+        "enemy": "tentacle",
         "side": "right",
         "delay": 2400
        }
@@ -2395,7 +2395,7 @@
         "delay": 1800
        },
        {
-        "enemy": "pirateParrot",
+        "enemy": "hermitCrab",
         "side": "right",
         "delay": 2600
        }
@@ -2974,7 +2974,7 @@
    "tint": 12634336,
    "features": {
     "dark": {
-     "vision": 0.42
+     "vision": 0.55
     }
    },
    "waveSets": [
@@ -3037,12 +3037,12 @@
         "delay": 300
        },
        {
-        "enemy": "skeletonSoldier",
+        "enemy": "iceJelly",
         "side": "right",
         "delay": 700
        },
        {
-        "enemy": "iceSpirit",
+        "enemy": "iceBat",
         "side": "left",
         "delay": 2000
        },
@@ -3114,12 +3114,12 @@
         "delay": 0
        },
        {
-        "enemy": "iceSpirit",
+        "enemy": "iceBat",
         "side": "right",
         "delay": 1000
        },
        {
-        "enemy": "skeletonSoldier",
+        "enemy": "iceJelly",
         "side": "left",
         "delay": 1800
        },
@@ -3319,7 +3319,7 @@
    "tint": 11581656,
    "features": {
     "dark": {
-     "vision": 0.48
+     "vision": 0.58
     },
     "ice": [
      {
@@ -3398,7 +3398,7 @@
         "delay": 1800
        },
        {
-        "enemy": "skeletonSoldier",
+        "enemy": "iceJelly",
         "side": "right",
         "delay": 2600
        }
