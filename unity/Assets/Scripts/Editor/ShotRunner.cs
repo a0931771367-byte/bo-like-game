@@ -25,7 +25,7 @@ namespace BoLike.Editor
         static double t0, nextShot, nextTap;
         static int shot;
         static GameController gc;
-        static bool lootShown;
+        static int lootShown;
         static string cls, stage, tag;
         static float seconds;
         static bool started, bossSpawned;
@@ -119,7 +119,7 @@ namespace BoLike.Editor
                 var cl = parts[0].Split(','); var sl = parts[1].Split(',');
                 if (segment >= Mathf.Max(cl.Length, sl.Length)) { EditorApplication.ExitPlaymode(); return; }
                 cls = cl[Mathf.Min(segment, cl.Length - 1)]; stage = sl[Mathf.Min(segment, sl.Length - 1)];
-                seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false; lootShown = false;
+                seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false; lootShown = 0;
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                     if (c.name == "Title") UnityEngine.Object.Destroy(c.gameObject);
                 gc = GameController.Launch(cls, stage, 12345);
@@ -147,11 +147,16 @@ namespace BoLike.Editor
                     world.SpawnEnemy(BoLike.Data.GameDb.Enemy(boss), world.Player.x + 330, world.Player.y);
                 }
                 // Loot check: break the room's barrels early and drop one gem so the pickups and the counter get captured.
-                if (!lootShown && t > 2.2)
+                // Timed a moment before a capture so the flying pieces and the gem on the ground are in the picture.
+                if (lootShown == 0 && t > 3.0 && nextShot - now < 0.12)
                 {
-                    lootShown = true;
+                    lootShown = 1;
                     foreach (var b in world.Breakables.ToArray()) world.BreakNear(b.x, b.y, 1);
-                    typeof(GameController).GetMethod("DropGem", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, new object[] { 1, world.Player.x + 260 });
+                }
+                else if (lootShown == 1 && t > 4.5 && nextShot - now < 0.3)
+                {
+                    lootShown = 2;
+                    typeof(GameController).GetMethod("DropGem", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, new object[] { 1, world.Player.x + 200 });
                 }
                 // Walk right, towards whatever is alive; stop next to it and swing.
                 Enemy near = null; float best = 1e9f;

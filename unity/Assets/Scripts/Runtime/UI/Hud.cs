@@ -270,14 +270,14 @@ namespace BoLike.UI
         }
 
         Image gemIcon; Text gemText; GameObject gemPlate; RectTransform hudLayer;
-        /// <summary>章節寶石 counter under the potion line: the gem's icon and "n/3" (設計文件 09 §9.2).</summary>
+        /// <summary>章節寶石 counter beside the potion line: the gem's icon and "n/3" (設計文件 09 §9.2).</summary>
         public void SetGems(Sprite icon, int n)
         {
             if (gemPlate == null)
             {
-                var plate = UiKit.Rect(hudLayer, -76, 58, 96, 30, 0x0c0814, 0.6f, UiKit.TopRight, UiKit.TopRight);
+                var plate = UiKit.Rect(hudLayer, -272, 20, 92, 32, 0x0c0814, 0.6f, UiKit.TopRight, UiKit.TopRight); // left of the potion line, clear of the potion buttons
                 gemPlate = plate.gameObject;
-                if (icon != null) { gemIcon = UiKit.Sprite(plate.transform, icon, 6, 3, 24, 24); gemIcon.preserveAspect = true; }
+                if (icon != null) { gemIcon = UiKit.Sprite(plate.transform, icon, 6, 4, 24, 24); gemIcon.preserveAspect = true; }
                 gemText = UiKit.Text(plate.transform, -10, 5, "", 16, 0x9fe4ff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 2);
             }
             gemText.text = $"{n}/3";

@@ -164,13 +164,23 @@ namespace BoLike.Game
             mr.sharedMaterial = UI.UiKit.Font.material;
             // Outline: four dark copies around the text, so pale colours (gold, guard blue) still read on bright art.
             var edges = new TextMesh[4];
+            var shadows = new GameObject[4];
             for (int e = 0; e < 4; e++)
             {
-                var shadow = UnityEngine.Object.Instantiate(go, go.transform);
-                shadow.transform.localPosition = new Vector3(e == 0 ? 0.028f : e == 1 ? -0.028f : 0, e == 2 ? 0.028f : e == 3 ? -0.028f : 0, 0);
+                // Cloned unparented, then attached: cloning into the original would copy the earlier shadows along, and
+                // those extra copies never faded (a black smudge stayed where the text had been).
+                var shadow = UnityEngine.Object.Instantiate(go);
+                shadows[e] = shadow;
                 edges[e] = shadow.GetComponent<TextMesh>();
                 edges[e].color = Colors.Rgb(0x1a1020);
                 shadow.GetComponent<MeshRenderer>().sortingOrder = Space.OrderFxText - 1;
+            }
+            for (int e = 0; e < 4; e++)
+            {
+                var shadow = shadows[e];
+                shadow.transform.SetParent(go.transform, false);
+                shadow.transform.localScale = Vector3.one;
+                shadow.transform.localPosition = new Vector3(e == 0 ? 0.028f : e == 1 ? -0.028f : 0, e == 2 ? 0.028f : e == 3 ? -0.028f : 0, 0);
             }
             var item = go.AddComponent<FxItem>();
             item.text = tm;

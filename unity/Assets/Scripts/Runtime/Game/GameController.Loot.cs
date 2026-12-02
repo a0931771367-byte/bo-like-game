@@ -73,7 +73,7 @@ namespace BoLike.Game
 
         void OnBarrelBroken(Breakable b)
         {
-            if (barrelViews.TryGetValue(b, out var go)) { Destroy(go); barrelViews.Remove(b); }
+            if (barrelViews.TryGetValue(b, out var go)) { Shatter(go); Destroy(go); barrelViews.Remove(b); }
             fx.Dust(b.x, b.y, 8, 1.3f);
             fx.Spark(b.x, b.y - 46, 0xffe2b0, 1.2f);
             world.Sfx.Play("hitHeavy");
@@ -96,6 +96,59 @@ namespace BoLike.Game
                 else run.barrelPotions++;
             }
             SpawnPickup(kind, b.x, false);
+        }
+
+        /// <summary>Cuts the barrel's picture into six pieces that fly apart, spin, fall and fade (no extra art needed).</summary>
+        void Shatter(GameObject barrel)
+        {
+            var sr = barrel.GetComponent<SpriteRenderer>();
+            if (sr == null || sr.sprite == null) return;
+            var sp = sr.sprite;
+            Rect r;
+            try { r = sp.textureRect; } catch (System.Exception) { return; } // tightly packed atlas: skip the pieces
+            const int cols = 2, rows = 3;
+            float cw = r.width / cols, ch = r.height / rows, ppu = sp.pixelsPerUnit;
+            Vector3 scale = barrel.transform.localScale;
+            Vector3 corner = barrel.transform.position - new Vector3(sp.pivot.x / ppu * scale.x, sp.pivot.y / ppu * scale.y, 0)
+                             + new Vector3(sp.textureRectOffset.x / ppu * scale.x, sp.textureRectOffset.y / ppu * scale.y, 0);
+            for (int cx = 0; cx < cols; cx++)
+                for (int cy = 0; cy < rows; cy++)
+                {
+                    var piece = Sprite.Create(sp.texture, new Rect(r.x + cx * cw, r.y + cy * ch, cw, ch), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
+                    var pg = new GameObject("Shard");
+                    pg.transform.SetParent(lootRoot, false);
+                    pg.transform.position = corner + new Vector3((cx + 0.5f) * cw / ppu * scale.x, (cy + 0.5f) * ch / ppu * scale.y, 0);
+                    pg.transform.localScale = scale;
+                    var psr = pg.AddComponent<SpriteRenderer>();
+                    psr.sprite = piece; psr.sortingOrder = sr.sortingOrder + 1;
+                    var sh = pg.AddComponent<Shard>();
+                    sh.sr = psr;
+                    sh.vel = new Vector2((cx == 0 ? -1 : 1) * Random.Range(0.8f, 2.2f), Random.Range(1.6f, 3.6f) + cy * 0.6f);
+                    sh.spin = Random.Range(-420f, 420f);
+                    sh.floorY = corner.y + 0.04f;
+                }
+        }
+
+        /// <summary>One flying piece of a broken barrel.</summary>
+        class Shard : MonoBehaviour
+        {
+            public SpriteRenderer sr;
+            public Vector2 vel;
+            public float spin, floorY;
+            float age;
+            const float Life = 0.75f;
+            void Update()
+            {
+                float dt = Time.deltaTime;
+                age += dt;
+                vel.y -= 11f * dt;
+                var p = transform.position + (Vector3)(vel * dt);
+                if (p.y < floorY && vel.y < 0) { p.y = floorY; vel.y *= -0.3f; vel.x *= 0.6f; spin *= 0.5f; }
+                transform.position = p;
+                transform.Rotate(0, 0, spin * dt);
+                var c = sr.color; c.a = Mathf.Clamp01(1.4f - age / Life * 1.4f); sr.color = c;
+                if (age >= Life) { if (sr.sprite != null) Destroy(sr.sprite); Destroy(gameObject); }
+            }
         }
 
         /// <summary>Drops a gem that flies to the player by itself (chest, room clear, mid-boss, elite, boss); no-op when that source already paid.</summary>
