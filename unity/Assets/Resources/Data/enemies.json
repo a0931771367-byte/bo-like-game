@@ -55,7 +55,7 @@
   "color": 9080732,
   "behavior": "lunger",
   "attackRange": 240,
-  "windup": 520,
+  "windup": 560,
   "attackCd": 2200,
   "spriteH": 88
  },
@@ -142,7 +142,7 @@
   "color": 7102384,
   "behavior": "lunger",
   "attackRange": 260,
-  "windup": 460,
+  "windup": 500,
   "attackCd": 2000,
   "spriteH": 88
  },
@@ -271,7 +271,7 @@
   "color": 14474480,
   "behavior": "lunger",
   "attackRange": 320,
-  "windup": 560,
+  "windup": 600,
   "attackCd": 1900,
   "boss": true,
   "spriteH": 150
