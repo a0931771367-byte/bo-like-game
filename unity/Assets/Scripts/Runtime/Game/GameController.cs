@@ -456,7 +456,7 @@ namespace BoLike.Game
                 Quad(a.x, (top + bottom) / 2, 4 * Space.Scale, top - bottom, edge, Space.OrderGround + 4);
                 Quad(b.x, (top + bottom) / 2, 4 * Space.Scale, top - bottom, edge, Space.OrderGround + 4);
             }
-            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.2f, 0.62f, 0.9f, 0.42f), new Color(0.75f, 0.93f, 1f, 0.7f));
+            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.2f, 0.62f, 0.9f, 0.3f), new Color(0.8f, 0.95f, 1f, 0.85f));
             if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.82f, 0.95f, 1f, 0.38f), new Color(1f, 1f, 1f, 0.75f));
         }
 

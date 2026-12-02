@@ -185,7 +185,8 @@ namespace BoLike.UI
             stardustText = UiKit.Text(layer, x0 + 260, y0 + 6, "", 15, 0xcfe8ff);
             buffText = UiKit.Text(layer, x0 + 4, y0 + 92, "", 14, Colors.Buff);
             }
-            potText = UiKit.Text(layer, -84, 26, "", 16, 0xffffff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight);
+            UiKit.Rect(layer, -76, 20, 190, 32, 0x0c0814, 0.6f, UiKit.TopRight, UiKit.TopRight); // plate: readable over bright clouds
+            potText = UiKit.Text(layer, -84, 26, "", 16, 0xffffff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 2);
             comboText = UiKit.Text(layer, -40, 250, "", 40, Colors.Crit, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 3);
             UiKit.SetAlpha(comboText, 0);
 

@@ -176,7 +176,7 @@ namespace BoLike.Game
             // The hero always draws in front of whoever shares the lane (審查部 12/2: a boss used to cover the player).
             // A monster lying on the ground stays visible on top of the ones still standing over it.
             bool lying = f is Enemy && (f.state == FighterState.Down || f.state == FighterState.Dying || f.state == FighterState.Knock);
-            int order = Space.Order(f.y) + (f is Player ? 150 : lying ? 110 : 0);
+            int order = Space.Order(f.y) + (f is Player ? 400 : lying ? 110 : 0);
             float shadowScale = Mathf.Max(0.45f, 1 - f.z / 400f);
             shadow.transform.localScale = new Vector3(f.w * 1.1f / 64f * shadowScale, Mathf.Max(16f, f.w * 0.34f) / 64f * shadowScale, 1);
             shadow.sortingOrder = order - 1;
