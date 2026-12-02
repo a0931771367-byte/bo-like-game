@@ -118,11 +118,17 @@ namespace BoLike.Game
                     var pg = new GameObject("Shard");
                     pg.transform.SetParent(lootRoot, false);
                     pg.transform.position = corner + new Vector3((cx + 0.5f) * cw / ppu * scale.x, (cy + 0.5f) * ch / ppu * scale.y, 0);
-                    pg.transform.localScale = scale;
+                    pg.transform.localScale = scale * 1.5f;
                     var psr = pg.AddComponent<SpriteRenderer>();
-                    psr.sprite = piece; psr.sortingOrder = sr.sortingOrder + 1;
+                    psr.sprite = piece; psr.sortingOrder = Space.Order(World.LanePx) + 40; // in front of monsters standing at the barrel
+                    // Dark rim: the same piece a little larger and tinted near-black, drawn just behind.
+                    var rim = new GameObject("Rim");
+                    rim.transform.SetParent(pg.transform, false);
+                    rim.transform.localScale = Vector3.one * 1.16f;
+                    var rsr = rim.AddComponent<SpriteRenderer>();
+                    rsr.sprite = piece; rsr.color = new Color(0.08f, 0.05f, 0.1f, 1f); rsr.sortingOrder = psr.sortingOrder - 1;
                     var sh = pg.AddComponent<Shard>();
-                    sh.sr = psr;
+                    sh.sr = psr; sh.rim = rsr;
                     sh.vel = new Vector2((cx == 0 ? -1 : 1) * Random.Range(0.8f, 2.2f), Random.Range(1.6f, 3.6f) + cy * 0.6f);
                     sh.spin = Random.Range(-420f, 420f);
                     sh.floorY = corner.y + 0.04f;
@@ -132,11 +138,11 @@ namespace BoLike.Game
         /// <summary>One flying piece of a broken barrel.</summary>
         class Shard : MonoBehaviour
         {
-            public SpriteRenderer sr;
+            public SpriteRenderer sr, rim;
             public Vector2 vel;
             public float spin, floorY;
             float age;
-            const float Life = 0.75f;
+            const float Life = 0.9f;
             void Update()
             {
                 float dt = Time.deltaTime;
@@ -147,6 +153,7 @@ namespace BoLike.Game
                 transform.position = p;
                 transform.Rotate(0, 0, spin * dt);
                 var c = sr.color; c.a = Mathf.Clamp01(1.4f - age / Life * 1.4f); sr.color = c;
+                if (rim != null) { var rc = rim.color; rc.a = c.a; rim.color = rc; }
                 if (age >= Life) { if (sr.sprite != null) Destroy(sr.sprite); Destroy(gameObject); }
             }
         }
@@ -224,7 +231,7 @@ namespace BoLike.Game
                 {
                     int v = Mathf.Max(1, (int)StatFormulas.JsRound(p.maxHp * RoomLoot.HealFraction));
                     p.hp = Mathf.Min(p.maxHp, p.hp + v);
-                    fx.Number(p.x, p.y - 130, $"+{v}", Colors.Heal);
+                    fx.Number(p.x, p.y - 130, $"+{v}", Colors.Heal, true);
                     world.Sfx.Play("potion");
                     break;
                 }
@@ -232,7 +239,7 @@ namespace BoLike.Game
                 {
                     int v = Mathf.Max(1, (int)StatFormulas.JsRound(p.maxSp * RoomLoot.SpFraction));
                     p.sp = Mathf.Min(p.maxSp, p.sp + v);
-                    fx.Number(p.x, p.y - 130, $"SP +{v}", 0x7cc4ff);
+                    fx.Label(p.x, p.y - 140, $"SP +{v}", 0xbfe6ff);
                     world.Sfx.Play("potion");
                     break;
                 }
@@ -240,18 +247,18 @@ namespace BoLike.Game
                     run.stardustEarned += RoomLoot.StardustDrop;
                     save.stardust += RoomLoot.StardustDrop;
                     SaveSystem.Save();
-                    fx.Number(p.x, p.y - 130, $"✦ +{RoomLoot.StardustDrop}", 0xcfe8ff);
+                    fx.Label(p.x, p.y - 140, $"✦ +{RoomLoot.StardustDrop}", 0xffe08a);
                     world.Sfx.Play("card_ruinTreasure");
                     break;
                 case LootKind.Potion:
                     run.inv.red++;
-                    fx.Number(p.x, p.y - 130, GameDb.Str("loot.potion"), 0xff9a9a);
+                    fx.Label(p.x, p.y - 140, GameDb.Str("loot.potion"), 0xffffff);
                     world.Sfx.Play("potion");
                     break;
                 case LootKind.Gem:
                     run.gemMask |= gemSourceOf.TryGetValue(pk, out int src) ? src : 0;
                     int n = GemCount(run.gemMask);
-                    fx.Number(p.x, p.y - 150, $"{GemName} {n}/{RoomLoot.MaxGems}", 0x9fe4ff, true);
+                    fx.Label(p.x, p.y - 160, $"{GemName} {n}/{RoomLoot.MaxGems}", 0xffe08a);
                     fx.Aura(p.x, p.y, 0x6fd0ff);
                     world.Sfx.Play("cardAppear");
                     hud.SetGems(FinalArt.Item(GemKey), n);

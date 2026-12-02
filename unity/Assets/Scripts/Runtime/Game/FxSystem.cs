@@ -144,16 +144,21 @@ namespace BoLike.Game
             return true;
         }
 
-        public void Number(float x, float y, string text, int color, bool big = false)
+        public void Number(float x, float y, string text, int color, bool big = false) => Number(x, y, text, color, big, 0.9f, big ? 40f : 30f);
+
+        /// <summary>A pickup label ("海珍珠 1/3"): larger than a damage number and on screen longer, same dark outline.</summary>
+        public void Label(float x, float y, string text, int color) => Number(x, y, text, color, true, 1.7f, 50f, false);
+
+        void Number(float x, float y, string text, int color, bool big, float seconds, float sizePx, bool sheet = true)
         {
-            if (SheetNumber(x, y, text, big, color)) return;
+            if (sheet && SheetNumber(x, y, text, big, color)) return;
             var go = new GameObject("Number");
             go.transform.SetParent(root, false);
             go.transform.position = At(x + R(-10, 10), y);
             var tm = go.AddComponent<TextMesh>();
             tm.font = UI.UiKit.Font;
             tm.fontSize = 64;
-            tm.characterSize = (big ? 40f : 30f) / 64f * 0.1f;
+            tm.characterSize = sizePx / 64f * 0.1f;
             tm.fontStyle = FontStyle.Bold;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
@@ -180,18 +185,20 @@ namespace BoLike.Game
                 var shadow = shadows[e];
                 shadow.transform.SetParent(go.transform, false);
                 shadow.transform.localScale = Vector3.one;
-                shadow.transform.localPosition = new Vector3(e == 0 ? 0.028f : e == 1 ? -0.028f : 0, e == 2 ? 0.028f : e == 3 ? -0.028f : 0, 0);
+                float off = 0.028f * Mathf.Max(1f, sizePx / 40f);
+                shadow.transform.localPosition = new Vector3(e == 0 ? off : e == 1 ? -off : 0, e == 2 ? off : e == 3 ? -off : 0, 0);
             }
             var item = go.AddComponent<FxItem>();
             item.text = tm;
-            item.duration = 0.9f;
+            item.duration = seconds;
             item.start = go.transform.position;
             float popScale = big ? 1.4f : 1.15f;
             item.tick = (it, k) =>
             {
                 float pop = Mathf.Lerp(popScale, 1f, Mathf.Clamp01(k / 0.13f));
                 it.transform.localScale = Vector3.one * pop;
-                float rise = Mathf.Clamp01((k - 0.28f) / 0.72f);
+                float hold = seconds > 1f ? 0.6f : 0.28f;
+                float rise = Mathf.Clamp01((k - hold) / (1f - hold));
                 it.transform.position = it.start + new Vector3(0, EaseOutCubic(rise) * 0.7f, 0);
                 var c = tm.color; c.a = 1 - rise; tm.color = c;
                 foreach (var sc in edges) { var cc = sc.color; cc.a = 1 - rise; sc.color = cc; }
