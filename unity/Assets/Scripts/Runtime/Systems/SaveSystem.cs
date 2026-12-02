@@ -64,6 +64,8 @@ namespace BoLike.Systems
         public List<string> bossFirstKills = new();
         /// <summary>Chapter the player last picked on the title screen.</summary>
         public string lastChapterId;
+        /// <summary>Most chapter gems picked up in one run, per chapter id (設計文件 09 §9.2).</summary>
+        public Dictionary<string, int> chapterGemsBest = new();
         /// <summary>The run in progress, written at every room start and cleared when the run ends (S5 續局). Null = none.</summary>
         public RunSnapshot runSnapshot;
         /// <summary>Epic cards owned, account-wide (S2); any class can equip them.</summary>
@@ -109,6 +111,8 @@ namespace BoLike.Systems
         public int red, blue, gold;
         public int stardustEarned, roomsCleared;
         public bool reviveUsed;
+        /// <summary>Chapter gems picked up so far (bit per source) and potions taken from barrels (設計文件 09 §9).</summary>
+        public int gemMask, barrelPotions;
         /// <summary>Simulation ms played before this room, so the run's total time survives the restart.</summary>
         public int elapsedMs;
         public List<RoomLogEntry> rooms = new();

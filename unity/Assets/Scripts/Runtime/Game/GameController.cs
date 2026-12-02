@@ -14,7 +14,7 @@ namespace BoLike.Game
     /// Runs one Roguelite run: builds the world and views, steps the simulation, and drives the room flow
     /// (waves → clear → perk choice → next room → boss → result). Port of the scene half of GameScene.ts.
     /// </summary>
-    public class GameController : MonoBehaviour
+    public partial class GameController : MonoBehaviour
     {
         public string classId = "swordsman";
         public ulong seedOverride;
@@ -118,6 +118,7 @@ namespace BoLike.Game
                 run.inv.red = snap.red; run.inv.blue = snap.blue; run.inv.gold = snap.gold;
                 run.stardustEarned = snap.stardustEarned;
                 run.roomsCleared = snap.roomsCleared;
+                run.gemMask = snap.gemMask; run.barrelPotions = snap.barrelPotions;
                 runLog.rooms.AddRange(snap.rooms ?? new List<RoomLogEntry>());
                 runLog.skillUps.AddRange(snap.skillUps ?? new List<string>());
                 runLog.resumes = snap.resumes + 1;
@@ -159,6 +160,7 @@ namespace BoLike.Game
             world.WallSpawned += w => WallView.Create(w, worldRoot);
             world.ZoneSpawned += zn => ZoneView.Create(zn, worldRoot);
             world.EnemyKilled += OnEnemyKilled;
+            world.BreakableBroken += OnBarrelBroken;
             world.PlayerDied += OnPlayerDead;
             world.PlayerHurt += () => Hint("hint.dodge");
             world.Toasted += hud.Toast;
@@ -242,6 +244,7 @@ namespace BoLike.Game
                 red = run.inv.red, blue = run.inv.blue, gold = run.inv.gold,
                 stardustEarned = run.stardustEarned, roomsCleared = run.roomsCleared,
                 reviveUsed = run.mods.reviveUsed,
+                gemMask = run.gemMask, barrelPotions = run.barrelPotions,
                 elapsedMs = (int)(world.Now - run.startedAt),
                 rooms = runLog.rooms.FindAll(r => r != roomLog), // the current room is logged again when it is replayed
                 skillUps = new List<string>(runLog.skillUps),
@@ -311,6 +314,10 @@ namespace BoLike.Game
                     world.SpawnZone(new ZoneOpts { x = zx, y = zy, radius = 90, duration = 1e8f, color = 0x7bd13a, what = "poisonGround", hurtsPlayer = true, playerDpsFraction = affix.effect.dpsFraction });
                 }
             }
+
+            BuildBarrels(room);
+            pendingGemSources = run.gemMask;
+            if (GemsOn) hud.SetGems(FinalArt.Item(GemKey), GemCount(run.gemMask));
 
             var p = world.Player;
             p.x = 200; p.y = (Units.GroundTopPx + Units.GroundBottomPx) / 2; p.z = 0; p.vx = p.vy = p.vz = 0; p.facing = 1;
@@ -435,9 +442,9 @@ namespace BoLike.Game
             // Chapters 1–3 have art from the earlier batches but no data entry.
             switch (run.Chapter.id)
             {
-                case "grassland": return new ChapterProps { chest = "item_chest", checkpoint = "item_checkpoint_lantern" };
+                case "grassland": return new ChapterProps { chest = "item_chest", checkpoint = "item_checkpoint_lantern", barrel = "item_stump_barrel" };
                 case "mistForest": return new ChapterProps { chest = "item_chest_vine", checkpoint = "item_checkpoint_lantern" };
-                case "desertRuins": return new ChapterProps { chest = "item_chest_sand", checkpoint = "item_checkpoint_obelisk" };
+                case "desertRuins": return new ChapterProps { chest = "item_chest_sand", checkpoint = "item_checkpoint_obelisk", barrel = "item_clay_urn" };
             }
             return null;
         }
@@ -578,6 +585,7 @@ namespace BoLike.Game
         {
             roomCleared = true;
             LightProps();
+            RoomClearGems();
             var p = world.Player;
             MarkRoomCleared();
             float heal = run.Rules.roomClearHeal + run.mods.roomClearHeal;
@@ -656,6 +664,7 @@ namespace BoLike.Game
         void OnEnemyKilled(Enemy e)
         {
             var p = world.Player;
+            EnemyKillGems(e);
             // Gold is still tracked for the merchant room later, but the beta shows neither the number nor the HUD counter (v2 E7).
             int gold = e.Revived ? 0 : (int)StatFormulas.JsRound(e.def.gold * (1 + p.PassiveValue(Passive.GoldFind)));
             run.inv.gold += gold;
@@ -817,6 +826,7 @@ namespace BoLike.Game
         {
             if (runLogged) return;
             runLogged = true;
+            SettleGems();
             ClearSnapshot();
             runLog.build = BuildInfo.Number;
             runLog.classId = classId;
@@ -984,6 +994,8 @@ namespace BoLike.Game
             t.rectTransform.sizeDelta = new Vector2(900, 200);
             string next = unlockedChapter != null ? GameDb.Str("chapter.unlocked").Replace("{name}", unlockedChapter.name) : NextUnlockLine(save);
             if (next != null) UiKit.Text(layer, 0, 330, next, 22, 0xffd36b, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true);
+            if (gemResultLine != null)
+                UiKit.Text(layer, 0, 392, gemResultLine, 18, 0x9fe4ff, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true).rectTransform.sizeDelta = new Vector2(900, 60);
             if (cardDrop != null) ShowCardDrop(layer, cardDrop);
             var (owned, total) = Cards.Collection(save);
             if (total > 0) UiKit.Text(layer, 0, 366, $"{GameDb.Str("card.title")} {owned}/{total}", 16, 0xcfd4e6, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter);
@@ -1281,6 +1293,7 @@ namespace BoLike.Game
             background?.Parallax(world.CamX);
             foreach (var kv in views) kv.Value.Sync();
             UpdateDark(dt);
+            UpdateLoot(dt);
         }
     }
 }

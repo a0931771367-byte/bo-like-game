@@ -185,6 +185,7 @@ namespace BoLike.UI
             stardustText = UiKit.Text(layer, x0 + 260, y0 + 6, "", 15, 0xcfe8ff);
             buffText = UiKit.Text(layer, x0 + 4, y0 + 92, "", 14, Colors.Buff);
             }
+            hudLayer = layer;
             UiKit.Rect(layer, -76, 20, 190, 32, 0x0c0814, 0.6f, UiKit.TopRight, UiKit.TopRight); // plate: readable over bright clouds
             potText = UiKit.Text(layer, -84, 26, "", 16, 0xffffff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 2);
             comboText = UiKit.Text(layer, -40, 250, "", 40, Colors.Crit, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 3);
@@ -266,6 +267,20 @@ namespace BoLike.UI
             toastPlate.rectTransform.sizeDelta = new Vector2(toastText.preferredWidth + 48, 40);
             UiKit.SetAlpha(toastPlate, 0.72f);
             toastUntil = Time.time + seconds;
+        }
+
+        Image gemIcon; Text gemText; GameObject gemPlate; RectTransform hudLayer;
+        /// <summary>章節寶石 counter under the potion line: the gem's icon and "n/3" (設計文件 09 §9.2).</summary>
+        public void SetGems(Sprite icon, int n)
+        {
+            if (gemPlate == null)
+            {
+                var plate = UiKit.Rect(hudLayer, -76, 58, 96, 30, 0x0c0814, 0.6f, UiKit.TopRight, UiKit.TopRight);
+                gemPlate = plate.gameObject;
+                if (icon != null) { gemIcon = UiKit.Sprite(plate.transform, icon, 6, 3, 24, 24); gemIcon.preserveAspect = true; }
+                gemText = UiKit.Text(plate.transform, -10, 5, "", 16, 0x9fe4ff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 2);
+            }
+            gemText.text = $"{n}/3";
         }
 
         public void ShowGo(bool show) => UiKit.SetAlpha(goText, show ? 0.6f + Mathf.PingPong(Time.time * 2f, 0.4f) : 0);

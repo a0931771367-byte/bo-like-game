@@ -91,6 +91,50 @@ namespace BoLike.Sim
         public bool InWater(float x) => In(Features?.water, x);
         public bool OnIce(float x) => In(Features?.ice, x);
 
+        // ---------- breakable barrels (設計文件 09 §9.1) ----------
+        public readonly List<Breakable> Breakables = new();
+        public event Action<Breakable> BreakableBroken;
+
+        void Break(Breakable b)
+        {
+            if (b.broken) return;
+            b.broken = true;
+            BreakableBroken?.Invoke(b);
+        }
+
+        /// <summary>Breaks every barrel within <paramref name="reach"/> px of x (lane depth within 80 px).</summary>
+        public void BreakNear(float x, float y, float reach)
+        {
+            for (int i = 0; i < Breakables.Count; i++)
+            {
+                var b = Breakables[i];
+                if (!b.broken && Math.Abs(b.x - x) <= reach + Breakable.HalfW && Math.Abs(b.y - y) <= 80f) Break(b);
+            }
+        }
+
+        void BreakFront(Fighter src, float range)
+        {
+            for (int i = 0; i < Breakables.Count; i++)
+            {
+                var b = Breakables[i];
+                if (b.broken || Math.Abs(b.y - src.y) > 80f) continue;
+                float dx = b.x - src.x;
+                if (Math.Sign(dx) != src.facing && Math.Abs(dx) > Breakable.HalfW) continue;
+                if (Math.Abs(dx) <= range + Breakable.HalfW) Break(b);
+            }
+        }
+
+        /// <summary>The player's shots, fire walls and damaging zones break barrels they touch.</summary>
+        void BreakByHazards()
+        {
+            bool any = false;
+            for (int i = 0; i < Breakables.Count; i++) if (!Breakables[i].broken) { any = true; break; }
+            if (!any) return;
+            for (int i = 0; i < Projectiles.Count; i++) { var o = Projectiles[i].o; if (o.targets == Team.Enemy) BreakNear(o.x, o.y, 14f); }
+            for (int i = 0; i < Walls.Count; i++) { var o = Walls[i].o; if (o.owner is Player) BreakNear(o.x, o.y, 45f); }
+            for (int i = 0; i < Zones.Count; i++) { var o = Zones[i].o; if (!o.hurtsPlayer && o.damage > 0) BreakNear(o.x, o.y, o.radius); }
+        }
+
         public event Action<Enemy> EnemySpawned;
         public event Action<Enemy> EnemyKilled;
         public event Action<Enemy> EnemyRemoved;
@@ -139,6 +183,7 @@ namespace BoLike.Sim
                 src.struck.Add(t);
                 if (t.TakeHit(make(t))) n++;
             }
+            if (src is Player) BreakFront(src, range);
             return n;
         }
 
@@ -160,6 +205,7 @@ namespace BoLike.Sim
                 if (!ignoreStruck) src.struck.Add(t);
                 if (t.TakeHit(make(t))) n++;
             }
+            if (src is Player) BreakNear(x, y, r);
             return n;
         }
 
@@ -265,6 +311,7 @@ namespace BoLike.Sim
             for (int i = 0; i < Enemies.Count; i++) { FxLane = Enemies[i].y; Enemies[i].Update(dt); }
             FxLane = float.NaN;
             for (int i = 0; i < Projectiles.Count; i++) Projectiles[i].Update(dt, TargetsOf(Projectiles[i].o.targets));
+            BreakByHazards();
             Projectiles.RemoveAll(p => p.done);
             for (int i = 0; i < Walls.Count; i++) Walls[i].Update(Enemies);
             Walls.RemoveAll(w => w.done);

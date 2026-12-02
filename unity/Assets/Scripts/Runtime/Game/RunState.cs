@@ -28,6 +28,8 @@ namespace BoLike.Game
         public readonly Dictionary<string, int> perkStacks = new();
         public int stardustEarned;
         public int roomsCleared;
+        /// <summary>設計文件 09 §9: chapter gems picked up (bit per source: barrel, chest, enemy) and red potions barrels have given.</summary>
+        public int gemMask, barrelPotions;
         public bool bossKilled, abandoned;
         public RunMods mods = new();
         /// <summary>Account-level effects the run starts with (equipped cards and their sets; talents later), folded under the perks.</summary>

@@ -91,6 +91,12 @@ export const STRINGS: Record<string, string> = {
   // ---- 章節選擇（封測 2）----
   'chapter.pick': '選擇目的地',
   'chapter.locked': '打倒 {boss} 後開放',
+  'gem.item_sea_pearl': '海珍珠',
+  'gem.item_ice_shard': '冰晶碎片',
+  'gem.fullShard': '集滿 3 顆！「{card}」碎片 +1',
+  'gem.fullStar': '集滿 3 顆！「{card}」升星 ★',
+  'gem.fullDust': '集滿 3 顆！額外 ✦ +{n}',
+  'loot.potion': '紅藥水 +1',
   'chapter.cleared': '已通關 {n} 次',
   'chapter.firstClear': '尚未通關',
   'chapter.resume': '繼續上一局（第 {n} 房）',

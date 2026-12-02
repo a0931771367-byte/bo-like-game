@@ -99,6 +99,8 @@ namespace BoLike.Game
                 string sub = !ready ? GameDb.Str("chapter.soon")
                     : !open ? GameDb.Str("chapter.locked").Replace("{boss}", UnlockBossName(c))
                     : Progress.ChapterCleared(save, c) ? $"{GameDb.Str("chapter.cleared")} ✓  {c.desc}" : c.desc;
+                if (open && c.props != null && !string.IsNullOrEmpty(c.props.gem) && save.chapterGemsBest != null && save.chapterGemsBest.TryGetValue(c.id, out int gemBest) && gemBest > 0)
+                    sub = $"◆ {gemBest}/3  {sub}";
                 UiKit.Text(cb.transform, 0, 6, $"{GameDb.Str("chapter.start").Replace("{n}", c.order.ToString())}  {c.name}", 20, open ? 0xfff4de : 0x9aa0b4, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true, 1);
                 var subText = UiKit.Text(cb.transform, 0, 34, sub, 12, open ? 0xe6e9f5 : 0xffd36b, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, false, 1);
                 subText.rectTransform.sizeDelta = new Vector2(270, 24);
