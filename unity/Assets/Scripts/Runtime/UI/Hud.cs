@@ -13,7 +13,7 @@ namespace BoLike.UI
         World world;
         Canvas canvas;
         RectTransform layer;
-        Image hpBar, spBar, expBar, bossBar, bossFrame, flashImg, fogImg;
+        Image hpBar, spBar, expBar, bossBar, bossFrame, flashImg, fogImg, toastPlate;
         Text hpText, spText, lvText, goldText, potText, buffText, toastText, goText, comboText, bossName, stardustText;
         readonly List<(Image bg, Image cover, Image label, Text key, Image locked, Image level, Button plus)> skillCd = new();
         float toastUntil, comboUntil, comboPop, flashUntil, flashDur, flashAlpha;
@@ -161,8 +161,10 @@ namespace BoLike.UI
 
         Player P => world.Player;
 
-        void Build(bool touch)
+        bool touch;
+        void Build(bool touchControls)
         {
+            touch = touchControls;
             canvas = UiKit.Canvas("HudCanvas", 10);
             canvas.transform.SetParent(transform, false);
             layer = UiKit.Layer(canvas, "Layer");
@@ -183,7 +185,7 @@ namespace BoLike.UI
             stardustText = UiKit.Text(layer, x0 + 260, y0 + 6, "", 15, 0xcfe8ff);
             buffText = UiKit.Text(layer, x0 + 4, y0 + 92, "", 14, Colors.Buff);
             }
-            potText = UiKit.Text(layer, -24, 22, "", 16, 0xffffff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight);
+            potText = UiKit.Text(layer, -84, 26, "", 16, 0xffffff, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight);
             comboText = UiKit.Text(layer, -40, 250, "", 40, Colors.Crit, anchor: UiKit.TopRight, pivot: UiKit.TopRight, align: TextAnchor.UpperRight, bold: true, outline: 3);
             UiKit.SetAlpha(comboText, 0);
 
@@ -207,7 +209,10 @@ namespace BoLike.UI
             }
             if (!touch) UiKit.Text(layer, 0, 92, "J 攻擊  K 跳躍  L 防禦(+方向閃躲)  1/2 藥水  Esc 選單", 13, 0xcfd4e6, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter);
 
-            toastText = UiKit.Text(layer, 0, 150, "", 20, 0xfff2b3, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter);
+            // Dark plate behind the hint so it reads on any background.
+            toastPlate = UiKit.Rect(layer, 0, 144, 10, 40, 0x0c0814, 0.72f, UiKit.TopCenter, UiKit.TopCenter);
+            UiKit.SetAlpha(toastPlate, 0);
+            toastText = UiKit.Text(layer, 0, 150, "", 20, 0xfff2b3, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true, 2);
             UiKit.SetAlpha(toastText, 0);
             goText = UiKit.Text(layer, -60, 300, "GO →", 44, Colors.Crit, UiKit.TopRight, UiKit.TopRight, TextAnchor.UpperRight, true);
             UiKit.SetAlpha(goText, 0);
@@ -257,6 +262,8 @@ namespace BoLike.UI
         {
             toastText.text = msg;
             UiKit.SetAlpha(toastText, 1);
+            toastPlate.rectTransform.sizeDelta = new Vector2(toastText.preferredWidth + 48, 40);
+            UiKit.SetAlpha(toastPlate, 0.72f);
             toastUntil = Time.time + seconds;
         }
 
@@ -313,7 +320,7 @@ namespace BoLike.UI
                 if (b.hits.HasValue) sb.Append(" ×").Append(b.hits.Value);
             }
             buffText.text = sb.ToString();
-            potText.text = $"[1] 紅藥水 ×{world.Inv.red}    [2] 藍藥水 ×{world.Inv.blue}";
+            potText.text = touch ? $"紅藥 ×{world.Inv.red}   藍藥 ×{world.Inv.blue}" : $"[1] 紅藥 ×{world.Inv.red}   [2] 藍藥 ×{world.Inv.blue}";
             string[] keys = { "U", "I", "O", "P" };
             for (int i = 0; i < skillCd.Count; i++)
             {
@@ -340,7 +347,7 @@ namespace BoLike.UI
                 SetBar(bossBar, Mathf.Clamp01(boss.hp / boss.maxHp), 616, 16);
                 if (boss.dead) { bossBar.enabled = false; bossFrame.enabled = false; bossName.enabled = false; }
             }
-            if (toastUntil > 0 && Time.time > toastUntil - 0.4f) UiKit.SetAlpha(toastText, Mathf.Clamp01((toastUntil - Time.time) / 0.4f));
+            if (toastUntil > 0 && Time.time > toastUntil - 0.4f) { float ta = Mathf.Clamp01((toastUntil - Time.time) / 0.4f); UiKit.SetAlpha(toastText, ta); UiKit.SetAlpha(toastPlate, 0.72f * ta); }
             if (comboUntil > 0)
             {
                 comboPop = Mathf.Lerp(comboPop, 1f, Time.deltaTime * 15f);

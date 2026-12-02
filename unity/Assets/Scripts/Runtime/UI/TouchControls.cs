@@ -90,7 +90,8 @@ namespace BoLike.UI
             var cls = world.Player.cls;
             for (int i = 0; i < cls.skills.Count && i < 4; i++)
             {
-                float x = -340 + i * 80, y = -310;
+                // Bottom row to the left of the jump button: the middle of the battlefield stays clear (審查部 12/2).
+                float x = -380 - i * 84, y = -58;
                 var b = Circle(x, y, 34, 0x000000, 0.5f, UiKit.BottomRight);
                 b.raycastTarget = true;
                 if (Game.FinalArt.Ui("skill_frame") != null)

@@ -57,8 +57,8 @@ namespace BoLike.Game
             fighter = f;
             mpb = new MaterialPropertyBlock();
             shadow = MakeSprite("Shadow", transform, SpriteBank.SoftCircle);
-            shadow.color = new Color(0, 0, 0, 0.28f);
-            shadow.transform.localScale = new Vector3(f.w * 1.1f / 64f, Mathf.Max(12f, f.w * 0.28f) / 64f, 1);
+            shadow.color = new Color(0.04f, 0.02f, 0.08f, 0.6f);
+            shadow.transform.localScale = new Vector3(f.w * 1.1f / 64f, Mathf.Max(16f, f.w * 0.34f) / 64f, 1);
             view = new GameObject("View").transform;
             view.SetParent(transform, false);
 
@@ -82,7 +82,7 @@ namespace BoLike.Game
                 {
                     bodyScale = FinalArt.HeroH / finalCls.refH;
                     aura.transform.localPosition = new Vector3(0, 0.72f, 0);
-                    shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.4f); // art batch 1 v2: wider, darker shadow under the final hero
+                    shadow.color = new Color(0.06f, 0.03f, 0.1f, 0.66f); // art batch 1 v2: wider, darker shadow under the final hero
                 }
             }
             else if (f is Enemy e)
@@ -113,7 +113,7 @@ namespace BoLike.Game
                 {
                     bodyHeightPx = e.def.spriteH * FinalArt.EnemyScale * FinalScale(e.def) * e.sizeMult;
                     bodyScale = bodyHeightPx / finalEnemy.refH;
-                    shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.36f);
+                    shadow.color = new Color(0.06f, 0.03f, 0.1f, 0.62f);
                 }
                 if (e.elite)
                 {
@@ -134,9 +134,10 @@ namespace BoLike.Game
                 if (!e.def.boss)
                 {
                     hpBg = MakeSprite("HpBg", view, SpriteBank.Pixel);
-                    hpBg.color = new Color(0, 0, 0, 0.5f);
+                    // 8 px bar inside a dark 2 px frame so it reads on bright backgrounds.
+                    hpBg.color = new Color(0.05f, 0.03f, 0.08f, 0.9f);
                     hpBg.transform.localPosition = new Vector3(0, (bodyHeightPx + 14) * Space.Scale, 0);
-                    hpBg.transform.localScale = new Vector3(e.def.w / 4f, 6f / 4f, 1);
+                    hpBg.transform.localScale = new Vector3((BarW(e) + 4f) / 4f, 12f / 4f, 1);
                     hpBar = MakeSprite("HpBar", view, SpriteBank.Pixel);
                     hpBar.color = Colors.Rgb(0xff4d4d);
                 }
@@ -172,9 +173,10 @@ namespace BoLike.Game
         {
             var f = fighter;
             transform.position = Space.ToWorld(f.x, f.y);
-            int order = Space.Order(f.y);
+            // The hero always draws in front of whoever shares the lane (審查部 12/2: a boss used to cover the player).
+            int order = Space.Order(f.y) + (f is Player ? 150 : 0);
             float shadowScale = Mathf.Max(0.45f, 1 - f.z / 400f);
-            shadow.transform.localScale = new Vector3(f.w * 1.1f / 64f * shadowScale, Mathf.Max(12f, f.w * 0.28f) / 64f * shadowScale, 1);
+            shadow.transform.localScale = new Vector3(f.w * 1.1f / 64f * shadowScale, Mathf.Max(16f, f.w * 0.34f) / 64f * shadowScale, 1);
             shadow.sortingOrder = order - 1;
             body.sortingOrder = order;
             if (aura != null) aura.sortingOrder = order - 1;
@@ -357,8 +359,9 @@ namespace BoLike.Game
             if (hpBar != null)
             {
                 float frac = Mathf.Max(0, e.hp / e.maxHp);
-                hpBar.transform.localScale = new Vector3(e.def.w * frac / 4f, 6f / 4f, 1);
-                hpBar.transform.localPosition = new Vector3((-e.def.w / 2f + e.def.w * frac / 2f) * Space.Scale, (bodyHeightPx + 14) * Space.Scale, 0);
+                float bw = BarW(e);
+                hpBar.transform.localScale = new Vector3(bw * frac / 4f, 8f / 4f, 1);
+                hpBar.transform.localPosition = new Vector3((-bw / 2f + bw * frac / 2f) * Space.Scale, (bodyHeightPx + 14) * Space.Scale, 0);
             }
             float t = e.stateTime;
             double now = e.Now;
@@ -391,7 +394,7 @@ namespace BoLike.Game
                 if (pileSprite != null) body.sprite = pileSprite;
                 else if (flatSprite != null) body.sprite = flatSprite;
                 else sy = 0.35f;
-                shadow.color = new Color(0, 0, 0, 0.28f);
+                shadow.color = new Color(0.04f, 0.02f, 0.08f, 0.6f);
                 return;
             }
             // Art-drawn hit poses (art dept 10/30): no rotation tricks when the pose exists.
@@ -415,7 +418,7 @@ namespace BoLike.Game
                 body.sprite = ms < 120 && downSprite != null ? downSprite : flatSprite;
                 float k = Mathf.Clamp01((ms - 240f) / 200f);
                 alpha = 1 - k;
-                shadow.color = new Color(0, 0, 0, 0.28f * (1 - k));
+                shadow.color = new Color(0.04f, 0.02f, 0.08f, 0.6f * (1 - k));
                 shadow.transform.localScale = new Vector3(shadow.transform.localScale.x * (1 - 0.5f * k), shadow.transform.localScale.y * (1 - 0.5f * k), 1);
                 return;
             }
@@ -447,7 +450,7 @@ namespace BoLike.Game
                     float k = Mathf.Clamp01((float)(now - e.dyingSince) / 260f);
                     sy = Mathf.Lerp(1f, 0.1f, k);
                     alpha = 1 - k;
-                    shadow.color = new Color(0, 0, 0, 0.28f * (1 - k));
+                    shadow.color = new Color(0.04f, 0.02f, 0.08f, 0.6f * (1 - k));
                     break;
                 }
             }
@@ -463,6 +466,8 @@ namespace BoLike.Game
         /// Extra size for monsters whose final design is bigger than the beta sprite the data's spriteH was tuned for
         /// (the pudding is drawn nearly hero-sized in the art's combat previews). Hit boxes are unchanged.
         /// </summary>
+        static float BarW(Enemy e) => Mathf.Max(64f, e.def.w);
+
         static float FinalScale(EnemyDef def)
         {
             switch (def.behavior)
@@ -617,7 +622,7 @@ namespace BoLike.Game
                 s = EnemyRest(e); sy = 0.3f; sx = 1.25f;
                 if (e.EmergeAt > 0) { float sh = Mathf.Sin((float)(now / 25)); lean = sh * 6; sx *= 1 + sh * 0.05f; }
             }
-            else if (e.Pile) { s = EF("collapsed", "dead", "knock"); shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.36f); }
+            else if (e.Pile) { s = EF("collapsed", "dead", "knock"); shadow.color = new Color(0.06f, 0.03f, 0.1f, 0.62f); }
             else switch (e.state)
             {
                 case FighterState.Hurt:
@@ -638,14 +643,14 @@ namespace BoLike.Game
                         // 布丁: cracks → bursts into jelly drops and stardust → stardust smoke.
                         s = ms < 110 ? EF("hitdeath_3") : ms < 260 ? EF("hitdeath_4") : EF("hitdeath_5");
                         alpha = 1 - Mathf.Clamp01((ms - 330f) / 110f);
-                        shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.36f * (1 - Mathf.Clamp01(ms / 200f)));
+                        shadow.color = new Color(0.06f, 0.03f, 0.1f, 0.62f * (1 - Mathf.Clamp01(ms / 200f)));
                     }
                     else
                     {
                         s = ms < 90 ? EF("hurt", "knock") : ms < 200 ? EF("knock", "dead") : EF("dead", "knock", "hurt");
                         float k = Mathf.Clamp01((ms - 260f) / 180f);
                         alpha = 1 - k;
-                        shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.36f * (1 - k));
+                        shadow.color = new Color(0.06f, 0.03f, 0.1f, 0.62f * (1 - k));
                     }
                     break;
                 }

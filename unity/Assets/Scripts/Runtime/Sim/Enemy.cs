@@ -462,6 +462,8 @@ namespace BoLike.Sim
             }
             if (!slot && Now >= attackReadyAt && dist < holdDist && def.behavior != EnemyBehavior.Turret)
                 vx = dist > holdDist - 30 || Cornered(-sdx) ? 0 : -sdx * sp * 0.5f; // waiting for a turn: hover out of reach
+            // A boss stops one body away instead of walking into the player (審查部 12/2: it covered the hero).
+            if (def.boss && dist < def.w / 2 + 80 && Math.Sign(vx) == sdx) vx = 0;
             // 10-D2: monsters standing inside each other drift apart, so a crowd on the single lane stays readable.
             if (!def.boss && def.behavior != EnemyBehavior.Turret && !Airborne)
                 foreach (var o in world.Enemies)

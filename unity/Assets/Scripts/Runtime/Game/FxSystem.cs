@@ -85,7 +85,7 @@ namespace BoLike.Game
         }
 
         /// <summary>Damage numbers from the art department's digit sheets (batch 3): pop, hold, rise and fade in 0.55 s.</summary>
-        bool SheetNumber(float x, float y, string text, bool big)
+        bool SheetNumber(float x, float y, string text, bool big, int color)
         {
             string name = big ? "crit" : text.StartsWith("+") ? "heal" : "normal";
             var sheet = FinalArt.Numbers(name);
@@ -95,8 +95,12 @@ namespace BoLike.Game
             go.transform.SetParent(root, false);
             go.transform.position = At(x + R(-14, 14), y + R(-8, 4));
             float cw = sheet.cell_w * sheet.scale, chh = sheet.cell_h * sheet.scale;
-            float hPx = big ? 46f : 32f;               // height of a digit on screen, game px
+            float hPx = big ? 58f : 42f;               // height of a digit on screen, game px
             float adv = hPx * sheet.cell_w / sheet.cell_h * 0.74f; // digits overlap a little, like the art's mock-ups
+            // Damage the hero takes is red, poison purple; the sheets' own colours cover hits, crits and heals.
+            Color tint = color == Colors.Hp ? new Color(1f, 0.42f, 0.42f) : color == Colors.Poison ? new Color(0.82f, 0.6f, 1f)
+                : color == Colors.Guard ? new Color(0.7f, 0.88f, 1f) : Color.white;
+            var edges = new System.Collections.Generic.List<SpriteRenderer>();
             var srs = new SpriteRenderer[text.Length];
             for (int i = 0; i < text.Length; i++)
             {
@@ -110,9 +114,21 @@ namespace BoLike.Game
                 d.transform.localScale = new Vector3(k, k, 1);
                 d.transform.localPosition = new Vector3((i - (text.Length - 1) / 2f) * adv * Space.Scale, 0, 0);
                 srs[i] = d;
+                // Dark silhouettes behind each digit: a thick outline that stays readable on white rock or snow.
+                for (int e = 0; e < 4; e++)
+                {
+                    var o = new GameObject("E").AddComponent<SpriteRenderer>();
+                    o.transform.SetParent(d.transform, false);
+                    o.sprite = cell;
+                    o.sortingOrder = Space.OrderFxText - 1;
+                    o.color = new Color(0.07f, 0.04f, 0.1f, 1f);
+                    float off = 3.2f * Space.Scale / k;
+                    o.transform.localPosition = new Vector3(e == 0 ? off : e == 1 ? -off : 0, e == 2 ? off : e == 3 ? -off : 0, 0);
+                    edges.Add(o);
+                }
             }
             var item = go.AddComponent<FxItem>();
-            item.duration = 0.55f;
+            item.duration = 0.7f;
             item.start = go.transform.position;
             float popScale = big ? 1.55f : 1.25f;
             item.tick = (it, k) =>
@@ -121,15 +137,16 @@ namespace BoLike.Game
                 it.transform.localScale = Vector3.one * pop;
                 float rise = Mathf.Clamp01((k - 0.35f) / 0.65f);
                 it.transform.position = it.start + new Vector3(0, EaseOutCubic(rise) * 0.55f, 0);
-                var c = new Color(1, 1, 1, 1 - rise * rise);
+                var c = new Color(tint.r, tint.g, tint.b, 1 - rise * rise);
                 foreach (var d in srs) d.color = c;
+                foreach (var o in edges) o.color = new Color(0.07f, 0.04f, 0.1f, c.a);
             };
             return true;
         }
 
         public void Number(float x, float y, string text, int color, bool big = false)
         {
-            if (SheetNumber(x, y, text, big)) return;
+            if (SheetNumber(x, y, text, big, color)) return;
             var go = new GameObject("Number");
             go.transform.SetParent(root, false);
             go.transform.position = At(x + R(-10, 10), y);

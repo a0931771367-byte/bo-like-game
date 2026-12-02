@@ -134,11 +134,27 @@ namespace BoLike.Game
                 bool flip = (i & 1) == 1; // mirror every other tile so the seams match
                 sr.flipX = flip;
                 sr.color = colour;
+                if (order == Space.OrderForeground && FadeMaterial != null) sr.sharedMaterial = FadeMaterial;
                 // 1 px overlap hides hairline seams between tiles
                 sr.transform.localPosition = new Vector3((-slack + (flip ? i + 1 : i) * (w - 1)) * Space.Scale, y, 0);
                 sr.transform.localScale = new Vector3(sx, sy, 1);
             }
             layers.Add((root, factor));
+        }
+
+        static Material fadeMaterial;
+        /// <summary>Foreground layers fade out where the HUD and the touch buttons are.</summary>
+        static Material FadeMaterial
+        {
+            get
+            {
+                if (fadeMaterial == null)
+                {
+                    var sh = Resources.Load<Shader>("Shaders/SpriteScreenFade");
+                    if (sh != null) fadeMaterial = new Material(sh);
+                }
+                return fadeMaterial;
+            }
         }
 
         static float PixelSize() => SpriteBank.Pixel.bounds.size.x;
