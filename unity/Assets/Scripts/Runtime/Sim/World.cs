@@ -39,6 +39,14 @@ namespace BoLike.Sim
         /// <summary>Right edge the player cannot pass while a wave is active.</summary>
         public float LockRight = Units.ViewWidthPx;
         public bool Paused;
+        /// <summary>
+        /// 單線模式 (罐子 12/2): the final art is a pure side view, so everybody stands on one line and only moves left
+        /// and right. Each monster keeps a few pixels of its own depth so overlapping bodies draw in a stable order;
+        /// that is far inside every hit test's depth tolerance.
+        /// </summary>
+        public bool SingleLane;
+        public const float LanePx = (Units.GroundTopPx + Units.GroundBottomPx) / 2f;
+        int laneCounter;
 
         public event Action<Enemy> EnemySpawned;
         public event Action<Enemy> EnemyKilled;
@@ -136,6 +144,7 @@ namespace BoLike.Sim
         public Enemy SpawnEnemy(EnemyDef def, float x, float y, float hpMult = 1f, float atkMult = 1f, Action<Enemy> setup = null)
         {
             var e = new Enemy(this, x, y, def, hpMult, atkMult);
+            if (SingleLane) { e.laneOffset = ((laneCounter++ * 7) % 5 - 2) * 5f; e.y = LanePx + e.laneOffset; }
             setup?.Invoke(e); // elite etc. before the view is created
             Enemies.Add(e);
             EnemySpawned?.Invoke(e);

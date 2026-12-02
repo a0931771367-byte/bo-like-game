@@ -225,8 +225,17 @@ namespace BoLike.Sim
         IReadOnlyList<Enemy> Enemies => world.Enemies;
 
         // Phaser's y axis points down the screen; the stick's y points up.
-        static float MoveX => GameInput.Move.x;
-        static float MoveY => -GameInput.Move.y;
+        /// <summary>On a single lane the whole push of the stick goes sideways, so a diagonal thumb does not walk slower.</summary>
+        float MoveX
+        {
+            get
+            {
+                var m = GameInput.Move;
+                if (!world.SingleLane) return m.x;
+                return Math.Abs(m.x) > 0.2f ? Math.Sign(m.x) * Math.Min(1f, m.magnitude) : 0f;
+            }
+        }
+        float MoveY => world.SingleLane ? 0f : -GameInput.Move.y;
 
         public override void Update(float dt)
         {
