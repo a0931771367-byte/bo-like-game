@@ -307,10 +307,10 @@ namespace BoLike.UI
             for (int i = 0; i < banners.Count; i++)
             {
                 var (old, until, start) = banners[i];
-                old.rectTransform.anchoredPosition += new Vector2(0, (old.fontSize + size) * 0.62f);
+                old.rectTransform.anchoredPosition += new Vector2(0, (old.fontSize + size) * 0.56f);
                 banners[i] = (old, Mathf.Min(until, Time.time + 0.6f), start);
             }
-            var t = UiKit.Text(layer, 0, UiKit.H * 0.36f, text, size, color, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 3);
+            var t = UiKit.Text(layer, 0, UiKit.H * 0.40f, text, size, color, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 3); // 0.40: a stacked title stays clear of the hint plate above
             t.transform.SetAsLastSibling();
             banners.Add((t, Time.time + 1.9f, Time.time));
         }
@@ -391,7 +391,7 @@ namespace BoLike.UI
                 float inK = Mathf.Clamp01(age / 0.22f);
                 float back = 1 + 2.7f * Mathf.Pow(inK - 1, 3) + 1.7f * Mathf.Pow(inK - 1, 2);
                 t.transform.localScale = Vector3.one * Mathf.Lerp(0.4f, 1f, back);
-                float a = age < 0.22f ? inK : Mathf.Clamp01((until - Time.time) / 0.4f);
+                float a = age < 0.22f ? Mathf.Clamp01(age / 0.1f) : Mathf.Clamp01((until - Time.time) / 0.4f); // full colour within 0.1 s: a half-faded gold title read as brown
                 UiKit.SetAlpha(t, a);
                 if (Time.time > until) { Destroy(t.gameObject); banners.RemoveAt(i); }
             }

@@ -397,7 +397,7 @@ namespace BoLike.Game
                     var e = world.SpawnEnemy(def, x, y, hpMult, atkMult, setup);
                     if (makeElite)
                     {
-                        fx.Banner($"{GameDb.Str("elite.appear")}  {GameDb.Str("elite." + eliteMod)}", 0xffd36b, 44);
+                        fx.Banner($"{GameDb.Str("elite.appear")}  {GameDb.Str("elite." + eliteMod)}", 0xffc93a, 44);
                         fx.Ring(x, y, 120, 0xffd36b, y - 1);
                         fx.Aura(x, y, 0xffd36b);
                         world.Sfx.Play("eliteAppear");
