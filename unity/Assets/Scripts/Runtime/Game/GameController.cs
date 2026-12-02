@@ -96,7 +96,7 @@ namespace BoLike.Game
             run = RunState.New(classId, save, stageId, seedOverride == 0 ? null : seedOverride);
             stageId = run.stageId;
             save.lastSeedCode = run.SeedCode;
-            world = new World { Rng = run.rng, Inv = run.inv, Mods = run.mods };
+            world = new World { Rng = run.rng, Inv = run.inv, Mods = run.mods, SingleLane = true };
             worldRoot = new GameObject("World").transform;
 
             var cls = GameDb.Class(classId);
@@ -303,7 +303,7 @@ namespace BoLike.Game
                 for (int k = 0; k < n; k++)
                 {
                     float zx = room.width * (k + 1) / (n + 1f) + (k % 2 == 0 ? -120 : 120);
-                    float zy = k % 2 == 0 ? Units.GroundTopPx + 50 : Units.GroundBottomPx - 50;
+                    float zy = world.SingleLane ? World.LanePx : k % 2 == 0 ? Units.GroundTopPx + 50 : Units.GroundBottomPx - 50;
                     world.SpawnZone(new ZoneOpts { x = zx, y = zy, radius = 130, duration = 1e8f, color = 0x7bd13a, what = "poisonGround", hurtsPlayer = true, playerDpsFraction = affix.effect.dpsFraction });
                 }
             }

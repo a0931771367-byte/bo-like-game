@@ -19,6 +19,8 @@ namespace BoLike.Sim
     {
         public float x, y, z, vx, vy, vz;
         public int facing = 1;
+        /// <summary>Depth offset from the single lane (World.SingleLane), a few px so draw order is stable.</summary>
+        public float laneOffset;
         public float hp = 1, maxHp = 1;
         public FighterState state = FighterState.Idle;
         /// <summary>ms spent in the current state.</summary>
@@ -69,7 +71,8 @@ namespace BoLike.Sim
                 if (z <= 0) { z = 0; vz = 0; landed = true; }
             }
             x = UnityEngine.Mathf.Clamp(x + vx * dt, xMin, xMax);
-            y = UnityEngine.Mathf.Clamp(y + vy * dt, Units.GroundTopPx, Units.GroundBottomPx);
+            if (world.SingleLane) { y = World.LanePx + laneOffset; vy = 0; }
+            else y = UnityEngine.Mathf.Clamp(y + vy * dt, Units.GroundTopPx, Units.GroundBottomPx);
             return landed;
         }
 
