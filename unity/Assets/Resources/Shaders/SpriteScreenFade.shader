@@ -5,7 +5,7 @@ Shader "BoLike/SpriteScreenFade"
 {
     Properties
     {
-        [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
+        _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
     }
     SubShader
@@ -55,7 +55,8 @@ Shader "BoLike/SpriteScreenFade"
             {
                 fixed4 c = tex2D(_MainTex, IN.texcoord) * IN.color;
                 float2 p = IN.ndc;
-                float hud = box(p, 0.0, 0.30, 0.84, 1.0, 0.10);             // portrait, HP/SP bars, gold
+                float hud = box(p, 0.0, 0.36, 0.80, 1.0, 0.10);             // portrait, HP/SP bars, gold
+                hud = max(hud, box(p, 0.30, 0.70, 0.72, 0.82, 0.06));        // hint line
                 hud = max(hud, box(p, 0.80, 1.0, 0.80, 1.0, 0.08));          // potions, pause
                 hud = max(hud, box(p, 0.0, 0.22, 0.0, 0.34, 0.08));          // stick
                 hud = max(hud, box(p, 0.46, 1.0, 0.0, 0.40, 0.08));          // skills, jump, guard, attack

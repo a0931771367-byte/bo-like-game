@@ -146,6 +146,16 @@ namespace BoLike.Data
         public int? tint;
         /// <summary>The run seed picks one wave set per visit.</summary>
         public List<List<RoomWaveDef>> waveSets;
+        /// <summary>第 4、5 章地形: water / ice x-ranges and darkness.</summary>
+        public RoomFeatures features;
+    }
+
+    public class RoomFeatures
+    {
+        public List<Span> water, ice;
+        public DarkDef dark;
+        public class Span { public float x0, x1; }
+        public class DarkDef { public float vision = 0.55f; }
     }
 
     public class RoomTable
@@ -339,7 +349,7 @@ namespace BoLike.Data
             return chanceByChapterOrder[System.Math.Clamp(chapterOrder - 1, 0, chanceByChapterOrder.Count - 1)];
         }
 
-        public bool Eligible(EnemyDef def) => def != null && !def.boss && (excludeBehaviors == null || !excludeBehaviors.Contains(def.behavior));
+        public bool Eligible(EnemyDef def) => def != null && !def.BigBar && def.AiKind != "tentacle" && (excludeBehaviors == null || !excludeBehaviors.Contains(def.behavior));
     }
 
     public class AffixRules

@@ -294,6 +294,8 @@ namespace BoLike.Game
             if (background != null) Destroy(background.gameObject);
             background = Background.Create(worldRoot, room.bg, room.bgGroundY, room.width, room.tint);
             world.StageWidth = room.width;
+            world.Features = room.features; world.PhaseDark = 0; world.InkUntil = 0;
+            BuildTerrain(room);
             world.LockRight = room.width;
             hud.SetFog(AffixIs("fog") ? 0.45f : 0f);
             if (AffixIs("poisonGround"))
@@ -400,6 +402,13 @@ namespace BoLike.Game
                         fx.Ring(x, y, 90, def.color, y - 1);
                         e.attackReadyAt = world.Now + 900;
                     }
+                    if (def.BigBar && !def.boss)
+                    {
+                        // 中 Boss: boss bar and a banner, no boss music.
+                        hud.ShowBoss(e);
+                        fx.Banner($"{def.name} 出現！", 0xffb3c6, 48);
+                        world.Sfx.Play("eliteAppear");
+                    }
                     if (def.boss)
                     {
                         boss = e;
@@ -411,6 +420,70 @@ namespace BoLike.Game
                     }
                 });
             }
+        }
+
+        // ---------- chapter 4/5 terrain ----------
+        Transform terrainRoot;
+        SpriteRenderer darkOverlay;
+        float darkAlpha, darkVision = 0.55f;
+
+        /// <summary>Marks the room's water and ice on the floor so the player can see where they start and end.</summary>
+        void BuildTerrain(RoomDef room)
+        {
+            if (terrainRoot != null) Destroy(terrainRoot.gameObject);
+            terrainRoot = null;
+            var f = room.features;
+            if (f == null || (f.water == null && f.ice == null)) return;
+            terrainRoot = new GameObject("Terrain").transform;
+            terrainRoot.SetParent(worldRoot, false);
+            void Strip(RoomFeatures.Span sp, Color fill, Color edge)
+            {
+                float x0 = Mathf.Min(sp.x0, sp.x1), x1 = Mathf.Max(sp.x0, sp.x1);
+                Vector3 a = Space.ToWorld(x0, Units.GroundTopPx), b = Space.ToWorld(x1, Units.GroundBottomPx);
+                float pad = 26 * Space.Scale, unit = SpriteBank.Pixel.bounds.size.x;
+                float top = a.y + pad * 0.4f, bottom = b.y - pad;
+                void Quad(float cx, float cy, float w, float h, Color c, int order)
+                {
+                    var go = new GameObject("Strip");
+                    go.transform.SetParent(terrainRoot, false);
+                    go.transform.position = new Vector3(cx, cy, 0);
+                    go.transform.localScale = new Vector3(w / unit, h / unit, 1);
+                    var sr = go.AddComponent<SpriteRenderer>();
+                    sr.sprite = SpriteBank.Pixel; sr.color = c; sr.sortingOrder = order;
+                }
+                Quad((a.x + b.x) / 2, (top + bottom) / 2, b.x - a.x, top - bottom, fill, Space.OrderGround + 3);
+                Quad((a.x + b.x) / 2, top, b.x - a.x, 4 * Space.Scale, edge, Space.OrderGround + 4);
+                Quad(a.x, (top + bottom) / 2, 4 * Space.Scale, top - bottom, edge, Space.OrderGround + 4);
+                Quad(b.x, (top + bottom) / 2, 4 * Space.Scale, top - bottom, edge, Space.OrderGround + 4);
+            }
+            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.2f, 0.62f, 0.9f, 0.42f), new Color(0.75f, 0.93f, 1f, 0.7f));
+            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.82f, 0.95f, 1f, 0.38f), new Color(1f, 1f, 1f, 0.75f));
+        }
+
+        /// <summary>黑暗房 / 章魚墨汁: darkness over the field with a lit circle around the hero. Drawn under the effects
+        /// layer, so red warnings, numbers and the HUD stay visible.</summary>
+        void UpdateDark(float dt)
+        {
+            float vision = world.DarkVision;
+            if (vision > 0) darkVision = vision;
+            darkAlpha = Mathf.MoveTowards(darkAlpha, vision > 0 ? 0.88f : 0f, dt * 2.5f);
+            if (darkAlpha <= 0.001f) { if (darkOverlay != null) darkOverlay.enabled = false; return; }
+            if (darkOverlay == null)
+            {
+                var go = new GameObject("Dark");
+                go.transform.SetParent(worldRoot, false);
+                darkOverlay = go.AddComponent<SpriteRenderer>();
+                darkOverlay.sprite = SpriteBank.DarkHole;
+                darkOverlay.sortingOrder = Space.OrderForeground + 500;
+            }
+            darkOverlay.enabled = true;
+            darkOverlay.color = new Color(0.02f, 0.02f, 0.07f, darkAlpha);
+            var p = world.Player;
+            darkOverlay.transform.position = Space.ToWorld(p.x, p.y, p.z + 60);
+            // Lit radius = vision × view height; the sprite's hole is 1/8 of its half-size (about 0.125 with the soft edge).
+            float halfPx = darkVision * Units.ViewHeightPx / 0.125f;
+            float k = halfPx * 2 * Space.Scale / SpriteBank.DarkHole.bounds.size.x;
+            darkOverlay.transform.localScale = new Vector3(k, k, 1);
         }
 
         void UpdateRoomFlow()
@@ -1136,6 +1209,7 @@ namespace BoLike.Game
             cam.Follow(dt);
             background?.Parallax(world.CamX);
             foreach (var kv in views) kv.Value.Sync();
+            UpdateDark(dt);
         }
     }
 }

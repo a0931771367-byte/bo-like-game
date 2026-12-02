@@ -17,6 +17,8 @@ namespace BoLike.Sim
         void Aura(float x, float y, int color);
         void Banner(string text, int color = 0xffffff, int size = 64);
         void Shake(float ms, float intensity);
+        /// <summary>A thrown object (final fx sprite name) arcing from (x0, y, z0) to the ground at (x1, y1) in ms.</summary>
+        void Lob(float x0, float y0, float z0, float x1, float y1, float ms, string sprite) { }
     }
 
     public interface ISfx

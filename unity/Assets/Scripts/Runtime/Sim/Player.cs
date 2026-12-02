@@ -243,6 +243,7 @@ namespace BoLike.Sim
             stateTime += ms;
             if (!dead)
             {
+                UpdateStatuses();
                 sp = Math.Min(maxSp, sp + (float)d.spRegen * dt);
                 hp = Math.Min(maxHp, hp + (float)d.hpRegen * dt);
                 ExpireBuffs();
@@ -290,8 +291,8 @@ namespace BoLike.Sim
                     UpdateAttack();
                     break;
                 case FighterState.Jump:
-                    vx = MoveX * (float)d.move * 0.85f;
-                    vy = MoveY * (float)d.move * 0.4f;
+                    vx = MoveX * MoveSpeed * 0.85f;
+                    vy = MoveY * MoveSpeed * 0.4f;
                     if (MoveX != 0) facing = MoveX > 0 ? 1 : -1;
                     if (!airAttackUsed && GameInput.Consume(GameAction.Attack))
                     {
@@ -305,7 +306,7 @@ namespace BoLike.Sim
                 case FighterState.AirAttack:
                 {
                     var a = cls.air;
-                    vx = MoveX * (float)d.move * 0.6f;
+                    vx = MoveX * MoveSpeed * 0.6f;
                     if (stateTime >= a.startup && stateTime <= a.startup + a.active)
                     {
                         if (cls.ranged) ShootArrow(a);
@@ -402,8 +403,12 @@ namespace BoLike.Sim
             }
             if (TrySkill()) return;
             float mx = MoveX, my = MoveY;
-            vx = mx * (float)d.move;
-            vy = my * (float)d.move * 0.6f;
+            vx = mx * MoveSpeed;
+            vy = my * MoveSpeed * 0.6f;
+            // 滑冰面: letting go of the stick does not stop at once, the hero glides for about 0.4 s.
+            if (Math.Abs(mx) > 0.1f) slideVx = vx;
+            else if (world.OnIce(x) && Math.Abs(slideVx) > 8f) { slideVx *= (float)Math.Exp(-world.LastDt / 0.14f); vx = slideVx; }
+            else slideVx = 0;
             if (mx != 0) facing = mx > 0 ? 1 : -1;
             bool moving = Math.Abs(mx) > 0.1f || Math.Abs(my) > 0.1f;
             if (moving && state != FighterState.Walk) SetState(FighterState.Walk);
@@ -1010,6 +1015,45 @@ namespace BoLike.Sim
             }
         }
 
+        // ---- statuses from chapter 4/5 monsters and terrain ----
+        double slowUntil, poisonUntil, poisonNext; float slowMult = 1f, poisonDps, slideVx; bool wasInWater;
+        public bool Slowed => Now < slowUntil;
+        public bool PoisonedStatus => Now < poisonUntil;
+        /// <summary>Walking speed after slows and water (×0.7 while wading).</summary>
+        float MoveSpeed => (float)d.move * (Now < slowUntil ? slowMult : 1f) * (z <= 0.5f && world.InWater(x) ? 0.7f : 1f);
+
+        public void ApplySlow(float mult, float ms)
+        {
+            if (dead || mult >= 1f || ms <= 0) return;
+            if (!Slowed) Fx.Number(x, y - 130 - z, "減速", Colors.Ice);
+            slowMult = Slowed ? Math.Min(slowMult, mult) : mult;
+            slowUntil = Math.Max(slowUntil, Now + ms);
+        }
+
+        public void ApplyPoison(float dps, float ms)
+        {
+            if (dead || dps <= 0 || ms <= 0) return;
+            if (!PoisonedStatus) { Fx.Number(x, y - 130 - z, "中毒", Colors.Poison); poisonNext = Now + 500; }
+            poisonDps = Math.Max(PoisonedStatus ? poisonDps : 0, dps);
+            poisonUntil = Math.Max(poisonUntil, Now + ms);
+        }
+
+        /// <summary>Poison ticks, the first-time water/ice/dark hints. Called once per step.</summary>
+        void UpdateStatuses()
+        {
+            if (dead) return;
+            if (Now < poisonUntil && Now >= poisonNext)
+            {
+                poisonNext = Now + 500;
+                TakeGroundDamage(Math.Max(1, (int)Math.Round(poisonDps * 0.5f)), Colors.Poison);
+            }
+            bool inWater = z <= 0.5f && world.InWater(x);
+            if (inWater && !wasInWater) { world.RequestHint("hint.water"); Fx.Dust(x, y, 4, 0.8f); }
+            wasInWater = inWater;
+            if (world.OnIce(x)) world.RequestHint("hint.ice");
+            if (world.DarkVision > 0) world.RequestHint("hint.dark");
+        }
+
         public const float HitGraceMs = 300f;
         double hitGraceUntil;
 
@@ -1098,6 +1142,9 @@ namespace BoLike.Sim
             }
             hp -= h.damage;
             hitGraceUntil = Now + HitGraceMs;
+            if (h.slowMs > 0) ApplySlow(h.slowMult, h.slowMs);
+            if (h.playerPoisonMs > 0) ApplyPoison(h.playerPoisonDps, h.playerPoisonMs);
+            if (h.inkMs > 0) { world.InkUntil = Now + h.inkMs; world.InkVision = h.inkVision; Fx.Number(x, y - 150 - z, "墨汁！", 0x8a6fd1, true); }
             world.RaisePlayerHurt();
             // 彈力外殼 (onHurtKnock): a chance to shove the attacker away.
             if (Mods.onHurtKnock > 0 && h.source is Enemy attacker && Rng.Chance(Mods.onHurtKnockChance))

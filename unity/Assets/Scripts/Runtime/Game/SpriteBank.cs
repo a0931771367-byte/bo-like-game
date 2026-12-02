@@ -106,6 +106,11 @@ namespace BoLike.Game
         static float Len(float u, float v) => Mathf.Sqrt(u * u + v * v);
         static float Edge(float d, float soft) => Mathf.Clamp01(d / soft);
 
+        static Sprite darkHole;
+        /// <summary>Darkness with a soft lit circle in the middle: the hole's radius is 1/8 of the sprite's half-size, so the
+        /// sprite still covers the screen when the player stands at its edge.</summary>
+        public static Sprite DarkHole => darkHole ??= Make(256, 256, (u, v) => Mathf.SmoothStep(0f, 1f, (Len(u, v) - 0.085f) / 0.08f));
+
         static Sprite Make(int w, int h, System.Func<float, float, float> alpha)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

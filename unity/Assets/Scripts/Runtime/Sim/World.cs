@@ -56,16 +56,40 @@ namespace BoLike.Sim
         /// <summary>True when <paramref name="e"/> may start an attack: bosses and rooted turrets never wait, the rest share <see cref="MeleeSlots"/>.</summary>
         public bool AttackSlotFree(Enemy e)
         {
-            if (e.def.boss || e.def.behavior == EnemyBehavior.Turret) return true;
+            if (e.def.boss || e.Ranged) return true;
             int busy = 0;
             for (int i = 0; i < Enemies.Count; i++)
             {
                 var o = Enemies[i];
-                if (o == e || o.dead || o.def.boss || o.def.behavior == EnemyBehavior.Turret) continue;
+                if (o == e || o.dead || o.def.boss || o.Ranged) continue;
                 if (o.state == FighterState.Windup || o.state == FighterState.Attack || o.state == FighterState.Lunge) busy++;
             }
             return busy < MeleeSlots;
         }
+
+        // ---------- room terrain (chapters 4 and 5) ----------
+        public RoomFeatures Features;
+        /// <summary>Darkness asked for by a boss phase (0 = none) and by 章魚 ink until <see cref="InkUntil"/>.</summary>
+        public float PhaseDark, InkVision; public double InkUntil;
+        /// <summary>Radius of the lit circle around the player as a fraction of the view height; 0 = the room is lit.</summary>
+        public float DarkVision
+        {
+            get
+            {
+                float v = 0;
+                void Take(float c) { if (c > 0 && (v == 0 || c < v)) v = c; }
+                Take(Features?.dark?.vision ?? 0); Take(PhaseDark); if (Now < InkUntil) Take(InkVision);
+                return v;
+            }
+        }
+        static bool In(System.Collections.Generic.List<RoomFeatures.Span> spans, float x)
+        {
+            if (spans == null) return false;
+            foreach (var s in spans) if (x >= s.x0 && x <= s.x1) return true;
+            return false;
+        }
+        public bool InWater(float x) => In(Features?.water, x);
+        public bool OnIce(float x) => In(Features?.ice, x);
 
         public event Action<Enemy> EnemySpawned;
         public event Action<Enemy> EnemyKilled;

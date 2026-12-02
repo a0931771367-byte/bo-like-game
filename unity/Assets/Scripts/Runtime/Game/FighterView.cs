@@ -174,7 +174,9 @@ namespace BoLike.Game
             var f = fighter;
             transform.position = Space.ToWorld(f.x, f.y);
             // The hero always draws in front of whoever shares the lane (審查部 12/2: a boss used to cover the player).
-            int order = Space.Order(f.y) + (f is Player ? 150 : 0);
+            // A monster lying on the ground stays visible on top of the ones still standing over it.
+            bool lying = f is Enemy && (f.state == FighterState.Down || f.state == FighterState.Dying || f.state == FighterState.Knock);
+            int order = Space.Order(f.y) + (f is Player ? 150 : lying ? 110 : 0);
             float shadowScale = Mathf.Max(0.45f, 1 - f.z / 400f);
             shadow.transform.localScale = new Vector3(f.w * 1.1f / 64f * shadowScale, Mathf.Max(16f, f.w * 0.34f) / 64f * shadowScale, 1);
             shadow.sortingOrder = order - 1;
@@ -616,7 +618,15 @@ namespace BoLike.Game
             bool flyer = b == EnemyBehavior.Flyer;
             float phase = e.phase;
 
-            if (e.PetrifiedBoss) s = EF("retreat", "idle_0");
+            // 觸手 under water is not drawn at all (only its bubbles are, as effects).
+            shadow.enabled = !e.Submerged;
+            if (hpBg != null) hpBg.enabled = hpBar.enabled = !e.Submerged;
+            if (e.Submerged) { s = EnemyRest(e); alpha = 0; }
+            else if (e.Hiding) s = EF("hide");
+            else if (e.Blocking) s = EF("block");
+            else if (e.Staggered) s = EF("stagger", "hurt");
+            else if (e.Broken) s = EF("hurt");
+            else if (e.PetrifiedBoss) s = EF("retreat", "idle_0");
             else if (e.Burrowed)
             {
                 s = EnemyRest(e); sy = 0.3f; sx = 1.25f;
@@ -684,7 +694,7 @@ namespace BoLike.Game
                 case FighterState.Stomp:
                     s = b == EnemyBehavior.BossTreant
                         ? (t < 520 ? Warn("root_cast", "root_cast_warn", t, 520) : EF("root_burst"))
-                        : (t < 520 ? Warn("slam_windup", "slam_windup_warn", t, 520) : EF("slam"));
+                        : (t < e.StompWindup ? Warn("slam_windup", "slam_windup_warn", t, e.StompWindup) : EF("slam"));
                     s ??= EnemyRest(e);
                     break;
                 case FighterState.Beam:

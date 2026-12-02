@@ -153,7 +153,7 @@ namespace BoLike.Game
             var tm = go.AddComponent<TextMesh>();
             tm.font = UI.UiKit.Font;
             tm.fontSize = 64;
-            tm.characterSize = (big ? 38f : 26f) / 64f * 0.1f;
+            tm.characterSize = (big ? 40f : 30f) / 64f * 0.1f;
             tm.fontStyle = FontStyle.Bold;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
@@ -162,12 +162,16 @@ namespace BoLike.Game
             var mr = go.GetComponent<MeshRenderer>();
             mr.sortingOrder = Space.OrderFxText;
             mr.sharedMaterial = UI.UiKit.Font.material;
-            // Fake outline: a dark copy offset behind the text.
-            var shadow = UnityEngine.Object.Instantiate(go, go.transform);
-            UnityEngine.Object.Destroy(shadow.GetComponent<FxItem>());
-            shadow.transform.localPosition = new Vector3(0.02f, -0.02f, 0);
-            shadow.GetComponent<TextMesh>().color = Colors.Rgb(0x1a1020);
-            shadow.GetComponent<MeshRenderer>().sortingOrder = Space.OrderFxText - 1;
+            // Outline: four dark copies around the text, so pale colours (gold, guard blue) still read on bright art.
+            var edges = new TextMesh[4];
+            for (int e = 0; e < 4; e++)
+            {
+                var shadow = UnityEngine.Object.Instantiate(go, go.transform);
+                shadow.transform.localPosition = new Vector3(e == 0 ? 0.028f : e == 1 ? -0.028f : 0, e == 2 ? 0.028f : e == 3 ? -0.028f : 0, 0);
+                edges[e] = shadow.GetComponent<TextMesh>();
+                edges[e].color = Colors.Rgb(0x1a1020);
+                shadow.GetComponent<MeshRenderer>().sortingOrder = Space.OrderFxText - 1;
+            }
             var item = go.AddComponent<FxItem>();
             item.text = tm;
             item.duration = 0.9f;
@@ -180,7 +184,7 @@ namespace BoLike.Game
                 float rise = Mathf.Clamp01((k - 0.28f) / 0.72f);
                 it.transform.position = it.start + new Vector3(0, EaseOutCubic(rise) * 0.7f, 0);
                 var c = tm.color; c.a = 1 - rise; tm.color = c;
-                var sc = shadow.GetComponent<TextMesh>(); var cc = sc.color; cc.a = 1 - rise; sc.color = cc;
+                foreach (var sc in edges) { var cc = sc.color; cc.a = 1 - rise; sc.color = cc; }
             };
         }
 
@@ -312,6 +316,26 @@ namespace BoLike.Game
         }
 
         public void Banner(string text, int color = 0xffffff, int size = 64) => hud.Banner(text, color, size);
+
+        public void Lob(float x0, float y0, float z0, float x1, float y1, float ms, string sprite)
+        {
+            var go = new GameObject("Lob");
+            go.transform.SetParent(root, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = FinalArt.Fx(sprite) ?? SpriteBank.Circle;
+            sr.sortingOrder = Space.OrderFx;
+            float size = 46f * Space.Scale / Mathf.Max(0.01f, sr.sprite.bounds.size.y);
+            go.transform.localScale = new Vector3(size, size, 1);
+            var item = go.AddComponent<FxItem>();
+            item.duration = Mathf.Max(0.05f, ms / 1000f);
+            item.tick = (it, k) =>
+            {
+                float z = z0 * (1 - k) + 4 * 110f * k * (1 - k); // from the thrower's height, over an arc, to the ground
+                it.transform.position = Space.ToWorld(Mathf.Lerp(x0, x1, k), Mathf.Lerp(y0, y1, k), z + 14);
+                it.transform.rotation = Quaternion.Euler(0, 0, -k * 400f);
+            };
+            item.tick(item, 0);
+        }
 
         public void Shake(float ms, float intensity) => cam.Shake(ms / 1000f, intensity);
     }

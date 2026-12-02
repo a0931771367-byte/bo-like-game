@@ -157,6 +157,11 @@ namespace BoLike.Data
         /// <summary>Turret: needles per attack (1 = the old single shot), 120 ms apart.</summary>
         public int volley;
         public List<PhaseDef> phases;
+        /// <summary>Chapter 4/5 behaviour and its numbers (design doc 09 §6, EnemyAiSpec in src/data/types.ts); null on older enemies.</summary>
+        public AiDef ai;
+        public string AiKind => ai?.kind;
+        /// <summary>Boss bar and super armour: chapter bosses and mid-bosses (巨鉗寄居蟹).</summary>
+        public bool BigBar => boss || (ai != null && ai.miniBoss);
 
         public string SpriteId => string.IsNullOrEmpty(sprite) ? id : sprite;
     }
@@ -168,7 +173,32 @@ namespace BoLike.Data
     /// <summary>沙蟹: damage multiplier by where the hit comes from.</summary>
     public class FacingDef { public float front = 0.5f, back = 1.6f; }
     /// <summary>Boss phase at an HP fraction: petrify (duration ms, invulnerable, spawns) or enrage (ATK × mult).</summary>
-    public class PhaseDef { public float at; public string action; public float duration, mult; public List<string> spawn; }
+    public class PhaseDef { public float at; public string action; public float duration, mult; public List<string> spawn; /** summon: the room goes dark afterwards */ public bool dark; }
+
+    /// <summary>All EnemyAiSpec variants flattened: each kind reads only its own fields.</summary>
+    public class AiDef
+    {
+        public string kind;
+        // hermit
+        public int hideAfterHits = 4; public float hideMs = 1500, hideFrontMult = 0.2f, brokenStunMs = 1200, brokenMult = 1.5f, cooldown = 5000;
+        public bool breakOnLaunch = true, miniBoss;
+        // bomber / frostCaster
+        public float[] keepDist; public float throwRange = 340, flightMs = 600, fuseMs = 500, radius = 90, power = 1;
+        public float puffSpeed = 200, range = 260, slow = 0.6f, slowMs = 2000;
+        // tentacle
+        public float bubbleMs = 600, emergeMs = 320, reach = 240, retreatMs = 1500; public bool jumpable = true;
+        // skeleton
+        public float blockChance, blockMs = 600, blockFrontMult = 0.1f; public bool holyNoRevive;
+        // hopperStatus
+        public string status; public float ms = 2000, dpsAtk = 0.2f, mult = 0.7f;
+        // bosses
+        public AiMove slam, ink, charge;
+    }
+    public class AiMove
+    {
+        public float windup = 700, power = 1, zoneWidth = 520, shockRadius = 320, sprayMs = 600, range = 640, darkMs = 2000, visionRadius = 0.35f;
+        public float distance = 600, speedMult = 3, wallStaggerMs = 1500, reach = 300;
+    }
 
     public class SpawnDef
     {
