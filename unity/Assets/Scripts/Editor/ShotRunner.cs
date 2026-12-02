@@ -1,0 +1,153 @@
+using System;
+using System.IO;
+using System.Reflection;
+using BoLike.Game;
+using BoLike.Sim;
+using BoLike.Systems;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace BoLike.Editor
+{
+    /// <summary>
+    /// Plays a stage by itself and saves screenshots, so art changes can be checked from the terminal:
+    ///   Unity -projectPath unity -executeMethod BoLike.Editor.ShotRunner.Run -shotClass swordsman -shotStage 1-1 -shotSeconds 20
+    /// Pictures go to Builds/shots/. The player's save file is copied before the run and put back afterwards.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class ShotRunner
+    {
+        const string Key = "BoLike.ShotRunner";
+        const string OutDir = "Builds/shots";
+        static double t0, nextShot, nextTap;
+        static int shot;
+        static GameController gc;
+        static string cls, stage, tag;
+        static float seconds;
+        static bool started, bossSpawned;
+        static int segment;
+
+        static ShotRunner()
+        {
+            if (SessionState.GetString(Key, "") == "") return;
+            EditorApplication.playModeStateChanged += OnState;
+            EditorApplication.update += Tick;
+        }
+
+        static string Arg(string name, string fallback)
+        {
+            var a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == name) return a[i + 1];
+            return fallback;
+        }
+
+        public static void Run()
+        {
+            Directory.CreateDirectory(OutDir);
+            string save = Path.Combine(Application.persistentDataPath, "save.json");
+            foreach (var f in Directory.Exists(Application.persistentDataPath) ? Directory.GetFiles(Application.persistentDataPath) : new string[0])
+                File.Copy(f, Path.Combine(OutDir, "savebackup_" + Path.GetFileName(f)), true);
+            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}");
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            EditorApplication.playModeStateChanged += OnState;
+            EditorApplication.update += Tick;
+            EditorApplication.EnterPlaymode();
+        }
+
+        static void OnState(PlayModeStateChange c)
+        {
+            Debug.Log($"[ShotRunner] state {c}");
+            if (c != PlayModeStateChange.EnteredEditMode || SessionState.GetString(Key, "") == "") return;
+            SessionState.SetString(Key, "");
+            // Put the save files back the way they were.
+            foreach (var f in Directory.GetFiles(OutDir, "savebackup_*"))
+            {
+                File.Copy(f, Path.Combine(Application.persistentDataPath, Path.GetFileName(f).Substring("savebackup_".Length)), true);
+                File.Delete(f);
+            }
+            EditorApplication.Exit(0);
+        }
+
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var parts = SessionState.GetString(Key, "").Split('|');
+            if (parts.Length < 4) return;
+            double now = EditorApplication.timeSinceStartup;
+            if (!started)
+            {
+                if (Time.frameCount < 30) return;
+                if (segment > 0 && now < t0 + seconds + 1.0) return; // let the title rebuild for a second
+                started = true;
+                // -shotClass / -shotStage take comma lists: one segment per pair, played one after another.
+                var cl = parts[0].Split(','); var sl = parts[1].Split(',');
+                if (segment >= Mathf.Max(cl.Length, sl.Length)) { EditorApplication.ExitPlaymode(); return; }
+                cls = cl[Mathf.Min(segment, cl.Length - 1)]; stage = sl[Mathf.Min(segment, sl.Length - 1)];
+                seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false;
+                foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                    if (c.name == "Title") UnityEngine.Object.Destroy(c.gameObject);
+                gc = GameController.Launch(cls, stage, 12345);
+                Debug.Log($"[ShotRunner] launched {cls} {stage}");
+                t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
+                return;
+            }
+            double t = now - t0;
+            // Story scenes block the stage: press their skip button.
+            foreach (var btn in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None))
+            {
+                var label = btn.GetComponentInChildren<UnityEngine.UI.Text>();
+                if (label != null && label.text == "跳過") btn.onClick.Invoke();
+            }
+            var world = (World)typeof(GameController).GetField("world", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
+            if (world?.Player != null)
+            {
+                world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
+                if (!bossSpawned && t > seconds * 0.55)
+                {
+                    // Drop the chapter's boss in so its frames get captured without playing the whole stage.
+                    bossSpawned = true;
+                    string boss = stage.StartsWith("mist") || stage.StartsWith("2") ? "treant" : stage.StartsWith("desert") ? "ruinGuardian" : "jellyKing";
+                    foreach (var e in world.Enemies.ToArray()) if (!e.dead) e.TakeHit(new HitInfo { damage = 99999 });
+                    world.SpawnEnemy(BoLike.Data.GameDb.Enemy(boss), world.Player.x + 330, world.Player.y);
+                }
+                // Walk right, towards whatever is alive; stop next to it and swing.
+                Enemy near = null; float best = 1e9f;
+                foreach (var e in world.Enemies) if (!e.dead && Mathf.Abs(e.x - world.Player.x) < best) { best = Mathf.Abs(e.x - world.Player.x); near = e; }
+                Vector2 move = Vector2.right;
+                if (near != null)
+                {
+                    float dx = near.x - world.Player.x, dy = near.y - world.Player.y;
+                    move = new Vector2(Mathf.Abs(dx) > 95 ? Mathf.Sign(dx) : 0, Mathf.Abs(dy) > 14 ? -Mathf.Sign(dy) : 0);
+                }
+                var kb = Keyboard.current;
+                if (kb != null)
+                {
+                    var st = new KeyboardState();
+                    if (move.x > 0) st.Press(UnityEngine.InputSystem.Key.D); if (move.x < 0) st.Press(UnityEngine.InputSystem.Key.A);
+                    if (move.y > 0) st.Press(UnityEngine.InputSystem.Key.W); if (move.y < 0) st.Press(UnityEngine.InputSystem.Key.S);
+                    InputSystem.QueueStateEvent(kb, st);
+                }
+                if (now >= nextTap)
+                {
+                    nextTap = now + 0.28;
+                    int n = (int)(t / 0.28);
+                    if (near != null && best < 170) GameInput.Press(n % 23 == 22 ? GameAction.Skill0 : n % 37 == 36 ? GameAction.Skill1 : GameAction.Attack);
+                }
+            }
+            if (now >= nextShot)
+            {
+                nextShot = now + (t < 8 ? 0.83 : 1.7);
+                Debug.Log($"[ShotRunner] shot {shot} t={t:0.0}");
+                ScreenCapture.CaptureScreenshot($"{OutDir}/{tag}{cls}_{stage}_{shot++:00}.png");
+            }
+            if (t > seconds)
+            {
+                segment++; started = false;
+                Bootstrap.ToTitle();
+            }
+        }
+    }
+}

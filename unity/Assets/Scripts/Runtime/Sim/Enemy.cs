@@ -592,6 +592,15 @@ namespace BoLike.Sim
 
         public override bool TakeHit(HitInfo h)
         {
+            // Effects raised while taking the hit belong to this fighter's depth, not the attacker's.
+            float lane = world.FxLane;
+            world.FxLane = y;
+            try { return TakeHitCore(h); }
+            finally { world.FxLane = lane; }
+        }
+
+        bool TakeHitCore(HitInfo h)
+        {
             if (Pile)
             {
                 // 繃帶堆: break it before the mummy gets back up.

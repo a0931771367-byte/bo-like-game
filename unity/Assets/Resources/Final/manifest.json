@@ -1,0 +1,658 @@
+{
+ "classes": {
+  "swordsman": {
+   "refH": 382,
+   "anims": {
+    "run": {
+     "n": 8,
+     "ms": 70,
+     "hold": 0
+    },
+    "attack1": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack2": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack3": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "skill": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "hurt": {
+     "n": 6,
+     "ms": 90,
+     "hold": 450
+    },
+    "ult": {
+     "n": 6,
+     "ms": 70,
+     "hold": 0
+    },
+    "idle": {
+     "n": 4,
+     "ms": 140,
+     "hold": 0
+    }
+   }
+  },
+  "mage": {
+   "refH": 382,
+   "anims": {
+    "idle": {
+     "n": 4,
+     "ms": 160,
+     "hold": 0
+    },
+    "run": {
+     "n": 6,
+     "ms": 75,
+     "hold": 0
+    },
+    "attack1": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack2": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack3": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "skill": {
+     "n": 6,
+     "ms": 70,
+     "hold": 0
+    },
+    "ult": {
+     "n": 6,
+     "ms": 80,
+     "hold": 0
+    },
+    "hurt": {
+     "n": 6,
+     "ms": 90,
+     "hold": 450
+    }
+   }
+  },
+  "archer": {
+   "refH": 382,
+   "anims": {
+    "idle": {
+     "n": 4,
+     "ms": 180,
+     "hold": 0
+    },
+    "run": {
+     "n": 6,
+     "ms": 75,
+     "hold": 0
+    },
+    "attack1": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack2": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack3": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "skill": {
+     "n": 6,
+     "ms": 70,
+     "hold": 0
+    },
+    "ult": {
+     "n": 6,
+     "ms": 80,
+     "hold": 0
+    },
+    "hurt": {
+     "n": 5,
+     "ms": 90,
+     "hold": 450
+    }
+   }
+  },
+  "merchant": {
+   "refH": 382,
+   "anims": {
+    "idle": {
+     "n": 4,
+     "ms": 170,
+     "hold": 0
+    },
+    "run": {
+     "n": 6,
+     "ms": 80,
+     "hold": 0
+    },
+    "attack1": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack2": {
+     "n": 5,
+     "ms": 65,
+     "hold": 0
+    },
+    "attack3": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "skill": {
+     "n": 7,
+     "ms": 70,
+     "hold": 0
+    },
+    "ult": {
+     "n": 6,
+     "ms": 85,
+     "hold": 0
+    },
+    "hurt": {
+     "n": 6,
+     "ms": 90,
+     "hold": 450
+    }
+   }
+  },
+  "acolyte": {
+   "refH": 400,
+   "anims": {
+    "idle": {
+     "n": 6,
+     "ms": 180,
+     "hold": 0
+    },
+    "run": {
+     "n": 6,
+     "ms": 80,
+     "hold": 0
+    },
+    "attack1": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack2": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "attack3": {
+     "n": 6,
+     "ms": 65,
+     "hold": 0
+    },
+    "skill": {
+     "n": 6,
+     "ms": 85,
+     "hold": 0
+    },
+    "ult": {
+     "n": 6,
+     "ms": 90,
+     "hold": 0
+    },
+    "hurt": {
+     "n": 6,
+     "ms": 90,
+     "hold": 450
+    }
+   }
+  },
+  "thief": {
+   "refH": 381,
+   "anims": {
+    "idle": {
+     "n": 6,
+     "ms": 150,
+     "hold": 0
+    },
+    "run": {
+     "n": 8,
+     "ms": 70,
+     "hold": 0
+    },
+    "attack1": {
+     "n": 6,
+     "ms": 50,
+     "hold": 0
+    },
+    "attack2": {
+     "n": 6,
+     "ms": 60,
+     "hold": 0
+    },
+    "attack3": {
+     "n": 6,
+     "ms": 55,
+     "hold": 0
+    },
+    "skill": {
+     "n": 6,
+     "ms": 70,
+     "hold": 0
+    },
+    "ult": {
+     "n": 6,
+     "ms": 80,
+     "hold": 0
+    },
+    "hurt": {
+     "n": 6,
+     "ms": 90,
+     "hold": 450
+    }
+   }
+  }
+ },
+ "enemies": {
+  "jelly": {
+   "frames": [
+    "hitdeath_0",
+    "hitdeath_1",
+    "hitdeath_2",
+    "hitdeath_3",
+    "hitdeath_4",
+    "hitdeath_5",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3"
+   ],
+   "refH": 560.0,
+   "refW": 560.0
+  },
+  "fireJelly": {
+   "frames": [
+    "hitdeath_0",
+    "hitdeath_1",
+    "hitdeath_2",
+    "hitdeath_3",
+    "hitdeath_4",
+    "hitdeath_5",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3"
+   ],
+   "refH": 560.0,
+   "refW": 560.0
+  },
+  "bug": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 531.0,
+   "refW": 691.0
+  },
+  "ironBug": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 531.0,
+   "refW": 691.0
+  },
+  "wolf": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 370.0,
+   "refW": 494.0
+  },
+  "jellyKing": {
+   "frames": [
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "jump_air",
+    "jump_crouch",
+    "jump_crouch_warn",
+    "jump_land",
+    "spoon_charge",
+    "spoon_charge_warn",
+    "spoon_slam",
+    "spoon_windup"
+   ],
+   "refH": 494.1,
+   "refW": 494.8
+  },
+  "nightWolf": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 330.0,
+   "refW": 438.0
+  },
+  "bee": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "fly_0",
+    "fly_1",
+    "fly_2",
+    "fly_3",
+    "hurt",
+    "knock"
+   ],
+   "refH": 300.0,
+   "refW": 322.0
+  },
+  "flower": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3",
+    "knock"
+   ],
+   "refH": 360.0,
+   "refW": 272.0
+  },
+  "mushroom": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 260.0,
+   "refW": 257.0
+  },
+  "treant": {
+   "frames": [
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "root_burst",
+    "root_cast",
+    "root_cast_warn",
+    "slam",
+    "slam_windup",
+    "slam_windup_warn"
+   ],
+   "refH": 868.9,
+   "refW": 705.0
+  },
+  "sandworm": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3",
+    "knock"
+   ],
+   "refH": 340.0,
+   "refW": 401.0
+  },
+  "cactusTurret": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3",
+    "knock"
+   ],
+   "refH": 380.0,
+   "refW": 329.0
+  },
+  "mummy": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 300.0,
+   "refW": 224.0
+  },
+  "sandCrab": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 240.0,
+   "refW": 325.0
+  },
+  "ruinGuardian": {
+   "frames": [
+    "beam",
+    "beam_charge",
+    "beam_charge_warn",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "slam",
+    "slam_windup",
+    "slam_windup_warn"
+   ],
+   "refH": 840.7,
+   "refW": 834.8
+  }
+ },
+ "bg": {
+  "chapter1": {
+   "L0_sky": {
+    "w": 1697.0,
+    "h": 720.0
+   },
+   "L1_mid": {
+    "w": 1468.3,
+    "h": 433.3
+   },
+   "L2_near": {
+    "w": 1212.7,
+    "h": 433.3
+   },
+   "L3_ground": {
+    "w": 819.0,
+    "h": 206.7
+   },
+   "L4_fg_top": {
+    "w": 1530.3,
+    "h": 244.7
+   },
+   "L4_fg_bottom": {
+    "w": 1530.3,
+    "h": 417.7
+   }
+  },
+  "chapter2": {
+   "L0_sky": {
+    "w": 1561.0,
+    "h": 719.7
+   },
+   "L1_mid": {
+    "w": 1350.3,
+    "h": 555.7
+   },
+   "L2_near": {
+    "w": 1350.3,
+    "h": 602.7
+   },
+   "L3_ground": {
+    "w": 845.3,
+    "h": 220.7
+   },
+   "L4_fg_top": {
+    "w": 1561.0,
+    "h": 287.7
+   },
+   "L4_fg_bottom": {
+    "w": 1561.0,
+    "h": 273.7
+   }
+  },
+  "chapter3": {
+   "L0_sky": {
+    "w": 1561.0,
+    "h": 662.0
+   },
+   "L1_mid": {
+    "w": 2112.0,
+    "h": 640.0
+   },
+   "L2_near": {
+    "w": 2112.0,
+    "h": 837.7
+   },
+   "L3_ground": {
+    "w": 2112.0,
+    "h": 671.3
+   },
+   "L4_fg_top": {
+    "w": 2112.0,
+    "h": 430.0
+   },
+   "L4_fg_bottom": {
+    "w": 2112.0,
+    "h": 520.0
+   }
+  }
+ },
+ "numbers": {
+  "normal": {
+   "chars": "0123456789+!",
+   "cell_w": 41,
+   "cell_h": 69,
+   "scale": 2
+  },
+  "crit": {
+   "chars": "0123456789+!",
+   "cell_w": 50,
+   "cell_h": 83,
+   "scale": 2
+  },
+  "heal": {
+   "chars": "0123456789+!",
+   "cell_w": 41,
+   "cell_h": 69,
+   "scale": 2
+  },
+  "stardust": {
+   "chars": "0123456789+!",
+   "cell_w": 31,
+   "cell_h": 52,
+   "scale": 2
+  },
+  "combo_t1_white": {
+   "min_combo": 1,
+   "scale": 1,
+   "digit_w": 40,
+   "digit_h": 73
+  },
+  "combo_t2_yellow": {
+   "min_combo": 10,
+   "scale": 1.15,
+   "digit_w": 46,
+   "digit_h": 84
+  },
+  "combo_t3_orange": {
+   "min_combo": 30,
+   "scale": 1.3,
+   "digit_w": 52,
+   "digit_h": 95
+  },
+  "combo_t4_red": {
+   "min_combo": 60,
+   "scale": 1.5,
+   "digit_w": 60,
+   "digit_h": 109
+  },
+  "combo_t5_purple": {
+   "min_combo": 100,
+   "scale": 1.8,
+   "digit_w": 73,
+   "digit_h": 131
+  }
+ }
+}

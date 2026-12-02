@@ -725,6 +725,9 @@ namespace BoLike.Game
             // sits higher and smaller so the description gets a full block of its own above the button; the rarity moved
             // to a tag in the top-left corner; the whole card is tappable, not only the button.
             float cardW = 330, cardH = 330f * 520 / 360, gap = 28, k = cardW / 360f;
+            // Final card frames (art batch 3) are 360×580 with their own icon window, name ribbon, text plate and button pill.
+            bool finalCards = FinalArt.Ui("card_common") != null;
+            if (finalCards) { cardW = 306; cardH = 306f * 580 / 360; k = cardW / 360f; }
             float startX = -(choices.Count * cardW + (choices.Count - 1) * gap) / 2;
             float cardY = 104;
             for (int i = 0; i < choices.Count; i++)
@@ -734,6 +737,30 @@ namespace BoLike.Game
                 int frame = perk.rarity == PerkRarity.Epic ? 0x8a4fd1 : perk.rarity == PerkRarity.Rare ? 0x2f6fb5 : 0x5c6b7a;
                 var frameSprite = Resources.Load<Sprite>("UI/card_" + rarityKey);
                 Image card;
+                if (finalCards)
+                {
+                    card = UiKit.Sprite(layer, FinalArt.Ui("card_" + rarityKey), startX + i * (cardW + gap), cardY, cardW, cardH, UiKit.TopCenter);
+                    card.raycastTarget = true;
+                    var tapF = card.gameObject.AddComponent<Button>();
+                    tapF.transition = Selectable.Transition.None;
+                    tapF.onClick.AddListener(() => PickPerk(perk));
+                    if (run.perkStacks.TryGetValue(perk.id, out var nf) && nf > 0)
+                    {
+                        var held = UiKit.Rect(card.transform, -26 * k, 30 * k, 92, 24, 0x2b2140, 0.85f, UiKit.TopRight, UiKit.TopRight);
+                        UiKit.Text(held.transform, 0, 0, $"已持有 ×{nf}", 13, 0xffd36b, UiKit.Center, UiKit.Center, TextAnchor.MiddleCenter, true, 0);
+                    }
+                    var iconF = Resources.Load<Sprite>("Icons/perk_" + perk.id);
+                    if (iconF != null) UiKit.Sprite(card.transform, iconF, 0, 52 * k, 150 * k, 150 * k, UiKit.TopCenter, UiKit.TopCenter);
+                    UiKit.Text(card.transform, 0, 251 * k, perk.name, (int)(30 * k), 0xffffff, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 1);
+                    var descF = UiKit.Text(card.transform, 0, 314 * k, perk.desc, 20, 0x2b2140, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.MiddleCenter, false, 0);
+                    descF.rectTransform.sizeDelta = new Vector2(cardW - 96 * k, 150 * k);
+                    descF.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    descF.verticalOverflow = VerticalWrapMode.Truncate;
+                    descF.lineSpacing = 1.1f;
+                    descF.resizeTextForBestFit = true; descF.resizeTextMinSize = 13; descF.resizeTextMaxSize = 20;
+                    UiKit.Text(card.transform, 0, 511 * k, $"選擇 ({i + 1})", (int)(22 * k), 0xffffff, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 1);
+                    continue;
+                }
                 if (frameSprite != null)
                 {
                     card = UiKit.Sprite(layer, frameSprite, startX + i * (cardW + gap), cardY, cardW, cardH, UiKit.TopCenter);

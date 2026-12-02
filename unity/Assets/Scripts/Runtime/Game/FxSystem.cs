@@ -42,11 +42,36 @@ namespace BoLike.Game
         static float EaseOutBack(float k) { const float c1 = 1.70158f, c3 = c1 + 1; return 1 + c3 * Mathf.Pow(k - 1, 3) + c1 * Mathf.Pow(k - 1, 2); }
         float R(float a, float b) => a + (float)rand.NextDouble() * (b - a);
 
-        FxItem Make(string name, Sprite sprite, float px, float py, int color, float alpha, int order, float duration, float delay = 0)
+        /// <summary>
+        /// World position of an effect. The sim gives one y with the height already taken off ("y - h / 2"), which is
+        /// right while the strip is drawn 1:1. On the final backgrounds the strip is drawn shallower, so the depth is
+        /// needed on its own: the acting fighter's (World.FxLane), else the nearest fighter the point could belong to.
+        /// </summary>
+        Vector3 At(float px, float py, float lane = float.NaN)
+        {
+            if (Space.LaneK >= 0.999f) return Space.ToWorld(px, py);
+            if (float.IsNaN(lane)) lane = world.FxLane;
+            if (float.IsNaN(lane))
+            {
+                float best = 220f;
+                lane = Mathf.Clamp(py, Units.GroundTopPx, Units.GroundBottomPx);
+                void Try(Fighter f)
+                {
+                    if (f == null || py > f.y + 12 || py < f.y - f.z - 260) return;
+                    float d = Mathf.Abs(f.x - px);
+                    if (d < best) { best = d; lane = f.y; }
+                }
+                Try(world.Player);
+                foreach (var e in world.Enemies) Try(e);
+            }
+            return Space.ToWorld(px, lane, lane - py);
+        }
+
+        FxItem Make(string name, Sprite sprite, float px, float py, int color, float alpha, int order, float duration, float delay = 0, float lane = float.NaN)
         {
             var go = new GameObject(name);
             go.transform.SetParent(root, false);
-            go.transform.position = Space.ToWorld(px, py);
+            go.transform.position = At(px, py, lane);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = Colors.Rgb(color, alpha);
@@ -59,11 +84,55 @@ namespace BoLike.Game
             return item;
         }
 
-        public void Number(float x, float y, string text, int color, bool big = false)
+        /// <summary>Damage numbers from the art department's digit sheets (batch 3): pop, hold, rise and fade in 0.55 s.</summary>
+        bool SheetNumber(float x, float y, string text, bool big)
         {
+            string name = big ? "crit" : text.StartsWith("+") ? "heal" : "normal";
+            var sheet = FinalArt.Numbers(name);
+            if (sheet == null || string.IsNullOrEmpty(sheet.chars) || FinalArt.Ui("dmg_" + name) == null) return false;
+            foreach (char ch in text) if (sheet.chars.IndexOf(ch) < 0) return false;
             var go = new GameObject("Number");
             go.transform.SetParent(root, false);
-            go.transform.position = Space.ToWorld(x + R(-10, 10), y);
+            go.transform.position = At(x + R(-14, 14), y + R(-8, 4));
+            float cw = sheet.cell_w * sheet.scale, chh = sheet.cell_h * sheet.scale;
+            float hPx = big ? 46f : 32f;               // height of a digit on screen, game px
+            float adv = hPx * sheet.cell_w / sheet.cell_h * 0.74f; // digits overlap a little, like the art's mock-ups
+            var srs = new SpriteRenderer[text.Length];
+            for (int i = 0; i < text.Length; i++)
+            {
+                var cell = FinalArt.Cell("ui/dmg_" + name, new Rect(sheet.chars.IndexOf(text[i]) * cw, 0, cw, chh));
+                if (cell == null) { UnityEngine.Object.Destroy(go); return false; }
+                var d = new GameObject("D").AddComponent<SpriteRenderer>();
+                d.transform.SetParent(go.transform, false);
+                d.sprite = cell;
+                d.sortingOrder = Space.OrderFxText + i;
+                float k = hPx * Space.Scale / cell.bounds.size.y;
+                d.transform.localScale = new Vector3(k, k, 1);
+                d.transform.localPosition = new Vector3((i - (text.Length - 1) / 2f) * adv * Space.Scale, 0, 0);
+                srs[i] = d;
+            }
+            var item = go.AddComponent<FxItem>();
+            item.duration = 0.55f;
+            item.start = go.transform.position;
+            float popScale = big ? 1.55f : 1.25f;
+            item.tick = (it, k) =>
+            {
+                float pop = k < 0.16f ? Mathf.Lerp(0.6f, popScale, k / 0.16f) : Mathf.Lerp(popScale, 1f, Mathf.Clamp01((k - 0.16f) / 0.14f));
+                it.transform.localScale = Vector3.one * pop;
+                float rise = Mathf.Clamp01((k - 0.35f) / 0.65f);
+                it.transform.position = it.start + new Vector3(0, EaseOutCubic(rise) * 0.55f, 0);
+                var c = new Color(1, 1, 1, 1 - rise * rise);
+                foreach (var d in srs) d.color = c;
+            };
+            return true;
+        }
+
+        public void Number(float x, float y, string text, int color, bool big = false)
+        {
+            if (SheetNumber(x, y, text, big)) return;
+            var go = new GameObject("Number");
+            go.transform.SetParent(root, false);
+            go.transform.position = At(x + R(-10, 10), y);
             var tm = go.AddComponent<TextMesh>();
             tm.font = UI.UiKit.Font;
             tm.fontSize = 64;
@@ -120,16 +189,39 @@ namespace BoLike.Game
             flash.tick = (o, k) => { o.transform.localScale = Vector3.one * r0 * Mathf.Lerp(1, 1.8f, k); var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
         }
 
+        /// <summary>The swordsman's painted slash arcs (batch 1: slashA/B/C, four frames each, additive), one per combo step.</summary>
+        bool FinalSlash(float x, float y, int facing, float radius, float depthY)
+        {
+            var p = world.Player;
+            if (p == null || p.cls.id != "swordsman" || world.FxLane != p.y || FinalArt.Class(p.cls.id) == null) return false;
+            string set = "slash" + "ABC"[Mathf.Clamp(p.state == FighterState.Attack ? p.combo : 2, 0, 2)];
+            var frames = new Sprite[4];
+            for (int i = 0; i < 4; i++) { frames[i] = FinalArt.Fx($"{set}_{i}"); if (frames[i] == null) return false; }
+            var it = Make("Slash", frames[0], x, y, 0xffffff, 1f, Space.Order(depthY) + 2, 0.2f, 0, depthY);
+            it.sr.sharedMaterial = FinalArt.Additive;
+            // Drawn at the hero's scale; a wider hit box gets a wider arc.
+            float px = 3f * FinalArt.HeroH / 382f * Mathf.Clamp(radius / 110f, 0.85f, 1.5f);
+            float k = px * Space.Scale * frames[0].pixelsPerUnit / 3f;
+            it.transform.localScale = new Vector3(k * facing, k, 1);
+            it.tick = (o, t) =>
+            {
+                o.sr.sprite = frames[Mathf.Min(3, (int)(t * 4))];
+                var c = o.sr.color; c.a = t < 0.6f ? 1f : 1 - (t - 0.6f) / 0.4f; o.sr.color = c;
+            };
+            return true;
+        }
+
         public void Slash(float x, float y, int facing, int color, float radius, float depthY)
         {
-            var it = Make("Slash", SpriteBank.Arc, x, y, color, 0.9f, Space.Order(depthY) + 1, 0.16f);
+            if (FinalSlash(x, y, facing, radius, depthY)) return;
+            var it = Make("Slash", SpriteBank.Arc, x, y, color, 0.9f, Space.Order(depthY) + 1, 0.16f, 0, depthY);
             it.transform.localScale = new Vector3(radius / 64f * facing, radius / 64f, 1);
             it.tick = (o, k) => { var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
         }
 
         public void Ring(float x, float y, float radius, int color, float depthY)
         {
-            var it = Make("Ring", SpriteBank.Ring, x, y, color, 0.8f, Space.Order(depthY), 0.36f);
+            var it = Make("Ring", SpriteBank.Ring, x, y, color, 0.8f, Space.Order(depthY), 0.36f, 0, depthY);
             it.tick = (o, k) =>
             {
                 float e = EaseOutCubic(k);
@@ -143,7 +235,7 @@ namespace BoLike.Game
         {
             var r = Make("Pillar", SpriteBank.Pixel, x, y, color, 0.9f, Space.Order(y) + 2, 0.26f);
             r.transform.localScale = new Vector3(26 / 4f, 520 / 4f, 1);
-            r.transform.position = Space.ToWorld(x, y - 260);
+            r.transform.position = At(x, y) + new Vector3(0, 260 * Space.Scale, 0);
             r.tick = (o, k) => { o.transform.localScale = new Vector3(26 / 4f * Mathf.Lerp(1, 0.3f, k), 520 / 4f, 1); var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
             var g = Make("PillarGlow", SpriteBank.SoftCircle, x, y, color, 0.6f, Space.Order(y) + 1, 0.26f);
             g.transform.localScale = new Vector3(140 / 64f, 46 / 64f, 1);

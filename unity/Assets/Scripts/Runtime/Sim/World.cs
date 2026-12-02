@@ -144,6 +144,13 @@ namespace BoLike.Sim
 
         public void HitStop(float ms) => hitStopUntil = Math.Max(hitStopUntil, Now + ms);
         public void Toast(string msg) => Toasted?.Invoke(msg);
+        /// <summary>
+        /// Depth (lane y) of whoever is acting right now, NaN when nobody is. Effect calls give one y that already has
+        /// the height taken off ("y - h / 2"); the view needs the depth on its own to place them when the strip is drawn
+        /// shallower than it is simulated.
+        /// </summary>
+        public float FxLane = float.NaN;
+
         public void Delay(float ms, Action act) => delayed.Add((Now + ms, act));
 
         /// <summary>Counts consecutive player hits for the combo display.</summary>
@@ -202,8 +209,9 @@ namespace BoLike.Sim
                 }
             }
 
-            Player?.Update(dt);
-            for (int i = 0; i < Enemies.Count; i++) Enemies[i].Update(dt);
+            if (Player != null) { FxLane = Player.y; Player.Update(dt); }
+            for (int i = 0; i < Enemies.Count; i++) { FxLane = Enemies[i].y; Enemies[i].Update(dt); }
+            FxLane = float.NaN;
             for (int i = 0; i < Projectiles.Count; i++) Projectiles[i].Update(dt, TargetsOf(Projectiles[i].o.targets));
             Projectiles.RemoveAll(p => p.done);
             for (int i = 0; i < Walls.Count; i++) Walls[i].Update(Enemies);

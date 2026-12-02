@@ -1003,6 +1003,15 @@ namespace BoLike.Sim
 
         public override bool TakeHit(HitInfo h)
         {
+            // Effects raised while taking the hit belong to this fighter's depth, not the attacker's.
+            float lane = world.FxLane;
+            world.FxLane = y;
+            try { return TakeHitCore(h); }
+            finally { world.FxLane = lane; }
+        }
+
+        bool TakeHitCore(HitInfo h)
+        {
             if (dead) return false;
             if (Petrified) { Fx.Spark(x, y - 60 - z, 0xc9b28a); return false; }
             if (Now < invulnUntil || state == FighterState.Dodge)
