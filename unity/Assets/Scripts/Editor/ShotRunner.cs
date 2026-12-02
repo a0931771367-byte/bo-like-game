@@ -117,7 +117,7 @@ namespace BoLike.Editor
                 started = true;
                 // -shotClass / -shotStage take comma lists: one segment per pair, played one after another.
                 var cl = parts[0].Split(','); var sl = parts[1].Split(',');
-                if (segment >= Mathf.Max(cl.Length, sl.Length)) { EditorApplication.ExitPlaymode(); return; }
+                if (segment >= Mathf.Max(cl.Length, sl.Length)) { GameInput.MoveOverride = null; EditorApplication.ExitPlaymode(); return; }
                 cls = cl[Mathf.Min(segment, cl.Length - 1)]; stage = sl[Mathf.Min(segment, sl.Length - 1)];
                 seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false; lootShown = 0;
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
@@ -138,7 +138,7 @@ namespace BoLike.Editor
             if (world?.Player != null)
             {
                 world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
-                if (!bossSpawned && t > seconds * 0.55)
+                if (!bossSpawned && tag != "run" && t > seconds * 0.55)
                 {
                     // Drop the chapter's boss in so its frames get captured without playing the whole stage.
                     bossSpawned = true;
@@ -148,7 +148,7 @@ namespace BoLike.Editor
                 }
                 // Loot check: break the room's barrels early and drop one gem so the pickups and the counter get captured.
                 // Timed a moment before a capture so the flying pieces and the gem on the ground are in the picture.
-                if (lootShown == 0 && t > 3.0 && nextShot - now < 0.12)
+                if (tag != "run" && lootShown == 0 && t > 3.0 && nextShot - now < 0.12)
                 {
                     lootShown = 1;
                     foreach (var b in world.Breakables.ToArray()) world.BreakNear(b.x, b.y, 1);
@@ -160,13 +160,14 @@ namespace BoLike.Editor
                 }
                 // Walk right, towards whatever is alive; stop next to it and swing.
                 Enemy near = null; float best = 1e9f;
-                foreach (var e in world.Enemies) if (!e.dead && Mathf.Abs(e.x - world.Player.x) < best) { best = Mathf.Abs(e.x - world.Player.x); near = e; }
+                if (tag != "run") foreach (var e in world.Enemies) if (!e.dead && Mathf.Abs(e.x - world.Player.x) < best) { best = Mathf.Abs(e.x - world.Player.x); near = e; }
                 Vector2 move = Vector2.right;
                 if (near != null)
                 {
                     float dx = near.x - world.Player.x, dy = near.y - world.Player.y;
                     move = new Vector2(Mathf.Abs(dx) > 95 ? Mathf.Sign(dx) : 0, Mathf.Abs(dy) > 14 ? -Mathf.Sign(dy) : 0);
                 }
+                GameInput.MoveOverride = move;
                 var kb = Keyboard.current;
                 if (kb != null)
                 {
@@ -184,8 +185,8 @@ namespace BoLike.Editor
             }
             if (now >= nextShot)
             {
-                nextShot = now + (t < 8 ? 0.83 : 1.7);
-                Debug.Log($"[ShotRunner] shot {shot} t={t:0.0}");
+                nextShot = now + (tag == "run" ? 0.08 : t < 8 ? 0.83 : 1.7); // -shotTag run: a burst, to see the run cycle frame by frame
+                Debug.Log($"[ShotRunner] shot {shot} t={t:0.0} x={world?.Player?.x:0} state={world?.Player?.state} dt={Time.deltaTime:0.0000} frame={Time.frameCount}");
                 string file = $"{OutDir}/{tag}{cls}_{stage}_{shot++:00}.png";
                 if (Application.isBatchMode) CameraShot(file); // no game view in batch mode: world only, without the HUD
                 else ScreenCapture.CaptureScreenshot(file);

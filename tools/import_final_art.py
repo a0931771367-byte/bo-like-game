@@ -61,6 +61,7 @@ FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'b
            'batch7-later-classes/artificer/fx', 'batch7-later-classes/priest/fx', 'batch7-later-classes/assassin/fx']
 ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items', 'batch9-chapter4/items', 'batch10-chapter5/items']
 UI_DIR = 'batch3-ui'
+RUN_FIX = {'swordsman': 'batch11-run-fix/swordsman'}  # class id -> folder with the redrawn run frames + anims_run.json
 BG_SCALE = {'L0_sky': 0.5, 'L1_mid': 0.5, 'L2_near': 0.5, 'L3_ground': 1.0, 'L4_fg_top': 0.5, 'L4_fg_bottom': 0.5}
 
 
@@ -115,10 +116,16 @@ def import_class(src, cid, folder, prefix, manifest):
     crop = feet_crop(idle0)
     box = idle0.getbbox()
     anims = {}
+    # Redrawn smooth run cycles (batch 11) replace the original hop: same pivot, already level, so no compensation.
+    fixed = os.path.join(src, RUN_FIX.get(cid, '-'))
+    fixed_spec = json.load(open(os.path.join(fixed, 'anims_run.json'))) if os.path.isfile(os.path.join(fixed, 'anims_run.json')) else None
     for name, a in spec.items():
+        fd = d
+        if name == 'run' and fixed_spec:
+            a, fd = fixed_spec['run'], fixed
         n = a['frames']
-        ims = [Image.open(os.path.join(d, f'{prefix}_{name}_{i}.png')).convert('RGBA') for i in range(n)]
-        if name == 'run':
+        ims = [Image.open(os.path.join(fd, f'{prefix}_{name}_{i}.png')).convert('RGBA') for i in range(n)]
+        if name == 'run' and fd == d:
             ims = level_run(ims)
         for i in range(n):
             im = ims[i]

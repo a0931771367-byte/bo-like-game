@@ -23,7 +23,9 @@ namespace BoLike.Systems
         static readonly Dictionary<GameAction, InputAction> actions = new();
         static readonly Dictionary<GameAction, double> presses = new();
 
-        public static Vector2 Move => Enabled ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f) : Vector2.zero;
+        /// <summary>Set by the automated playthrough (ShotRunner): in batch mode there is no keyboard device, so the bot steers here. Null = real input.</summary>
+        public static Vector2? MoveOverride;
+        public static Vector2 Move => !Enabled ? Vector2.zero : MoveOverride ?? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
         public static bool Guard => Enabled && guard.IsPressed();
         public static bool Enabled => map != null && map.enabled;
 

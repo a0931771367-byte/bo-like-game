@@ -5,7 +5,7 @@
    "anims": {
     "run": {
      "n": 8,
-     "ms": 70,
+     "ms": 80,
      "hold": 0
     },
     "attack1": {
