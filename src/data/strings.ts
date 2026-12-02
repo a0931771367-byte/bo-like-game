@@ -21,7 +21,7 @@ export const STRINGS: Record<string, string> = {
   'class.archer.blurb': '邊退邊射。箭雨清小怪，擊退箭保距離。',
 
   // ---- 教學提示（房 1 依序出現，各顯示一次）----
-  'hint.move': '左手搖桿移動，可以上下走位',
+  'hint.move': '左手搖桿左右移動，看到紅色預警就閃避',
   'hint.attack': '連按攻擊打出連段，第三下會擊飛',
   'hint.skill': '技能鈕放技能，看 SP 夠不夠',
   'hint.skillPoint': '升級了！點技能鈕旁的 + 分配技能點',

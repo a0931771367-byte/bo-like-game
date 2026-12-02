@@ -55,7 +55,7 @@
   "color": 9080732,
   "behavior": "lunger",
   "attackRange": 240,
-  "windup": 450,
+  "windup": 520,
   "attackCd": 2200,
   "spriteH": 88
  },
@@ -142,7 +142,7 @@
   "color": 7102384,
   "behavior": "lunger",
   "attackRange": 260,
-  "windup": 400,
+  "windup": 460,
   "attackCd": 2000,
   "spriteH": 88
  },
@@ -208,8 +208,8 @@
   "color": 14236475,
   "behavior": "turret",
   "attackRange": 520,
-  "windup": 600,
-  "attackCd": 2400,
+  "windup": 750,
+  "attackCd": 2700,
   "spriteH": 150
  },
  {
@@ -271,7 +271,7 @@
   "color": 14474480,
   "behavior": "lunger",
   "attackRange": 320,
-  "windup": 500,
+  "windup": 560,
   "attackCd": 1900,
   "boss": true,
   "spriteH": 150
@@ -317,10 +317,10 @@
   "color": 6270554,
   "behavior": "turret",
   "attackRange": 560,
-  "windup": 500,
+  "windup": 650,
   "attackCd": 2500,
   "spriteH": 150,
-  "volley": 3
+  "volley": 2
  },
  {
   "id": "mummy",

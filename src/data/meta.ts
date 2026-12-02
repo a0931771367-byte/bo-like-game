@@ -103,7 +103,8 @@ export const RUN_RULES = {
 /** 房間詞綴 v1（5 種）。同一章第 2 次玩起才出現，讓重玩同章也有變化。 */
 export const ROOM_AFFIXES: RoomAffixDef[] = [
   { id: 'fog', name: '濃霧', desc: '視野縮小，敵人出現前有紫光提示', effect: { kind: 'fog', visionMult: 0.6, warnMs: 800 } },
-  { id: 'poisonGround', name: '毒沼', desc: '地面兩塊區域持續扣血', effect: { kind: 'poisonGround', zones: 2, dpsFraction: 0.01 } },
+  // 12/2 單線：毒池擋在唯一的路上，改成 1 塊、傷害 -20%，閃避穿過不扣血（程式清單見 design/10）。
+  { id: 'poisonGround', name: '毒沼', desc: '地面一塊毒池持續扣血，用閃避穿過去', effect: { kind: 'poisonGround', zones: 1, dpsFraction: 0.008 } },
   { id: 'treasure', name: '寶箱房', desc: '清完多一次三選一', effect: { kind: 'treasure', extraPerkPicks: 1 } },
   { id: 'elite', name: '精英房', desc: '必定出現精英，星塵 ×2', effect: { kind: 'elite', forceElite: true, stardustMult: 2 } },
   { id: 'rush', name: '急襲', desc: '波次間隔減半，敵人 HP -20%', effect: { kind: 'rush', waveTimeoutMult: 0.5, hpMult: 0.8 } },
