@@ -71,6 +71,27 @@ namespace BoLike.Editor
             EditorApplication.Exit(0);
         }
 
+        /// <summary>Batch mode has no game view, so render the main camera into a texture (the uGUI overlay is not included).
+        /// Lets the capture run while the Mac is busy with another full-screen app.</summary>
+        static void CameraShot(string file)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32);
+            var prev = cam.targetTexture;
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.targetTexture = prev;
+            var active = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(file, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
         static void Tick()
         {
             if (!EditorApplication.isPlaying) return;
@@ -109,7 +130,7 @@ namespace BoLike.Editor
                 {
                     // Drop the chapter's boss in so its frames get captured without playing the whole stage.
                     bossSpawned = true;
-                    string boss = stage.StartsWith("mist") || stage.StartsWith("2") ? "treant" : stage.StartsWith("desert") ? "ruinGuardian" : "jellyKing";
+                    string boss = stage.StartsWith("mist") || stage.StartsWith("2") ? "treant" : stage.StartsWith("desert") ? "ruinGuardian" : stage.StartsWith("harbor") ? "dockOctopus" : stage.StartsWith("ice") ? "skeletonKnight" : "jellyKing";
                     foreach (var e in world.Enemies.ToArray()) if (!e.dead) e.TakeHit(new HitInfo { damage = 99999 });
                     world.SpawnEnemy(BoLike.Data.GameDb.Enemy(boss), world.Player.x + 330, world.Player.y);
                 }
@@ -141,7 +162,9 @@ namespace BoLike.Editor
             {
                 nextShot = now + (t < 8 ? 0.83 : 1.7);
                 Debug.Log($"[ShotRunner] shot {shot} t={t:0.0}");
-                ScreenCapture.CaptureScreenshot($"{OutDir}/{tag}{cls}_{stage}_{shot++:00}.png");
+                string file = $"{OutDir}/{tag}{cls}_{stage}_{shot++:00}.png";
+                if (Application.isBatchMode) CameraShot(file); // no game view in batch mode: world only, without the HUD
+                else ScreenCapture.CaptureScreenshot(file);
             }
             if (t > seconds)
             {

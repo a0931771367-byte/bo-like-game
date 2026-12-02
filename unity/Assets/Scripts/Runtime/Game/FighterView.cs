@@ -378,7 +378,7 @@ namespace BoLike.Game
             if (e.Enraged && phase2Sprite != null) body.sprite = phase2Sprite; // the hit poses below still override while they last
             if (e.PetrifiedBoss && petrifySprite != null) { body.sprite = petrifySprite; return; }
             if (e.state == FighterState.Stomp && slamSprite != null) { body.sprite = slamSprite; sy = t < 520 ? 1 + t / 520f * 0.06f : 0.96f; return; }
-            if (e.state == FighterState.Beam && beamSprite != null) { body.sprite = beamSprite; lean = t < 700 ? -3 : 4; return; }
+            if (e.state == FighterState.Beam && beamSprite != null) { body.sprite = beamSprite; lean = t < Enemy.BeamWarnMs ? -3 : 4; return; }
             if (e.Burrowed)
             {
                 // Sand pile: the pile pose when the art has one, else the body squashed flat; it shakes while about to emerge.
@@ -436,7 +436,7 @@ namespace BoLike.Game
                 case FighterState.Lunge: lean = 14; sx = 1.1f; break;
                 case FighterState.Slam: sy = 1.25f; sx = 0.85f; break;
                 case FighterState.Stomp: sy = t < 520 ? 1 + t / 520f * 0.18f : 0.85f; sx = t < 520 ? 1 - t / 520f * 0.08f : 1.15f; break;
-                case FighterState.Beam: sx = 1.08f; lean = t < 700 ? -4 : 6; break;
+                case FighterState.Beam: sx = 1.08f; lean = t < Enemy.BeamWarnMs ? -4 : 6; break;
                 case FighterState.Hurt: lean = -10; sx = 0.92f; break;
                 case FighterState.Knock: lean = -60; break;
                 case FighterState.Down: lean = -90; sy = 0.6f; break;
@@ -471,6 +471,7 @@ namespace BoLike.Game
                 case EnemyBehavior.BossSlime: return 1.25f;
                 case EnemyBehavior.BossTreant:
                 case EnemyBehavior.BossGuardian: return 1.15f;
+                case EnemyBehavior.Lunger: return def.boss ? 1.25f : 1f; // 骷髏騎士: 2.2 heroes tall
                 default: return 1f;
             }
         }
@@ -589,7 +590,7 @@ namespace BoLike.Game
         }
 
         /// <summary>The standing pose: first idle / walk / fly frame.</summary>
-        Sprite EnemyRest(Enemy e) => EF("idle_0", "walk_0", "fly_0") ?? FinalArt.EnemyFrame(finalEnemy, finalEnemy.frames[0]);
+        Sprite EnemyRest(Enemy e) => EF("idle_0", "walk_0", "fly_0", "float_0") ?? FinalArt.EnemyFrame(finalEnemy, finalEnemy.frames[0]);
 
         /// <summary>Two-frame red warning blink used by every boss wind-up (art: "_warn 格＝紅色預警").</summary>
         Sprite Warn(string plain, string warn, float t, float total)
@@ -610,13 +611,13 @@ namespace BoLike.Game
             bool flyer = b == EnemyBehavior.Flyer;
             float phase = e.phase;
 
-            if (e.PetrifiedBoss) s = EF("idle_0");
+            if (e.PetrifiedBoss) s = EF("retreat", "idle_0");
             else if (e.Burrowed)
             {
                 s = EnemyRest(e); sy = 0.3f; sx = 1.25f;
                 if (e.EmergeAt > 0) { float sh = Mathf.Sin((float)(now / 25)); lean = sh * 6; sx *= 1 + sh * 0.05f; }
             }
-            else if (e.Pile) { s = EF("dead", "knock"); shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.36f); }
+            else if (e.Pile) { s = EF("collapsed", "dead", "knock"); shadow.color = new Color(0.1f, 0.06f, 0.16f, 0.36f); }
             else switch (e.state)
             {
                 case FighterState.Hurt:
@@ -661,13 +662,16 @@ namespace BoLike.Game
                             s = Warn("slam_windup", "slam_windup_warn", t, e.def.windup);
                             break;
                         default:
-                            s = EF("attack_ready", "attack_windup") ?? EnemyRest(e);
+                            // 骷髏騎士 (lunger boss) has a blinking charge wind-up; 寄居蟹 leans back first, then shows the red frame.
+                            if (finalEnemy.Has("charge_windup")) s = Warn("charge_windup", "charge_windup_warn", t, e.def.windup);
+                            else if (finalEnemy.Has("attack_windup") && t < e.def.windup * 0.45f) s = EF("attack_windup");
+                            else s = EF("attack_ready", "attack_windup") ?? EnemyRest(e);
                             break;
                     }
                     break;
                 case FighterState.Attack:
                 case FighterState.Lunge:
-                    s = EF("attack", "spoon_slam", "slam") ?? EnemyRest(e);
+                    s = (e.state == FighterState.Lunge ? EF("charge", "attack") : EF("attack", "spoon_slam", "slam", "charge")) ?? EnemyRest(e);
                     break;
                 case FighterState.Slam: // 巨像 jump: airborne from the first frame
                     s = EF("jump_air") ?? EnemyRest(e);
@@ -679,23 +683,26 @@ namespace BoLike.Game
                     s ??= EnemyRest(e);
                     break;
                 case FighterState.Beam:
-                    s = (t < 700 ? Warn("beam_charge", "beam_charge_warn", t, 700) : EF("beam")) ?? EnemyRest(e);
+                    s = (finalEnemy.Has("ink_charge")
+                        ? (t < Enemy.BeamWarnMs ? Warn("ink_charge", "ink_charge_warn", t, Enemy.BeamWarnMs) : EF("ink_spray"))
+                        : (t < Enemy.BeamWarnMs ? Warn("beam_charge", "beam_charge_warn", t, Enemy.BeamWarnMs) : EF("beam"))) ?? EnemyRest(e);
                     break;
                 case FighterState.Recover:
                     // Hold the strike for a moment, then settle back.
                     if (t < 260)
                         s = prevState == FighterState.Slam ? EF("jump_land")
                             : prevState == FighterState.Stomp ? (b == EnemyBehavior.BossTreant ? EF("root_burst") : EF("slam"))
-                            : prevState == FighterState.Beam ? EF("beam")
+                            : prevState == FighterState.Beam ? EF("beam", "ink_spray")
+                            : prevState == FighterState.Lunge ? EF("charge", "attack")
                             : EF("attack", "spoon_slam", "slam");
                     break;
                 case FighterState.Walk:
-                    s = Loop("walk", now + phase, 125f) ?? Loop("fly", now + phase, 83f) ?? Loop("idle", now + phase, 95f);
+                    s = Loop("walk", now + phase, 125f) ?? Loop("fly", now + phase, 83f) ?? Loop("float", now + phase, 140f) ?? Loop("idle", now + phase, 95f);
                     break;
             }
             // Idle, and anything the art has no frame for.
             if (s == null && flyer) s = Loop("fly", now + phase, 83f);
-            s ??= Loop("idle", now + phase, e.def.boss ? 500f : 140f) ?? EnemyRest(e);
+            s ??= Loop("idle", now + phase, e.def.boss ? 500f : 140f) ?? Loop("float", now + phase, 140f) ?? EnemyRest(e);
             if (body.sprite != s) body.sprite = s;
         }
     }

@@ -50,7 +50,7 @@ namespace BoLike.Sim
             {
                 var t = targets[i];
                 if (!t.CanBeHit || hit.Contains(t) || Math.Abs(t.y - o.y) > 50f) continue;
-                if (Math.Abs(t.x - o.x) < t.w / 2f + 14f && t.z < o.z + 40f)
+                if (Math.Abs(t.x - o.x) < t.w / 2f + 14f && t.z < (t is Player ? Math.Max(World.JumpDodgeZ, o.z + 5f) : o.z + 40f))
                 {
                     if (t is Player pl && o.targets == Team.Player && pl.ReflectsProjectiles)
                     {
@@ -118,7 +118,7 @@ namespace BoLike.Sim
             for (int i = 0; i < targets.Count; i++)
             {
                 var t = targets[i];
-                if (!t.CanBeHit || t.dead || Math.Abs(t.x - o.x) > 45f + t.w / 2f || Math.Abs(t.y - o.y) > 80f || t.z > 60f) continue;
+                if (!t.CanBeHit || t.dead || Math.Abs(t.x - o.x) > 45f + t.w / 2f || Math.Abs(t.y - o.y) > 80f || t.z > (t is Player ? World.JumpDodgeZ : 60f)) continue;
                 if (lastTick.TryGetValue(t, out var last) && now - last < 350) continue;
                 lastTick[t] = now;
                 var h = o.make(t);
@@ -177,7 +177,7 @@ namespace BoLike.Sim
             if (o.hurtsPlayer)
             {
                 var p = world.Player;
-                if (p == null || p.dead || p.z > 60f) return;
+                if (p == null || p.dead || p.z > World.JumpDodgeZ) return;
                 float pdx = p.x - o.x, pdy = (p.y - o.y) * 1.6f;
                 if (pdx * pdx + pdy * pdy > o.radius * o.radius) return;
                 if (lastTick.TryGetValue(p, out var lastP) && now - lastP < 500) return;

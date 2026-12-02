@@ -84,6 +84,10 @@ namespace BoLike.Game
             {
                 case "chapter2": groundH = 480f; groundTop = 500f; soil = new Color(0.07f, 0.12f, 0.13f); break;
                 case "chapter3": groundH = 620f; groundTop = 538f; soil = new Color(0.3f, 0.16f, 0.08f); break;
+                // 船塢: the deck is the top 14% of the painting, the rest is the water under the pier.
+                case "chapter4": groundH = 849f; groundTop = 500f; soil = new Color(0.55f, 0.5f, 0.38f); break;
+                // 冰洞: ice floor on the top 60%, drawn at 0.7x so the slabs are not wider than the fighters.
+                case "chapter5": groundH = 470f; groundTop = 430f; soil = new Color(0.16f, 0.14f, 0.35f); break;
             }
             float H(string name, float cap) => info.TryGetValue(name, out var l) ? Mathf.Min(l.h, cap) : cap;
             float skyH = Units.ViewHeightPx + 30f, midH = H("L1_mid", 470f), nearH = H("L2_near", 470f);

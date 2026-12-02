@@ -304,7 +304,8 @@ namespace BoLike.Game
                 {
                     float zx = room.width * (k + 1) / (n + 1f) + (k % 2 == 0 ? -120 : 120);
                     float zy = world.SingleLane ? World.LanePx : k % 2 == 0 ? Units.GroundTopPx + 50 : Units.GroundBottomPx - 50;
-                    world.SpawnZone(new ZoneOpts { x = zx, y = zy, radius = 130, duration = 1e8f, color = 0x7bd13a, what = "poisonGround", hurtsPlayer = true, playerDpsFraction = affix.effect.dpsFraction });
+                    zx = Mathf.Clamp(zx, 390f, room.width - 390f); // 10-B3: never within 300 px of the entrance or the door
+                    world.SpawnZone(new ZoneOpts { x = zx, y = zy, radius = 90, duration = 1e8f, color = 0x7bd13a, what = "poisonGround", hurtsPlayer = true, playerDpsFraction = affix.effect.dpsFraction });
                 }
             }
 

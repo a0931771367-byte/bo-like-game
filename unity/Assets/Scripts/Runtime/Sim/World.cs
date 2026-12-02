@@ -48,6 +48,25 @@ namespace BoLike.Sim
         public const float LanePx = (Units.GroundTopPx + Units.GroundBottomPx) / 2f;
         int laneCounter;
 
+        /// <summary>設計文件 10-A: every attack that a jump avoids (shockwaves, ground poison, enemy shots) misses a player higher than this.</summary>
+        public const float JumpDodgeZ = 35f;
+        /// <summary>設計文件 10-D1: how many ordinary monsters may be winding up or striking the player at once.</summary>
+        public const int MeleeSlots = 2;
+
+        /// <summary>True when <paramref name="e"/> may start an attack: bosses and rooted turrets never wait, the rest share <see cref="MeleeSlots"/>.</summary>
+        public bool AttackSlotFree(Enemy e)
+        {
+            if (e.def.boss || e.def.behavior == EnemyBehavior.Turret) return true;
+            int busy = 0;
+            for (int i = 0; i < Enemies.Count; i++)
+            {
+                var o = Enemies[i];
+                if (o == e || o.dead || o.def.boss || o.def.behavior == EnemyBehavior.Turret) continue;
+                if (o.state == FighterState.Windup || o.state == FighterState.Attack || o.state == FighterState.Lunge) busy++;
+            }
+            return busy < MeleeSlots;
+        }
+
         public event Action<Enemy> EnemySpawned;
         public event Action<Enemy> EnemyKilled;
         public event Action<Enemy> EnemyRemoved;

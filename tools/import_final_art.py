@@ -39,15 +39,27 @@ ENEMIES = {  # game enemy id -> art folder
     'mummy': 'batch6-chapter3/enemies/mummy',
     'sandCrab': 'batch6-chapter3/enemies/sand_crab',
     'ruinGuardian': 'batch6-chapter3/enemies/ruins_guardian',
+    'hermitCrab': 'batch9-chapter4/enemies/hermit_crab',
+    'pirateParrot': 'batch9-chapter4/enemies/pirate_parrot',
+    'tentacle': 'batch9-chapter4/enemies/tentacle',
+    'dockOctopus': 'batch9-chapter4/enemies/dock_octopus',
+    'iceBat': 'batch10-chapter5/enemies/ice_bat',
+    'skeletonSoldier': 'batch10-chapter5/enemies/skeleton_soldier',
+    'iceSpirit': 'batch10-chapter5/enemies/ice_spirit',
+    'skeletonKnight': 'batch10-chapter5/enemies/skeleton_knight',
+    'poisonJelly': 'batch2-chapter1/enemies/pudding_poison',
+    'iceJelly': 'batch2-chapter1/enemies/pudding_ice',
 }
 BACKGROUNDS = {  # room bg key -> layer folder(s), later folders override earlier ones
     'chapter1': ['ch1layers', 'batch2-chapter1/layers'],
     'chapter2': ['batch5-chapter2/layers'],
     'chapter3': ['batch6-chapter3/layers'],
+    'chapter4': ['batch9-chapter4/layers'],
+    'chapter5': ['batch10-chapter5/layers'],
 }
-FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'batch6-chapter3/fx',
+FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'batch6-chapter3/fx', 'batch9-chapter4/fx', 'batch10-chapter5/fx',
            'batch7-later-classes/artificer/fx', 'batch7-later-classes/priest/fx', 'batch7-later-classes/assassin/fx']
-ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items']
+ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items', 'batch9-chapter4/items', 'batch10-chapter5/items']
 UI_DIR = 'batch3-ui'
 BG_SCALE = {'L0_sky': 0.5, 'L1_mid': 0.5, 'L2_near': 0.5, 'L3_ground': 1.0, 'L4_fg_top': 0.5, 'L4_fg_bottom': 0.5}
 
@@ -128,7 +140,7 @@ def import_enemy(src, eid, folder, manifest):
         frames[f[len(prefix):-4]] = Image.open(os.path.join(d, f)).convert('RGBA')
     if not frames:
         return False
-    ref_name = next(n for n in ('idle_0', 'walk_0', 'fly_0', next(iter(frames))) if n in frames)
+    ref_name = next(n for n in ('idle_0', 'walk_0', 'fly_0', 'float_0', next(iter(frames))) if n in frames)
     ref = frames[ref_name]
     crop = feet_crop(ref)
     box = ref.getbbox()
@@ -177,7 +189,7 @@ def import_background(src, key, folders, manifest):
             continue
         for f in os.listdir(d):
             if f.endswith('.png'):
-                layers[f[:-4]] = os.path.join(d, f)
+                layers['L0_sky' if f == 'L0_back.png' else f[:-4]] = os.path.join(d, f)
     need = ['L0_sky', 'L1_mid', 'L2_near', 'L3_ground']
     if any(n not in layers for n in need):
         return False

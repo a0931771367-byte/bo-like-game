@@ -176,7 +176,7 @@ namespace BoLike.Sim
                     {
                         if (def.behavior == EnemyBehavior.BossGuardian)
                         {
-                            // 砸地震波: a wide ground wave that launches; airborne players (z > 90) are missed.
+                            // 砸地震波: a wide ground wave that launches; players in the air (z > World.JumpDodgeZ) are missed.
                             Fx.Shake(260, 0.016f);
                             Fx.Ring(x, y, 320, 0xc9b28a, y - 1);
                             Fx.Dust(x, y, 18, 2.2f);
@@ -196,7 +196,7 @@ namespace BoLike.Sim
                     break;
                 case FighterState.Beam:
                     vx = vy = 0;
-                    if (stateTime < 700)
+                    if (stateTime < BeamWarnMs)
                     {
                         // Telegraph: a red line of sparks along the lane, refreshed every 80 ms.
                         if ((int)(stateTime / 80) != (int)((stateTime - ms) / 80))
@@ -213,7 +213,7 @@ namespace BoLike.Sim
                         world.Sfx.Play("guardianBeam");
                         Fx.Shake(200, 0.01f);
                     }
-                    if (stateTime >= 1000) SetState(FighterState.Recover);
+                    if (stateTime >= BeamWarnMs + 300) SetState(FighterState.Recover);
                     break;
                 case FighterState.Recover:
                     vx *= 0.85f;
@@ -329,7 +329,10 @@ namespace BoLike.Sim
             facing = dx >= 0 ? 1 : -1;
             float sp = def.speed * SpeedMult;
             if (Rooted && !def.boss) sp = 0;
-            bool canAttack = Now >= attackReadyAt;
+            // 10-D1: at most two ordinary monsters attack at once; the others wait just outside their reach.
+            bool slot = world.AttackSlotFree(this);
+            bool canAttack = Now >= attackReadyAt && slot;
+            float holdDist = def.attackRange + 50;
             bool aligned = Math.Abs(dy) < 36;
             int sdx = Math.Sign(dx);
 
@@ -341,7 +344,7 @@ namespace BoLike.Sim
                         if (dist < def.attackRange && aligned && canAttack) { SetState(FighterState.Windup); return; }
                         vz = 330;
                         z = 1;
-                        vx = sdx * sp * (dist > 60 ? 1 : 0);
+                        vx = sdx * sp * (dist > (slot ? 60 : holdDist) ? 1 : 0);
                         vy = Clamp1(dy) * sp * 0.5f;
                     }
                     return;
@@ -457,6 +460,17 @@ namespace BoLike.Sim
                     vy = Clamp1(dy / 20) * sp * 0.5f;
                     break;
             }
+            if (!slot && Now >= attackReadyAt && dist < holdDist && def.behavior != EnemyBehavior.Turret)
+                vx = dist > holdDist - 30 || Cornered(-sdx) ? 0 : -sdx * sp * 0.5f; // waiting for a turn: hover out of reach
+            // 10-D2: monsters standing inside each other drift apart, so a crowd on the single lane stays readable.
+            if (!def.boss && def.behavior != EnemyBehavior.Turret && !Airborne)
+                foreach (var o in world.Enemies)
+                {
+                    if (o == this || o.dead || o.def.boss || o.Airborne) continue;
+                    float gap = x - o.x;
+                    if (Math.Abs(gap) >= 36) continue;
+                    vx += (gap > 0 || (gap == 0 && GetHashCode() > o.GetHashCode()) ? 1 : -1) * 60f * (1 - Math.Abs(gap) / 36f);
+                }
             bool moving = Math.Abs(vx) + Math.Abs(vy) > 1;
             if (moving && state != FighterState.Walk) SetState(FighterState.Walk);
             if (!moving && state != FighterState.Idle) SetState(FighterState.Idle);
@@ -491,14 +505,20 @@ namespace BoLike.Sim
                 var ph = def.phases[i];
                 if (phasesDone.Contains(i) || hp > maxHp * ph.at) continue;
                 phasesDone.Add(i);
-                if (ph.action == "petrify")
+                // petrify (石像) and submerge (章魚) take the boss out of the fight while helpers come; summon (骷髏騎士) only calls helpers.
+                if (ph.action == "petrify" || ph.action == "submerge" || ph.action == "summon")
                 {
-                    PetrifiedUntil = Now + (ph.duration > 0 ? ph.duration : 4000);
-                    vx = vy = 0;
-                    SetState(FighterState.Idle);
-                    Fx.Ring(x, y, 200, 0xc9b28a, y - 1);
-                    Fx.Number(x, y - h - 60, "石化！", 0xc9b28a, true);
-                    world.Sfx.Play("guardianPetrify");
+                    if (ph.action != "summon")
+                    {
+                        PetrifiedUntil = Now + (ph.duration > 0 ? ph.duration : 4000);
+                        vx = vy = 0;
+                        SetState(FighterState.Idle);
+                    }
+                    bool stone = ph.action == "petrify";
+                    int col = stone ? 0xc9b28a : ph.action == "submerge" ? 0x6fc3df : 0xb9a6ff;
+                    Fx.Ring(x, y, 200, col, y - 1);
+                    Fx.Number(x, y - h - 60, stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : "召喚！", col, true);
+                    world.Sfx.Play(stone ? "guardianPetrify" : "bossGrowl");
                     if (ph.spawn != null)
                         for (int k = 0; k < ph.spawn.Count; k++)
                         {
@@ -544,7 +564,7 @@ namespace BoLike.Sim
                         if (dead) return;
                         world.SpawnProjectile(new ProjectileOpts
                         {
-                            owner = this, targets = Team.Player, x = x + dir * 30, y = y, z = 70, dir = dir, speed = 430, color = 0x9bd45a,
+                            owner = this, targets = Team.Player, x = x + dir * 30, y = y, z = 30, dir = dir, speed = 430, color = 0x9bd45a,
                             range = def.attackRange + 80, make = _ => MakeHit(1, 240, 0, 400, dir),
                         });
                         world.Sfx.Play("arrow", 0.6f);
@@ -557,6 +577,9 @@ namespace BoLike.Sim
             Fx.Slash(x + facing * 30, y - h * 0.5f, facing, 0xffffff, 40 + def.w * 0.3f, y);
         }
 
+        /// <summary>How long the beam is telegraphed before it fires (設計文件 10-C2: 700 → 900 ms).</summary>
+        public const float BeamWarnMs = 900f;
+
         void TryHitPlayer(float range, float powerMult, float knock, float launch, float stun, bool circle = false)
         {
             var p = P;
@@ -565,10 +588,13 @@ namespace BoLike.Sim
             bool inRange = circle
                 ? World.InCircle(p.x, p.y, x, y, range)
                 : Math.Sign(dx) == facing && Math.Abs(dx) < range + p.w / 2 && Math.Abs(p.y - y) < 50;
-            if (!inRange || p.z > 90) return;
+            // Ground waves are jumped over at the shared threshold; a direct strike still reaches a jumping player.
+            if (!inRange || p.z > (circle ? World.JumpDodgeZ : 90f)) return;
             struck.Add(p);
             int dir = Math.Sign(dx);
-            p.TakeHit(MakeHit(powerMult, knock, launch, stun, dir == 0 ? 1 : dir));
+            var hit = MakeHit(powerMult, knock, launch, stun, dir == 0 ? 1 : dir);
+            hit.melee = !def.boss && !circle;
+            p.TakeHit(hit);
         }
 
         HitInfo MakeHit(float powerMult, float knock, float launch, float stun, int dir)

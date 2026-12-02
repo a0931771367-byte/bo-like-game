@@ -23,5 +23,7 @@ namespace BoLike.Sim
         public float freeze;
         public Poison? poison;
         public Fighter source;
+        /// <summary>An ordinary monster's close-range strike: ignored during the player's short post-hit protection (設計文件 10-D3).</summary>
+        public bool melee;
     }
 }

@@ -1010,6 +1010,9 @@ namespace BoLike.Sim
             }
         }
 
+        public const float HitGraceMs = 300f;
+        double hitGraceUntil;
+
         public override bool TakeHit(HitInfo h)
         {
             // Effects raised while taking the hit belong to this fighter's depth, not the attacker's.
@@ -1034,6 +1037,8 @@ namespace BoLike.Sim
                 }
                 return false;
             }
+            // 10-D3: for 0.3 s after losing HP, other ordinary close-range strikes do nothing (no chain of hits from a crowd).
+            if (h.melee && Now < hitGraceUntil) return false;
             var fx = Fx;
             ActiveBuff shield = null;
             foreach (var b in buffs) if ((b.hits ?? 0) > 0) { shield = b; break; }
@@ -1083,6 +1088,7 @@ namespace BoLike.Sim
                 return true;
             }
             hp -= h.damage;
+            hitGraceUntil = Now + HitGraceMs;
             world.RaisePlayerHurt();
             // 彈力外殼 (onHurtKnock): a chance to shove the attacker away.
             if (Mods.onHurtKnock > 0 && h.source is Enemy attacker && Rng.Chance(Mods.onHurtKnockChance))

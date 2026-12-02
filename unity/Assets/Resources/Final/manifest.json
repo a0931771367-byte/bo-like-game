@@ -517,6 +517,165 @@
    ],
    "refH": 840.7,
    "refW": 834.8
+  },
+  "hermitCrab": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "attack_windup",
+    "dead",
+    "hide",
+    "hurt",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 500.0,
+   "refW": 667.0
+  },
+  "pirateParrot": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "fly_0",
+    "fly_1",
+    "fly_2",
+    "fly_3",
+    "hurt",
+    "knock"
+   ],
+   "refH": 545.0,
+   "refW": 358.0
+  },
+  "tentacle": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3",
+    "retreat"
+   ],
+   "refH": 529.0,
+   "refW": 425.0
+  },
+  "dockOctopus": {
+   "frames": [
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "ink_charge",
+    "ink_charge_warn",
+    "ink_spray",
+    "slam",
+    "slam_windup",
+    "slam_windup_warn"
+   ],
+   "refH": 512.0,
+   "refW": 580.0,
+   "facesLeft": true
+  },
+  "iceBat": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "fly_0",
+    "fly_1",
+    "fly_2",
+    "fly_3",
+    "hurt",
+    "knock"
+   ],
+   "refH": 476.0,
+   "refW": 726.0
+  },
+  "skeletonSoldier": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "block",
+    "collapsed",
+    "hurt",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 566.0,
+   "refW": 391.0
+  },
+  "iceSpirit": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "cracked",
+    "dead",
+    "float_0",
+    "float_1",
+    "float_2",
+    "float_3",
+    "hurt"
+   ],
+   "refH": 535.0,
+   "refW": 453.0
+  },
+  "skeletonKnight": {
+   "frames": [
+    "charge",
+    "charge_windup",
+    "charge_windup_warn",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1",
+    "roar",
+    "slam",
+    "slam_windup",
+    "slam_windup_warn",
+    "stagger"
+   ],
+   "refH": 599.0,
+   "refW": 461.0,
+   "facesLeft": true
+  },
+  "poisonJelly": {
+   "frames": [
+    "hitdeath_0",
+    "hitdeath_1",
+    "hitdeath_2",
+    "hitdeath_3",
+    "hitdeath_4",
+    "hitdeath_5",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3"
+   ],
+   "refH": 560.0,
+   "refW": 560.0
+  },
+  "iceJelly": {
+   "frames": [
+    "hitdeath_0",
+    "hitdeath_1",
+    "hitdeath_2",
+    "hitdeath_3",
+    "hitdeath_4",
+    "hitdeath_5",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3"
+   ],
+   "refH": 560.0,
+   "refW": 560.0
   }
  },
  "bg": {
@@ -596,6 +755,58 @@
    "L4_fg_bottom": {
     "w": 2112.0,
     "h": 520.0
+   }
+  },
+  "chapter4": {
+   "L0_sky": {
+    "w": 1912.0,
+    "h": 896.0
+   },
+   "L1_mid": {
+    "w": 2112.0,
+    "h": 610.3
+   },
+   "L2_near": {
+    "w": 1403.3,
+    "h": 627.3
+   },
+   "L3_ground": {
+    "w": 1945.3,
+    "h": 849.0
+   },
+   "L4_fg_top": {
+    "w": 2112.0,
+    "h": 397.3
+   },
+   "L4_fg_bottom": {
+    "w": 2112.0,
+    "h": 327.3
+   }
+  },
+  "chapter5": {
+   "L0_sky": {
+    "w": 1912.0,
+    "h": 896.0
+   },
+   "L1_mid": {
+    "w": 2058.7,
+    "h": 795.7
+   },
+   "L2_near": {
+    "w": 1693.7,
+    "h": 797.0
+   },
+   "L3_ground": {
+    "w": 1945.3,
+    "h": 672.0
+   },
+   "L4_fg_top": {
+    "w": 1978.7,
+    "h": 412.7
+   },
+   "L4_fg_bottom": {
+    "w": 1978.7,
+    "h": 390.7
    }
   }
  },
