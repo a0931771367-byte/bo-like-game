@@ -180,12 +180,15 @@ namespace BoLike.Data
         public ChapterUnlock unlock;
         /// <summary>AudioManager music / ambience keys; bossTrack is the chapter boss's own track (chapter-end bosses only).</summary>
         public string music, ambience, bossTrack;
+        /// <summary>Art keys (Final/items/…) of the chapter's chest, breakable barrel, checkpoint and gem.</summary>
+        public ChapterProps props;
 
         /// <summary>No stages yet (data not delivered): shown in the menu as "coming soon", never startable.</summary>
         public bool Playable => stages != null && stages.Count > 0;
     }
 
     public class ChapterUnlock { public string bossKill; }
+    public class ChapterProps { public string chest, barrel, checkpoint, gem; }
 
     public class StageFinale
     {

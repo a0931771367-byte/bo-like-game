@@ -296,6 +296,7 @@ namespace BoLike.Game
             world.StageWidth = room.width;
             world.Features = room.features; world.PhaseDark = 0; world.InkUntil = 0;
             BuildTerrain(room);
+            BuildProps(room);
             world.LockRight = room.width;
             hud.SetFog(AffixIs("fog") ? 0.45f : 0f);
             if (AffixIs("poisonGround"))
@@ -422,6 +423,75 @@ namespace BoLike.Game
             }
         }
 
+        // ---------- chapter props (checkpoint lamp, treasure chest) ----------
+        Transform propRoot;
+        SpriteRenderer checkpointSr, chestSr;
+        Sprite checkpointOn, chestOpen;
+
+        ChapterProps PropsFor()
+        {
+            var cp = run.Chapter.props;
+            if (cp != null) return cp;
+            // Chapters 1–3 have art from the earlier batches but no data entry.
+            switch (run.Chapter.id)
+            {
+                case "grassland": return new ChapterProps { chest = "item_chest", checkpoint = "item_checkpoint_lantern" };
+                case "mistForest": return new ChapterProps { chest = "item_chest_vine", checkpoint = "item_checkpoint_lantern" };
+                case "desertRuins": return new ChapterProps { chest = "item_chest_sand", checkpoint = "item_checkpoint_obelisk" };
+            }
+            return null;
+        }
+
+        /// <summary>Scenery with a meaning: a checkpoint by the exit that lights up when the room is cleared (the run is
+        /// saved there), and in 寶箱房 a chest that opens for the extra card pick. No rules of their own.</summary>
+        void BuildProps(RoomDef room)
+        {
+            if (propRoot != null) Destroy(propRoot.gameObject);
+            propRoot = null; checkpointSr = chestSr = null; checkpointOn = chestOpen = null;
+            var cp = PropsFor();
+            if (cp == null || run.InBossRoom) return;
+            propRoot = new GameObject("Props").transform;
+            propRoot.SetParent(worldRoot, false);
+            SpriteRenderer Put(string name, float x, float heightPx)
+            {
+                var sprite = FinalArt.Item(name);
+                if (sprite == null) return null;
+                var go = new GameObject(name);
+                go.transform.SetParent(propRoot, false);
+                go.transform.position = Space.ToWorld(x, Units.GroundTopPx + 6) + new Vector3(0, heightPx / 2 * Space.Scale, 0);
+                float k = heightPx * Space.Scale / sprite.bounds.size.y;
+                go.transform.localScale = new Vector3(k, k, 1);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.sortingOrder = Space.Order(Units.GroundTopPx) - 300; // behind everyone on the lane
+                return sr;
+            }
+            if (!string.IsNullOrEmpty(cp.checkpoint))
+            {
+                checkpointSr = Put(cp.checkpoint + "_off", room.width - 190, 125);
+                checkpointOn = FinalArt.Item(cp.checkpoint + "_on");
+            }
+            if (AffixIs("treasure") && !string.IsNullOrEmpty(cp.chest))
+            {
+                chestSr = Put(cp.chest + "_closed", room.width - 360, 96);
+                chestOpen = FinalArt.Item(cp.chest + "_open");
+            }
+        }
+
+        void LightProps()
+        {
+            if (checkpointSr != null && checkpointOn != null)
+            {
+                checkpointSr.sprite = checkpointOn;
+                fx.Ring(world.StageWidth - 190, World.LanePx, 90, 0xffe9a8, World.LanePx - 1);
+            }
+            if (chestSr != null && chestOpen != null)
+            {
+                chestSr.sprite = chestOpen;
+                fx.Spark(world.StageWidth - 360, World.LanePx - 60, 0xffd36b, 2f);
+            }
+        }
+
         // ---------- chapter 4/5 terrain ----------
         Transform terrainRoot;
         SpriteRenderer darkOverlay;
@@ -507,6 +577,7 @@ namespace BoLike.Game
         void RoomClear()
         {
             roomCleared = true;
+            LightProps();
             var p = world.Player;
             MarkRoomCleared();
             float heal = run.Rules.roomClearHeal + run.mods.roomClearHeal;
