@@ -139,8 +139,8 @@ namespace BoLike.Game
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    var s = art[(int)(Time.time / 0.09f + i * 1.3f) % art.Length];
-                    float hPx = i == 1 ? 150f : 124f, k = hPx * Space.Scale / Mathf.Max(0.01f, s.bounds.size.y);
+                    var s = art[((int)(Time.time / 0.1f) + i) % art.Length]; // each tongue starts on a different frame
+                    float hPx = i == 1 ? 158f : 140f, k = hPx * Space.Scale / Mathf.Max(0.01f, s.bounds.size.y);
                     painted[i].sprite = s; painted[i].color = new Color(1, 1, 1, a);
                     painted[i].transform.localScale = new Vector3(k, k, 1);
                     painted[i].transform.localPosition = new Vector3((i - 1) * 34f * Space.Scale - s.bounds.center.x * k * (painted[i].flipX ? -1 : 1), -s.bounds.min.y * k, 0);

@@ -227,7 +227,7 @@ namespace BoLike.Game
             if (hs != null)
             {
                 var sp = Make("HitSpark", hs[0], x, y, 0xffffff, 1f, Space.OrderFx, 0.18f);
-                sp.transform.rotation = Quaternion.Euler(0, 0, R(0, 360));
+                sp.transform.rotation = Quaternion.Euler(0, 0, R(-25, 25));
                 float k0 = 84f * size * Space.Scale / Mathf.Max(0.01f, hs[0].bounds.size.y);
                 sp.tick = (o, k) =>
                 {
@@ -318,7 +318,7 @@ namespace BoLike.Game
         {
             var fr = Frames(name);
             if (fr == null) return false;
-            GroundFrames(fr, x, y, widthPx, 0.3f, Space.OrderGround + 6); // on the floor, behind every fighter
+            GroundFrames(fr, x, y, widthPx, name.StartsWith("aoe_") ? 0.34f : 0.3f, Space.OrderGround + 6); // on the floor, behind every fighter
             return true;
         }
 
@@ -355,7 +355,13 @@ namespace BoLike.Game
             }
             if (hit != null)
             {
-                var h = GroundFrames(hit, x, y, what == "ice_spikes" ? 130f : 120f, 0.3f, Space.Order(y) + 2);
+                bool bolt = what == "lightning"; // one tall painting: 0.06 s flash, then two 0.12 s frames
+                var h = GroundFrames(hit, x, y, what == "ice_spikes" ? 130f : bolt ? 140f : 130f, 0.3f, Space.Order(y) + 2);
+                if (bolt && hit.Length == 3)
+                {
+                    var plain = h.tick;
+                    h.tick = (o, k) => { plain(o, k); o.sr.sprite = hit[k < 0.2f ? 0 : k < 0.6f ? 1 : 2]; o.sr.color = new Color(1, 1, 1, k < 0.85f ? 1f : (1 - k) / 0.15f); };
+                }
                 if (fall != null) { h.delay = FallS; h.sr.enabled = false; var inner = h.tick; h.tick = (o, k) => { o.sr.enabled = true; inner(o, k); }; }
             }
             return true;

@@ -118,6 +118,7 @@ namespace BoLike.Editor
         // Review shots taken once per segment while a pace run plays (狼王 poses, the hero's idle / attack / ultimate, the chapter 3 boss room at two aspects).
         static readonly System.Collections.Generic.HashSet<string> posed = new();
         static float wolfAt = -1; static bool ultPressed; static int ultSeq; static float ultCastAt = -10; static float ultSeqAt; static FighterState ultSeqState;
+        static string fxSkill; static int fxSeq; static float fxUntil = -1, fxLast = -1;
         static void Pose(string name, int w = 0, int h = 0)
         {
             if (!posed.Add(name)) return;
@@ -138,6 +139,19 @@ namespace BoLike.Editor
                 if (e.state == FighterState.Windup && e.stateTime > 300) Pose("wolf_windup");
                 if (e.state == FighterState.Lunge && e.stateTime > 120) Pose("wolf_bite");
                 if (!e.Howling && !e.Entering && d > 140 && d < 260 && (e.state == FighterState.Idle || e.state == FighterState.Walk) && (p.state == FighterState.Idle || p.state == FighterState.Attack)) Pose("wolf_stand");
+            }
+            if (tag == "poses" && fxSkill != null)
+            {
+                if (fxSkill == "basic")
+                {
+                    // Starts on the swing that is about to land, ends 0.2 s after the first hit.
+                    if (fxUntil < 0 && fxSeq == 0 && p.state == FighterState.Attack && world.AliveEnemies > 0 && Time.time - stRoomAt > 5f)
+                        foreach (var e in world.Enemies) if (!e.dead && world.Now - e.lastHitAt < 30) fxUntil = Time.time + 0.2f;
+                }
+                else if (ultPressed && fxSeq == 0 && fxUntil < 0 && p.state == FighterState.Cast) fxUntil = Time.time + 2.2f;
+                if (fxUntil > 0 && Time.time <= fxUntil && fxSeq < 60 && Time.time - fxLast >= (fxSkill == "basic" ? 0.019f : 0.039f))
+                { fxLast = Time.time; CameraShot($"{OutDir}/fxseq_{cls}_{fxSkill}_{fxSeq++:00}.png"); }
+                return;
             }
             if (tag == "poses")
             {
@@ -298,7 +312,10 @@ namespace BoLike.Editor
                 var cl = parts[0].Split(','); var sl = parts[1].Split(',');
                 if (segment >= Mathf.Max(cl.Length, sl.Length)) { GameInput.MoveOverride = null; EditorApplication.ExitPlaymode(); return; }
                 cls = cl[Mathf.Min(segment, cl.Length - 1)]; stage = sl[Mathf.Min(segment, sl.Length - 1)];
-                seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false; lootShown = 0;
+                seconds = float.Parse(parts[2]); tag = parts[3];
+                // -shotTag poses-<skill id | basic>: a poses run that films that skill (or a basic hit) every 0.04 s instead of the ultimate.
+                fxSkill = null; fxSeq = 0; fxUntil = -1; fxLast = -1;
+                if (tag.StartsWith("poses-")) { fxSkill = tag.Substring(6); tag = "poses"; } shot = 0; bossSpawned = false; lootShown = 0;
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                     if (c.name == "Title") UnityEngine.Object.Destroy(c.gameObject);
                 var seeds = (parts.Length > 5 ? parts[5] : "12345").Split(',');
@@ -403,9 +420,11 @@ namespace BoLike.Editor
                             {
                                 // Pose shots: the ultimate is learned and affordable from the start, and goes first.
                                 int ui = pl.cls.skills.IndexOf(FighterView.UltSkill(pl.cls));
+                                if (fxSkill != null) { ui = pl.cls.skills.FindIndex(k => k.id == fxSkill); if (ui < 0 || ultPressed || near.x < pl.x + 60 || pl.x < 320 || pl.facing < 0) goto noUlt; } // filmed facing right, away from the room's edge
                                 if (pl.SkillLv(pl.cls.skills[ui]) <= 0) { pl.prog.skillLv[pl.cls.skills[ui].id] = 1; pl.Recompute(false); }
                                 pl.sp = pl.maxSp;
                                 if (pl.CooldownLeft(pl.cls.skills[ui]) <= 0 && ui < 4) { GameInput.Press(GameAction.Skill0 + ui); ultPressed = true; }
+                                noUlt:;
                             }
                             // Design doc 10 §10.6: the old loop pressed the first learned skill off cooldown and stopped, so a
                             // passive in slot 1 (刺客) or a heal at full HP (祭司) blocked every other skill.

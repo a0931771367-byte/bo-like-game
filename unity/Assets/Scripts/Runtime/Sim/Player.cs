@@ -841,7 +841,7 @@ namespace BoLike.Sim
                 {
                     float r = s.radius ?? 150;
                     // Painted ground burst when the art has one for this skill (fire skills share fx/flame_ground).
-                    if (!fx.Burst(x, y, "aoe_" + s.id, r * 2f) && !(el == Element.Fire && fx.Burst(x, y, "flame_ground", r * 2f)))
+                    if (!fx.Burst(x, y, "aoe_" + s.id, r * 2.75f) && !(el == Element.Fire && fx.Burst(x, y, "flame_ground", r * 2f)))
                     {
                         fx.Ring(x, y, r, s.color, y - 1);
                         fx.Spark(x, y - 40, s.color, 2);
@@ -921,7 +921,7 @@ namespace BoLike.Sim
                                 make = tt =>
                                 {
                                     var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 100, 0, s.stun ?? 300);
-                                    if (el == Element.Fire) fx.Burst(tt.x, tt.y, "flame_ground", 110); // a small flame under whoever a fire bolt hits
+                                    if (el == Element.Fire) fx.Burst(tt.x, tt.y, "flame_ground", 200); // a small flame under whoever a fire bolt hits
                                     if (freeze > 0 && Rng.Chance(freeze)) h.freeze = 2200;
                                     return h;
                                 },
