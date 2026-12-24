@@ -514,58 +514,36 @@ namespace BoLike.Game
             if (f == null || (f.water == null && f.ice == null)) return;
             terrainRoot = new GameObject("Terrain").transform;
             terrainRoot.SetParent(worldRoot, false);
-            void Strip(RoomFeatures.Span sp, Color fill, Color edge)
+            void Strip(RoomFeatures.Span sp, Color fill, string art, float maxH)
             {
                 float x0 = Mathf.Min(sp.x0, sp.x1), x1 = Mathf.Max(sp.x0, sp.x1);
                 Vector3 a = Space.ToWorld(x0, Units.GroundTopPx), b = Space.ToWorld(x1, Units.GroundBottomPx);
-                float pad = 26 * Space.Scale, unit = SpriteBank.Pixel.bounds.size.x;
-                float top = a.y + pad * 0.4f, bottom = b.y - pad;
-                // A rounded patch with a bright rim and a few slow glints, instead of a flat box (12/24 polish).
-                float w = b.x - a.x + pad * 0.6f, h = top - bottom, k = h / 1.28f;
-                void Patch(Sprite sprite, Color c, int order)
+                // Art's floor painting (batch 14, 1260×300 with a soft shadow margin), behind the fighters and on the walkable
+                // top only. Long spans get several copies side by side, each kept near the painting's own proportions; the
+                // painted edge ends exactly where the slow / slide starts and stops (that is judged by x alone).
+                var sprite = FinalArt.Item(art);
+                bool painted = sprite != null;
+                if (!painted) sprite = SpriteBank.Pool;
+                float spanPx = x1 - x0;
+                int n = Mathf.Max(1, Mathf.RoundToInt(spanPx / (maxH * 4.6f)));
+                float eachPx = spanPx / n, hPx = Mathf.Min(maxH, eachPx / 4.2f);
+                float marginX = painted ? 1260f / 1194f : 1f, marginY = painted ? 300f / 250f : 1f;
+                float cy = (a.y + b.y) / 2 + 4 * Space.Scale;
+                for (int i = 0; i < n; i++)
                 {
                     var go = new GameObject("Patch");
                     go.transform.SetParent(terrainRoot, false);
-                    go.transform.position = new Vector3((a.x + b.x) / 2, (top + bottom) / 2, 0);
-                    go.transform.localScale = new Vector3(k, k, 1);
+                    float sx = eachPx * 1.04f * marginX * Space.Scale / sprite.bounds.size.x, sy = hPx * marginY * Space.Scale / sprite.bounds.size.y;
+                    bool flip = (i & 1) == 1;
+                    go.transform.localScale = new Vector3(sx, sy, 1);
+                    float cx = a.x + (i + 0.5f) * eachPx * Space.Scale;
+                    go.transform.position = new Vector3(cx - sprite.bounds.center.x * sx * (flip ? -1 : 1), cy - sprite.bounds.center.y * sy, 0);
                     var sr = go.AddComponent<SpriteRenderer>();
-                    sr.sprite = sprite; sr.drawMode = SpriteDrawMode.Sliced; sr.size = new Vector2(w / k, 1.28f);
-                    sr.color = c; sr.sortingOrder = order;
-                }
-                Patch(SpriteBank.Pool, fill, Space.OrderGround + 3);
-                Patch(SpriteBank.PoolRim, edge, Space.OrderGround + 4);
-                int glints = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 90f));
-                for (int i = 0; i < glints; i++)
-                {
-                    var go = new GameObject("Glint");
-                    go.transform.SetParent(terrainRoot, false);
-                    float gx = Mathf.Lerp(a.x + h * 0.5f, b.x - h * 0.5f, (i + 0.5f) / glints);
-                    float gy = Mathf.Lerp(bottom, top, 0.3f + 0.4f * ((i * 7) % 5) / 4f);
-                    go.transform.position = new Vector3(gx, gy, 0);
-                    float gw = (34 + (i * 13) % 30) * Space.Scale / unit;
-                    go.transform.localScale = new Vector3(gw, 3.5f * Space.Scale / unit, 1);
-                    var sr = go.AddComponent<SpriteRenderer>();
-                    sr.sprite = SpriteBank.Pixel; sr.sortingOrder = Space.OrderGround + 5;
-                    var g = go.AddComponent<Glint>(); g.sr = sr; g.colour = edge; g.phase = i * 1.7f; g.drift = 10 * Space.Scale;
+                    sr.sprite = sprite; sr.flipX = flip; sr.color = painted ? Color.white : fill; sr.sortingOrder = Space.OrderGround + 3 + i;
                 }
             }
-            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.22f, 0.66f, 0.95f, 0.42f), new Color(0.85f, 0.97f, 1f, 0.8f));
-            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.84f, 0.96f, 1f, 0.46f), new Color(1f, 1f, 1f, 0.8f));
-        }
-
-        /// <summary>A highlight on water or ice that fades in and out while sliding a little.</summary>
-        class Glint : MonoBehaviour
-        {
-            public SpriteRenderer sr; public Color colour; public float phase, drift;
-            Vector3 home; bool set;
-            void Update()
-            {
-                if (!set) { home = transform.position; set = true; }
-                float t = Time.time * 0.9f + phase;
-                var c = colour; c.a *= 0.75f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(t)), 2);
-                sr.color = c;
-                transform.position = home + new Vector3(Mathf.Sin(t * 0.5f) * drift, 0, 0);
-            }
+            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.3f, 0.72f, 0.98f, 0.5f), "terrain_water", 66f);
+            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.88f, 0.97f, 1f, 0.55f), "terrain_ice", 92f);
         }
 
         /// <summary>黑暗房 / 章魚墨汁: darkness over the field with a lit circle around the hero. Drawn under the effects

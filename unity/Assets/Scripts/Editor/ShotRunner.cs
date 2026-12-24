@@ -51,7 +51,7 @@ namespace BoLike.Editor
             string save = Path.Combine(Application.persistentDataPath, "save.json");
             foreach (var f in Directory.Exists(Application.persistentDataPath) ? Directory.GetFiles(Application.persistentDataPath) : new string[0])
                 File.Copy(f, Path.Combine(OutDir, "savebackup_" + Path.GetFileName(f)), true);
-            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}");
+            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}|{Arg("-shotTerrain", "")}");
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             EditorApplication.playModeStateChanged += OnState;
             EditorApplication.update += Tick;
@@ -198,6 +198,13 @@ namespace BoLike.Editor
                     if (c.name == "Title") UnityEngine.Object.Destroy(c.gameObject);
                 gc = GameController.Launch(cls, stage, 12345);
                 Debug.Log($"[ShotRunner] launched {cls} {stage}");
+                // -shotTerrain <roomId>: lay that room's water / ice in the first room, to film it without playing up to it.
+                if (parts.Length > 4 && parts[4] != "")
+                {
+                    var tr = BoLike.Data.GameDb.Room(parts[4]);
+                    var w0 = (World)typeof(GameController).GetField("world", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
+                    if (tr != null && w0 != null) { w0.Features = tr.features; Call("BuildTerrain", tr); }
+                }
                 t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
                 fullRoom = -1; fullForced = false; if (tag == "full") Time.timeScale = 2.5f;
                 return;

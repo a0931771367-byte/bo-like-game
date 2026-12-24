@@ -324,11 +324,20 @@ namespace BoLike.Game
 
         public void Aura(float x, float y, int color)
         {
+            // Soft motes and small crosses drifting up (審查 12/24: the old ones were hard-edged pixel bars).
             for (int i = 0; i < 10; i++)
             {
-                var it = Make("Aura", SpriteBank.Pixel, x + R(-30, 30), y - R(0, 30), color, 0.9f, Space.OrderFx, 0.5f, i * 0.03f);
-                it.transform.localScale = new Vector3(6 / 4f, 14 / 4f, 1);
-                it.tick = (o, k) => { o.transform.position = o.start + new Vector3(0, 0.9f * k, 0); var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
+                bool cross = i % 3 == 0;
+                var it = Make("Aura", cross ? SpriteBank.Plus : SpriteBank.SoftCircle, x + R(-30, 30), y - R(0, 30), color, 0.95f, Space.OrderFx, 0.6f, i * 0.03f);
+                float s0 = cross ? (13 + R(0, 5)) / 32f : (18 + R(0, 10)) / 64f;
+                float sway = R(-0.12f, 0.12f);
+                it.transform.localScale = Vector3.one * s0;
+                it.tick = (o, k) =>
+                {
+                    o.transform.position = o.start + new Vector3(sway * Mathf.Sin(k * 5f), 0.9f * EaseOutCubic(k), 0);
+                    o.transform.localScale = Vector3.one * s0 * Mathf.Lerp(1f, 0.55f, k);
+                    var c = o.sr.color; c.a = 0.95f * Mathf.Min(1f, (1 - k) * 2.2f); o.sr.color = c;
+                };
             }
         }
 

@@ -515,7 +515,7 @@ namespace BoLike.Game
             Sprite s;
             switch (p.state)
             {
-                case FighterState.Walk: s = Char("run", (int)(t / Ms("run")) % Count("run")); break;
+                case FighterState.Walk: s = Char("run", (int)(t * p.world.TravelBoost / Ms("run")) % Count("run")); break; // legs keep up with the faster walk to an open door (設計 10.1)
                 case FighterState.Attack:
                 {
                     var h = p.Timing(p.cls.combo[p.combo]);

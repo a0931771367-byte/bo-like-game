@@ -111,14 +111,21 @@ namespace BoLike.Game
         /// sprite still covers the screen when the player stands at its edge.</summary>
         public static Sprite DarkHole => darkHole ??= Make(256, 256, (u, v) => Mathf.SmoothStep(0f, 1f, (Len(u, v) - 0.085f) / 0.08f));
 
-        static Sprite pool, poolRim;
-        static float PoolDist(float u, float v) => Len(Mathf.Max(0, Mathf.Abs(u) - 0.25f), Mathf.Max(0, Mathf.Abs(v) - 0.25f));
-        /// <summary>Rounded patch with a soft edge for water and ice on the floor; 9-sliced, so it stretches to any length.</summary>
-        public static Sprite Pool => pool ??= Make(128, 128, (u, v) => Mathf.SmoothStep(0f, 1f, (0.74f - PoolDist(u, v)) / 0.16f), 48);
-        /// <summary>The bright edge of <see cref="Pool"/>: shows exactly where the patch starts and ends.</summary>
-        public static Sprite PoolRim => poolRim ??= Make(128, 128, (u, v) => { float d = PoolDist(u, v); return Edge(0.72f - d, 0.035f) * Edge(d - 0.63f, 0.035f); }, 48);
+        static Sprite pool, plus;
+        /// <summary>Flat patch with pointed ends and a soft edge: stand-in for the water / ice floor paintings.</summary>
+        public static Sprite Pool => pool ??= Make(256, 64, (u, v) =>
+        {
+            float half = Mathf.Pow(Mathf.Max(0, 1 - u * u), 0.8f) * 0.92f; // thickness at this x: full in the middle, zero at the tips
+            return half <= 0.001f ? 0 : Mathf.SmoothStep(0f, 1f, (1 - Mathf.Abs(v) / half) / 0.45f);
+        });
+        /// <summary>Small soft-edged cross for healing motes.</summary>
+        public static Sprite Plus => plus ??= Make(32, 32, (u, v) =>
+        {
+            float a = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)), b = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v));
+            return Edge(0.3f - a, 0.12f) * Edge(0.95f - b, 0.2f);
+        });
 
-        static Sprite Make(int w, int h, System.Func<float, float, float> alpha, int border = 0)
+        static Sprite Make(int w, int h, System.Func<float, float, float> alpha)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];
@@ -131,7 +138,7 @@ namespace BoLike.Game
                 }
             tex.SetPixels32(px);
             tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
     }
 }
