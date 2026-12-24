@@ -40,6 +40,8 @@ namespace BoLike.Sim
         public bool airAttackUsed;
         public readonly Dictionary<string, double> cooldowns = new();
         public List<ActiveBuff> buffs = new();
+        /// <summary>The current Dodge state comes from a dash skill (刺客 後跳), not the dodge button: the view plays the skill frames.</summary>
+        public bool SkillDash;
         public double potionReadyAt;
         public int dodgeDir = 1;
         public float dodgeMs = DodgeMsDefault, dodgeSpeed = DodgeSpeedDefault;
@@ -430,6 +432,7 @@ namespace BoLike.Sim
             dodgeReadyAt = Now + dd.cooldown;
             dodgeHealUsed = dodgeTeleported = dodgeEnded = rollLanded = false;
             struck.Clear();
+            SkillDash = false;
             SetState(FighterState.Dodge);
             switch (dd.kind)
             {
@@ -765,9 +768,9 @@ namespace BoLike.Sim
                 int cost = SkillCost(s);
                 bool free = spEmptyArmed && Mods.spEmptyFreeMult > 0; // 過載: the cast after hitting 0 SP is free and hits harder
                 if (free) cost = 0;
-                if (sp < cost) { Fx.Number(x, y - 120, "SP 不足", Colors.Sp); continue; }
+                if (sp < cost) { Fx.Number(x, y - 205, "SP 不足", Colors.Sp); continue; }
                 int gold = SkillGold(s);
-                if (Inv.gold < gold) { Fx.Number(x, y - 120, "金幣不足", Colors.Gold); continue; }
+                if (Inv.gold < gold) { Fx.Number(x, y - 205, "金幣不足", Colors.Gold); continue; }
                 if (gold > 0) { Inv.gold -= gold; Fx.Number(x, y - 150, $"-{gold} G", Colors.Gold); }
                 sp -= cost;
                 skillMultOnce = 1f;
@@ -849,7 +852,7 @@ namespace BoLike.Sim
                 {
                     float r = s.radius ?? 300;
                     fx.Ring(x, y, r, s.color, y - 1);
-                    fx.Number(x, y - 130, s.name, Colors.Debuff);
+                    fx.Number(x, y - 215, s.name, Colors.Debuff);
                     float down = s.defDown.HasValue ? s.defDown.Value.At(L) : 0.3f;
                     float dur = s.duration.HasValue ? s.duration.Value.At(L) : 8000;
                     foreach (var e in Enemies)
@@ -864,7 +867,7 @@ namespace BoLike.Sim
                     float dur = s.duration.HasValue ? s.duration.Value.At(L) : 5000;
                     AddBuff(s, buffEff ?? new BuffEffect { endure = true }, dur);
                     fx.Aura(x, y, s.color);
-                    fx.Number(x, y - 130, s.name, Colors.Buff);
+                    fx.Number(x, y - 215, s.name, Colors.Buff);
                     break;
                 }
                 case SkillType.Heal:
@@ -889,6 +892,7 @@ namespace BoLike.Sim
                     dodgeMs = dur;
                     dodgeSpeed = dist / (dur / 1000f) / 0.7f;
                     invulnUntil = Now + dur + 60;
+                    SkillDash = true;
                     fx.Aura(x, y - 20, s.color);
                     fx.Spark(x, y - 60, s.color, 1.2f);
                     SetState(FighterState.Dodge);

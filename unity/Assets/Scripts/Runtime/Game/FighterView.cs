@@ -495,6 +495,35 @@ namespace BoLike.Game
 
         /// <summary>Frame of a strike: the first half of the frames wind up over the startup, the middle frame holds
         /// while the attack can hit, the rest play over the recovery.</summary>
+        /// <summary>The skill that plays the ultimate frames: the one marked castAnim "ult", else the last slot.</summary>
+        public static BoLike.Data.SkillDef UltSkill(BoLike.Data.ClassDef cls)
+        {
+            foreach (var sk in cls.skills) if (sk.castAnim == "ult") return sk;
+            return cls.skills.Count > 0 ? cls.skills[cls.skills.Count - 1] : null;
+        }
+
+        float turretAt = -10, turretX, turretY; int turretFace = 1; SpriteRenderer turret;
+        void TurretProp()
+        {
+            float k = Time.time - turretAt;
+            if (k > 0.8f) { if (turret != null) turret.enabled = false; return; }
+            if (turret == null)
+            {
+                var go = new GameObject("TurretProp");
+                go.transform.SetParent(transform.parent, false);
+                turret = go.AddComponent<SpriteRenderer>();
+            }
+            var sp = FinalArt.Fx(k < 0.5f ? "turret_idle" : "turret_steam");
+            if (sp == null) return;
+            turret.enabled = true; turret.sprite = sp; turret.flipX = turretFace < 0;
+            turret.sortingOrder = Space.Order(turretY) + 399;
+            float size = 84f * Space.Scale / Mathf.Max(0.01f, sp.bounds.size.y);
+            float pop = Mathf.Min(1f, k / 0.08f);
+            turret.transform.localScale = new Vector3(size * pop, size * pop, 1);
+            turret.transform.position = Space.ToWorld(turretX, turretY, 0) + new Vector3(0, (sp.bounds.extents.y - sp.bounds.center.y) * size * pop, 0);
+            turret.color = new Color(1, 1, 1, k < 0.6f ? 1f : Mathf.Clamp01((0.8f - k) / 0.2f));
+        }
+
         static int StrikeFrame(int n, float t, float startup, float active, float recovery)
         {
             int hit = Mathf.Max(1, n / 2);
@@ -519,8 +548,8 @@ namespace BoLike.Game
                 case FighterState.Attack:
                 {
                     var h = p.Timing(p.cls.combo[p.combo]);
-                    // Three drawn strikes; a longer chain (刺客 has four) ends on the third.
-                    string a = "attack" + (Mathf.Min(p.combo, 2) + 1);
+                    // Three drawn strikes; 刺客's fourth, the launcher, spreads the paper wings of the ultimate frames.
+                    string a = p.combo >= 3 && Count("ult") > 1 ? "ult" : "attack" + (Mathf.Min(p.combo, 2) + 1);
                     s = Char(a, StrikeFrame(Count(a), t, h.startup, h.active, h.recovery));
                     break;
                 }
@@ -539,8 +568,7 @@ namespace BoLike.Game
                 {
                     if (p.casting != null)
                     {
-                        int idx = p.cls.skills.IndexOf(p.casting);
-                        castAnim = idx >= 0 && idx == p.cls.skills.Count - 1 ? "ult" : "skill";
+                        castAnim = UltSkill(p.cls) == p.casting ? "ult" : "skill";
                     }
                     int n = Count(castAnim);
                     s = Char(castAnim, Mathf.Min(n / 2, (int)(t / Ms(castAnim))));
@@ -550,11 +578,14 @@ namespace BoLike.Game
                 {
                     int n = Count(castAnim);
                     s = Char(castAnim, Mathf.Min(n - 1, n / 2 + 1 + (int)(t / 55f)));
+                    // 機關師 超頻: a turret unfolds in front as set dressing. It never fires: nothing here deals damage.
+                    if (castAnim == "ult" && p.cls.id == "merchant" && Time.time - turretAt > 1.2f) { turretAt = Time.time; turretX = p.x + p.facing * 70; turretY = p.y; turretFace = p.facing; }
                     break;
                 }
                 case FighterState.Dodge:
                 {
                     float u = Mathf.Clamp01(t / p.dodgeMs);
+                    if (p.SkillDash && Count("skill") > 1) { s = Char("skill", Mathf.Min(Count("skill") - 1, (int)(u * Count("skill")))); break; }
                     switch (p.Dodge.kind)
                     {
                         case DodgeKind.ShieldDash: s = Char("skill", u < 0.2f ? 1 : u < 0.8f ? 2 : 3); break;       // shield-first charge
@@ -578,6 +609,7 @@ namespace BoLike.Game
                 }
             }
             if (s != null && body.sprite != s) body.sprite = s;
+            if (p.cls.id == "merchant") TurretProp();
         }
 
         Sprite EF(params string[] frames)

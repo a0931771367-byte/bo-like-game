@@ -117,7 +117,7 @@ namespace BoLike.Editor
         static float stClip; static bool stBoss;
         // Review shots taken once per segment while a pace run plays (狼王 poses, the hero's idle / attack / ultimate, the chapter 3 boss room at two aspects).
         static readonly System.Collections.Generic.HashSet<string> posed = new();
-        static float wolfAt = -1; static bool ultPressed; static int ultSeq; static float ultSeqAt; static FighterState ultSeqState;
+        static float wolfAt = -1; static bool ultPressed; static int ultSeq; static float ultCastAt = -10; static float ultSeqAt; static FighterState ultSeqState;
         static void Pose(string name, int w = 0, int h = 0)
         {
             if (!posed.Add(name)) return;
@@ -143,9 +143,10 @@ namespace BoLike.Editor
             {
                 if (p.state == FighterState.Idle && Time.time > 1.5f && world.AliveEnemies == 0) Pose("idle");
                 if (p.state == FighterState.Attack && p.stateTime > 140 && world.AliveEnemies > 0 && Time.time - stRoomAt > 5f) Pose("attack");
+                if (ultPressed && p.state == FighterState.CastEnd) ultCastAt = Time.time;
                 if (ultPressed && p.state == FighterState.Cast && p.stateTime > 300) Pose("ult");
                 // Six-or-so consecutive looks at the ultimate, for checking that the body stays over its shadow.
-                if (ultPressed && (p.state == FighterState.Cast || p.state == FighterState.CastEnd) && ultSeq < 12 && (ultSeq == 0 || p.stateTime - ultSeqAt >= 70 || p.state != ultSeqState))
+                if (((ultPressed && (p.state == FighterState.Cast || p.state == FighterState.CastEnd || Time.time - ultCastAt < 0.9f)) || (p.cls.id == "thief" && p.state == FighterState.Attack && p.combo >= 3 && Time.time - stRoomAt > 5f)) && ultSeq < 12 && (ultSeq == 0 || p.stateTime - ultSeqAt >= 70 || p.state != ultSeqState))
                 { ultSeqAt = p.stateTime; ultSeqState = p.state; CameraShot($"{OutDir}/ultseq_{cls}_{ultSeq++:00}.png"); }
             }
             if (run.InBossRoom && stage.StartsWith("desertRuins") && world.AliveEnemies > 0 && Time.time - stRoomAt > 4f)
@@ -401,7 +402,7 @@ namespace BoLike.Editor
                             if (tag == "poses" && near != null && best < 230 && !posed.Contains("ult") && Time.time - stRoomAt > 6f)
                             {
                                 // Pose shots: the ultimate is learned and affordable from the start, and goes first.
-                                int ui = pl.cls.skills.Count - 1;
+                                int ui = pl.cls.skills.IndexOf(FighterView.UltSkill(pl.cls));
                                 if (pl.SkillLv(pl.cls.skills[ui]) <= 0) { pl.prog.skillLv[pl.cls.skills[ui].id] = 1; pl.Recompute(false); }
                                 pl.sp = pl.maxSp;
                                 if (pl.CooldownLeft(pl.cls.skills[ui]) <= 0 && ui < 4) { GameInput.Press(GameAction.Skill0 + ui); ultPressed = true; }

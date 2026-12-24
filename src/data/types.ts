@@ -34,6 +34,8 @@ export interface SkillDef {
   id: string;
   name: string;
   short: string; // 2-char label for buttons
+  /** 'ult' plays the class's ultimate frames for this skill; when no skill of the class is marked, the last slot does. */
+  castAnim?: 'ult';
   ref: string; // original game reference, dev only
   desc: string;
   type: SkillType;

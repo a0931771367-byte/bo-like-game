@@ -104,6 +104,7 @@
    },
    {
     "id": "magnum",
+    "castAnim": "ult",
     "name": "烈焰踏",
     "short": "烈焰",
     "ref": "Magnum Break",
@@ -533,6 +534,7 @@
    },
    {
     "id": "loudex",
+    "castAnim": "ult",
     "name": "超頻",
     "short": "超頻",
     "ref": "Loud Exclamation",
@@ -651,7 +653,7 @@
     "startup": 150,
     "active": 100,
     "recovery": 320,
-    "knock": 200,
+    "knock": 340,
     "launch": 420,
     "stun": 480
    }
@@ -713,7 +715,7 @@
     "type": "projectile",
     "maxLv": 5,
     "sp": [
-     10,
+     7,
      1
     ],
     "cooldown": 1500,
@@ -1153,6 +1155,7 @@
    },
    {
     "id": "arrowshower",
+    "castAnim": "ult",
     "name": "箭雨",
     "short": "箭雨",
     "ref": "Arrow Shower",

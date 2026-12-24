@@ -72,6 +72,8 @@ namespace BoLike.Data
     public class SkillDef
     {
         public string id, name, @short, desc;
+        /// <summary>"ult": this skill plays the ultimate frames (design doc 10 §10.7).</summary>
+        public string castAnim;
         public SkillType type;
         public int maxLv;
         public Scaling sp;
