@@ -525,21 +525,40 @@ namespace BoLike.Game
                 bool painted = sprite != null;
                 if (!painted) sprite = SpriteBank.Pool;
                 float spanPx = x1 - x0;
-                int n = Mathf.Max(1, Mathf.RoundToInt(spanPx / (maxH * 4.6f)));
-                float eachPx = spanPx / n, hPx = Mathf.Min(maxH, eachPx / 4.2f);
-                float marginX = painted ? 1260f / 1194f : 1f, marginY = painted ? 300f / 250f : 1f;
+                // A long span is two half-paintings: each keeps its outer tip and is cut at 63% of its width, and the second
+                // is the mirror of the first, so the cut edges are the same height and meet without a pinched waist (審查 12/24).
+                bool pair = spanPx > maxH * 6.2f;
                 float cy = (a.y + b.y) / 2 + 4 * Space.Scale;
-                for (int i = 0; i < n; i++)
+                if (pair && painted)
                 {
+                    const float Cut = 0.63f, TipPad = 38f / 1260f;
+                    var tex = sprite.texture;
+                    var half = FinalArt.Cell("items/" + art, new Rect(0, 0, Mathf.Round(tex.width * Cut), tex.height));
+                    float eachPx = spanPx / 2, hPx = Mathf.Min(maxH, eachPx / 3.2f);
+                    float sx = eachPx * Space.Scale * (Cut / (Cut - TipPad)) / half.bounds.size.x, sy = hPx * (300f / 250f) * Space.Scale / half.bounds.size.y;
+                    float mid = (a.x + b.x) / 2;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var go = new GameObject("Patch");
+                        go.transform.SetParent(terrainRoot, false);
+                        go.transform.localScale = new Vector3(sx, sy, 1);
+                        float edge = half.bounds.max.x * sx - 1.5f * Space.Scale; // overlap the cut edges a little
+                        go.transform.position = new Vector3(i == 0 ? mid - edge : mid + edge, cy - half.bounds.center.y * sy, 0);
+                        var sr = go.AddComponent<SpriteRenderer>();
+                        sr.sprite = half; sr.flipX = i == 1; sr.sortingOrder = Space.OrderGround + 3;
+                    }
+                }
+                else
+                {
+                    float hPx = Mathf.Min(maxH, spanPx / 4.2f);
+                    float marginX = painted ? 1260f / 1194f : 1f, marginY = painted ? 300f / 250f : 1f;
                     var go = new GameObject("Patch");
                     go.transform.SetParent(terrainRoot, false);
-                    float sx = eachPx * 1.04f * marginX * Space.Scale / sprite.bounds.size.x, sy = hPx * marginY * Space.Scale / sprite.bounds.size.y;
-                    bool flip = (i & 1) == 1;
+                    float sx = spanPx * 1.04f * marginX * Space.Scale / sprite.bounds.size.x, sy = hPx * marginY * Space.Scale / sprite.bounds.size.y;
                     go.transform.localScale = new Vector3(sx, sy, 1);
-                    float cx = a.x + (i + 0.5f) * eachPx * Space.Scale;
-                    go.transform.position = new Vector3(cx - sprite.bounds.center.x * sx * (flip ? -1 : 1), cy - sprite.bounds.center.y * sy, 0);
+                    go.transform.position = new Vector3((a.x + b.x) / 2 - sprite.bounds.center.x * sx, cy - sprite.bounds.center.y * sy, 0);
                     var sr = go.AddComponent<SpriteRenderer>();
-                    sr.sprite = sprite; sr.flipX = flip; sr.color = painted ? Color.white : fill; sr.sortingOrder = Space.OrderGround + 3 + i;
+                    sr.sprite = sprite; sr.color = painted ? Color.white : fill; sr.sortingOrder = Space.OrderGround + 3;
                 }
             }
             if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.3f, 0.72f, 0.98f, 0.5f), "terrain_water", 66f);

@@ -51,7 +51,7 @@ namespace BoLike.Editor
             string save = Path.Combine(Application.persistentDataPath, "save.json");
             foreach (var f in Directory.Exists(Application.persistentDataPath) ? Directory.GetFiles(Application.persistentDataPath) : new string[0])
                 File.Copy(f, Path.Combine(OutDir, "savebackup_" + Path.GetFileName(f)), true);
-            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}|{Arg("-shotTerrain", "")}");
+            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}|{Arg("-shotTerrain", "")}|{Arg("-shotSeed", "12345")}");
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             EditorApplication.playModeStateChanged += OnState;
             EditorApplication.update += Tick;
@@ -108,6 +108,11 @@ namespace BoLike.Editor
         static double resumeAt;
         static double fullRoomAt;
         static bool fullForced;
+        static ulong runSeed;
+        /// <summary>-shotTag pace / pacebasic (設計 10.3): the full playthrough on a fixed 0.02 s step with every bot timer on game
+        /// time, skills used as they come off cooldown and skill points spent; "pacebasic" keeps to the basic attack.</summary>
+        static bool Pace => tag == "pace" || tag == "pacebasic";
+        static float stClip; static bool stBoss;
         static float stFight, stIdle, stWalk, stDmg, stWorst; static int stFrames, stSlow, stFrame; static float stLast;
         static T Field<T>(string name) => (T)typeof(GameController).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
         static void Call(string name, params object[] args) => typeof(GameController).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, args);
@@ -128,14 +133,14 @@ namespace BoLike.Editor
                 float dts = Mathf.Min(0.2f, Time.time - stLast); // the editor ticks more often than the game renders
                 bool clr = Field<bool>("roomCleared");
                 if (clr) stWalk += dts; else if (world.AliveEnemies == 0) stIdle += dts; else stFight += dts;
-                if (Time.frameCount != stFrame) { stFrame = Time.frameCount; stWorst = Mathf.Max(stWorst, Time.unscaledDeltaTime); stFrames++; stSlow += Time.unscaledDeltaTime > 0.034f ? 1 : 0; }
+                if (Time.frameCount != stFrame) { stFrame = Time.frameCount; stClip += Mathf.Max(0, Time.deltaTime - 0.05f); stWorst = Mathf.Max(stWorst, Time.unscaledDeltaTime); stFrames++; stSlow += Time.unscaledDeltaTime > 0.034f ? 1 : 0; }
             }
             stLast = Time.time;
             if (run.roomIndex != fullRoom)
             {
-                if (fullRoom >= 0) Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames}");
-                stFight = stIdle = stWalk = stDmg = stWorst = 0; stFrames = stSlow = 0;
-                fullRoom = run.roomIndex; fullRoomAt = now; fullForced = false;
+                if (fullRoom >= 0) Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames} seed={runSeed} tag={tag} clipped={stClip:0.00} boss={stBoss} lv={world.Player.prog.level}");
+                stFight = stIdle = stWalk = stDmg = stWorst = stClip = 0; stFrames = stSlow = 0;
+                fullRoom = run.roomIndex; fullRoomAt = now; fullForced = false; stBoss = run.InBossRoom;
                 Debug.Log($"[ShotRunner] FULL {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId} affix={run.AffixAt(fullRoom)} elite={run.EliteAt(fullRoom)} barrels={world.Breakables.Count} t={t:0}");
             }
             if (overlay != null)
@@ -144,10 +149,10 @@ namespace BoLike.Editor
                 if (choices != null && choices.Count > 0) { Call("PickPerk", choices[0]); return false; }
                 if (finished)
                 {
-                    Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames}");
+                    Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames} seed={runSeed} tag={tag} clipped={stClip:0.00} boss={stBoss} lv={world.Player.prog.level}");
                     Debug.Log($"[ShotRunner] FULL DONE {cls} {stage} rooms={run.roomsCleared}/{run.CombatRooms} boss={run.bossKilled} gems={GameController.GemCount(run.gemMask)} barrelPotions={run.barrelPotions} t={t:0}");
                     CameraShot($"{OutDir}/full{cls}_{stage}_result.png");
-                    Time.timeScale = 1f;
+                    Time.timeScale = 1f; Time.captureDeltaTime = 0f;
                     segment++; started = false; resumeAt = EditorApplication.timeSinceStartup + 1.0;
                     Bootstrap.ToTitle();
                     return true;
@@ -156,7 +161,7 @@ namespace BoLike.Editor
             }
             double inRoom = now - fullRoomAt;
             bool cleared = Field<bool>("roomCleared");
-            if (!cleared && !fullForced && inRoom > (run.InBossRoom ? 70 : 48))
+            if (!cleared && !fullForced && inRoom > (Pace ? (run.InBossRoom ? 175 : 120) : run.InBossRoom ? 70 : 48))
             {
                 fullForced = true;
                 Debug.Log($"[ShotRunner] FULL forced room {fullRoom + 1}: alive={world.AliveEnemies} after {inRoom:0}s");
@@ -164,12 +169,12 @@ namespace BoLike.Editor
                 CameraShot($"{OutDir}/full{cls}_{stage}_forced{fullRoom + 1}.png");
             }
             if (fullForced && !cleared) foreach (var e in world.Enemies.ToArray()) if (!e.dead && !e.Submerged) e.TakeHit(new HitInfo { damage = 99999 });
-            if (inRoom > 110 && !finished)
+            if (inRoom > (Pace ? 275 : 110) && !finished)
             {
                 Debug.Log($"[ShotRunner] FULL STUCK {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId}: cleared={cleared} alive={world.AliveEnemies} pending={Field<int>("pendingSpawns")} doorOpen={Field<bool>("doorOpen")} wave={Field<int>("waveIndex")} px={world.Player.x:0} width={world.StageWidth:0} lock={world.LockRight:0} state={world.Player.state}");
                 foreach (var e in world.Enemies) if (!e.dead) Debug.Log($"[ShotRunner]   alive {e.def.id} x={e.x:0} state={e.state} submerged={e.Submerged} canBeHit={e.CanBeHit}");
                 CameraShot($"{OutDir}/full{cls}_{stage}_stuck.png");
-                Time.timeScale = 1f;
+                Time.timeScale = 1f; Time.captureDeltaTime = 0f;
                 segment++; started = false; resumeAt = EditorApplication.timeSinceStartup + 1.0;
                 Bootstrap.ToTitle();
                 return true;
@@ -196,17 +201,20 @@ namespace BoLike.Editor
                 seconds = float.Parse(parts[2]); tag = parts[3]; shot = 0; bossSpawned = false; lootShown = 0;
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                     if (c.name == "Title") UnityEngine.Object.Destroy(c.gameObject);
-                gc = GameController.Launch(cls, stage, 12345);
+                var seeds = (parts.Length > 5 ? parts[5] : "12345").Split(',');
+                runSeed = ulong.Parse(seeds[Mathf.Min(segment, seeds.Length - 1)]);
+                gc = GameController.Launch(cls, stage, runSeed);
                 Debug.Log($"[ShotRunner] launched {cls} {stage}");
                 // -shotTerrain <roomId>: lay that room's water / ice in the first room, to film it without playing up to it.
                 if (parts.Length > 4 && parts[4] != "")
                 {
-                    var tr = BoLike.Data.GameDb.Room(parts[4]);
+                    var tl = parts[4].Split(','); var tr = BoLike.Data.GameDb.Room(tl[Mathf.Min(segment, tl.Length - 1)]);
                     var w0 = (World)typeof(GameController).GetField("world", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
                     if (tr != null && w0 != null) { w0.Features = tr.features; Call("BuildTerrain", tr); }
                 }
                 t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
                 fullRoom = -1; fullForced = false; if (tag == "full") Time.timeScale = 2.5f;
+                if (Pace) { Time.timeScale = 1f; Time.captureDeltaTime = 0.02f; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
                 return;
             }
             double t = now - t0;
@@ -217,7 +225,8 @@ namespace BoLike.Editor
                 if (label != null && label.text == "跳過") btn.onClick.Invoke();
             }
             var world = (World)typeof(GameController).GetField("world", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
-            if (tag == "full" && world?.Player != null && FullRun(world, now, t)) return;
+            if (Pace) { now = Time.time; if (nextTap > now + 5) nextTap = now; } // game seconds from here on: taps, room timers
+            if ((tag == "full" || Pace) && world?.Player != null && FullRun(world, now, t)) return;
             if (world?.Player != null)
             {
                 stDmg += Mathf.Max(0, world.Player.maxHp - world.Player.hp); world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
@@ -258,7 +267,7 @@ namespace BoLike.Editor
                     float dx = near.x - world.Player.x, dy = near.y - world.Player.y;
                     move = new Vector2(Mathf.Abs(dx) > 95 ? Mathf.Sign(dx) : 0, Mathf.Abs(dy) > 14 ? -Mathf.Sign(dy) : 0);
                     // Turn round when the target has got behind: without this the bot swung at the air with its back to it.
-                    if (tag == "full" && Mathf.Abs(dx) > 8 && Mathf.Sign(dx) != world.Player.facing) move.x = Mathf.Sign(dx);
+                    if ((tag == "full" || Pace) && Mathf.Abs(dx) > 8 && Mathf.Sign(dx) != world.Player.facing) move.x = Mathf.Sign(dx);
                 }
                 if (tag == "loot") move = Vector2.zero;
                 GameInput.MoveOverride = move;
@@ -272,14 +281,39 @@ namespace BoLike.Editor
                 }
                 if (now >= nextTap)
                 {
-                    nextTap = now + (tag == "full" ? 0.11 : 0.28);
+                    nextTap = now + (Pace ? 0.14 : tag == "full" ? 0.11 : 0.28);
+                    if (Pace)
+                    {
+                        var pl = world.Player;
+                        if (tag == "pace")
+                        {
+                            // Skill points: learn a new skill first, otherwise raise the lowest one.
+                            for (int guard = 0; guard < 8 && pl.prog.skillPoints > 0; guard++)
+                            {
+                                int pick = -1, low = int.MaxValue;
+                                for (int i = 0; i < pl.cls.skills.Count; i++)
+                                {
+                                    if (GameController.SkillUpBlocker(pl, i) != null) continue;
+                                    int lv = GameController.BaseSkillLv(pl, pl.cls.skills[i]);
+                                    if (lv < low) { low = lv; pick = i; }
+                                }
+                                if (pick < 0 || !GameController.SpendSkillPoint(pl, pick)) break;
+                            }
+                            if (near != null && best < 230)
+                                for (int i = 0; i < pl.cls.skills.Count && i < 4; i++)
+                                    if (pl.SkillLv(pl.cls.skills[i]) > 0 && pl.CooldownLeft(pl.cls.skills[i]) <= 0) { GameInput.Press(GameAction.Skill0 + i); break; }
+                        }
+                        if (near != null && best < 170) GameInput.Press(GameAction.Attack);
+                    }
+                    else {
                     int n = (int)(t / 0.28);
                     if (near != null && best < 170) GameInput.Press(n % 23 == 22 ? GameAction.Skill0 : n % 37 == 36 ? GameAction.Skill1 : GameAction.Attack);
+                    }
                 }
             }
             if (now >= nextShot)
             {
-                nextShot = now + (tag == "run" ? 0.08 : tag == "full" ? 7.0 : t < 8 ? 0.83 : 1.7); // -shotTag run: a burst, to see the run cycle frame by frame
+                nextShot = now + (Pace ? 1e9 : tag == "run" ? 0.08 : tag == "full" ? 7.0 : t < 8 ? 0.83 : 1.7); // -shotTag run: a burst, to see the run cycle frame by frame
                 Debug.Log($"[ShotRunner] shot {shot} t={t:0.0} x={world?.Player?.x:0} state={world?.Player?.state} dt={Time.deltaTime:0.0000} frame={Time.frameCount}");
                 string file = $"{OutDir}/{tag}{cls}_{stage}_{shot++:00}.png";
                 if (Application.isBatchMode) CameraShot(file); // no game view in batch mode: world only, without the HUD
@@ -287,8 +321,8 @@ namespace BoLike.Editor
             }
             if (t > seconds)
             {
-                if (tag == "full") Debug.Log($"[ShotRunner] FULL TIMEOUT {cls} {stage} after {t:0}s in room {fullRoom + 1}");
-                Time.timeScale = 1f;
+                if (tag == "full" || Pace) Debug.Log($"[ShotRunner] FULL TIMEOUT {cls} {stage} after {t:0}s in room {fullRoom + 1}");
+                Time.timeScale = 1f; Time.captureDeltaTime = 0f;
                 segment++; started = false; resumeAt = EditorApplication.timeSinceStartup + 1.0;
                 Bootstrap.ToTitle();
             }
