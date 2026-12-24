@@ -379,6 +379,82 @@ export const ROOMS: Record<string, RoomDef> = {
       ],
     ],
   },
+
+  // ---- chapter 6: iron factory（design/11 §2，12/24）。地形只看 x；輸送帶離入口 ≥ 300、離兩端 ≥ 250，蒸汽閥不與輸送帶重疊。----
+  assemblyLine: {
+    id: 'assemblyLine', name: '裝配線', scene: 'ironFactory', kind: 'combat', width: 1900, bg: 'bg_chapter6', bgGroundY: 420,
+    features: { conveyor: [{ x0: 700, x1: 1300, dir: 1, speed: 70 }] },
+    waveSets: [
+      [
+        wave(14000, sp('clockworkSoldier', 'right', 0), sp('oilJelly', 'left', 500), sp('oilJelly', 'right', 1200)),
+        wave(16000, sp('clockworkSoldier', 'right', 0), sp('clockworkSoldier', 'left', 400), sp('oilJelly', 'right', 1200), sp('bombRat', 'left', 2000)),
+        wave(18000, sp('clockworkSoldier', 'left', 0), sp('oilJelly', 'right', 300), sp('bombRat', 'right', 1000), sp('clockworkSoldier', 'right', 1800), sp('oilJelly', 'left', 2400)),
+      ],
+      [
+        wave(14000, sp('oilJelly', 'right', 0), sp('clockworkSoldier', 'left', 500), sp('oilJelly', 'right', 1000)),
+        wave(16000, sp('clockworkSoldier', 'right', 0), sp('oilJelly', 'left', 300), sp('clockworkSoldier', 'left', 1300), sp('oilJelly', 'right', 2000)),
+        wave(18000, sp('bombRat', 'left', 0), sp('clockworkSoldier', 'right', 300), sp('oilJelly', 'left', 1000), sp('clockworkSoldier', 'right', 1800), sp('bombRat', 'right', 2600)),
+      ],
+    ],
+  },
+  boilerRoom: {
+    id: 'boilerRoom', name: '鍋爐房', scene: 'ironFactory', kind: 'combat', width: 1800, bg: 'bg_chapter6', bgGroundY: 420,
+    features: { vents: [{ x: 1000, offMs: 2500, warnMs: 600, onMs: 500, width: 70, power: 1.0, enemyMult: 4 }] },
+    waveSets: [
+      [
+        wave(15000, sp('gearSentry', 'right', 0), sp('clockworkSoldier', 'left', 600), sp('oilJelly', 'right', 1400)),
+        wave(17000, sp('clockworkSoldier', 'right', 0), sp('clockworkSoldier', 'left', 400), sp('gearSentry', 'right', 1200), sp('oilJelly', 'left', 2000)),
+        wave(19000, sp('gearSentry', 'left', 0), sp('clockworkSoldier', 'right', 300), sp('bombRat', 'right', 1000), sp('clockworkSoldier', 'left', 1800), sp('oilJelly', 'right', 2600)),
+      ],
+      [
+        wave(15000, sp('clockworkSoldier', 'left', 0), sp('gearSentry', 'right', 500), sp('oilJelly', 'left', 1200)),
+        wave(17000, sp('gearSentry', 'left', 0), sp('clockworkSoldier', 'right', 300), sp('bombRat', 'right', 1400), sp('oilJelly', 'left', 2200)),
+        wave(19000, sp('clockworkSoldier', 'right', 0), sp('gearSentry', 'right', 300), sp('clockworkSoldier', 'left', 1000), sp('oilJelly', 'left', 1800), sp('bombRat', 'right', 2600)),
+      ],
+    ],
+  },
+  scrapYard: {
+    id: 'scrapYard', name: '廢鐵場', scene: 'ironFactory', kind: 'combat', width: 2000, bg: 'bg_chapter6', bgGroundY: 420,
+    waveSets: [
+      [
+        wave(15000, sp('bombRat', 'right', 0), sp('oilJelly', 'left', 500), sp('clockworkSoldier', 'right', 1200)),
+        wave(17000, sp('clockworkSoldier', 'right', 0), sp('bombRat', 'left', 400), sp('oilJelly', 'right', 1200), sp('clockworkSoldier', 'left', 2000)),
+        wave(24000, sp('clockworkCaptain', 'right', 0), sp('oilJelly', 'left', 1500)),
+      ],
+      [
+        wave(15000, sp('bombRat', 'left', 0), sp('oilJelly', 'right', 500), sp('clockworkSoldier', 'left', 1200)),
+        wave(17000, sp('clockworkSoldier', 'left', 0), sp('bombRat', 'right', 400), sp('oilJelly', 'left', 1200), sp('clockworkSoldier', 'right', 2000)),
+        wave(24000, sp('clockworkCaptain', 'left', 0), sp('oilJelly', 'right', 1500)),
+      ],
+    ],
+  },
+  pressHall: {
+    id: 'pressHall', name: '沖壓廳', scene: 'ironFactory', kind: 'combat', width: 2000, bg: 'bg_chapter6', bgGroundY: 420,
+    features: { conveyor: [{ x0: 600, x1: 1000, dir: -1, speed: 70 }], vents: [{ x: 1400, offMs: 2500, warnMs: 600, onMs: 500, width: 70, power: 1.0, enemyMult: 4 }] },
+    waveSets: [
+      [
+        wave(15000, sp('clockworkSoldier', 'right', 0), sp('bombRat', 'left', 600), sp('oilJelly', 'right', 1400)),
+        wave(17000, sp('gearSentry', 'right', 0), sp('clockworkSoldier', 'left', 300), sp('oilJelly', 'right', 1200), sp('bombRat', 'left', 2000)),
+        wave(19000, sp('clockworkSoldier', 'left', 0), sp('clockworkSoldier', 'right', 300), sp('gearSentry', 'right', 1000), sp('bombRat', 'left', 1800), sp('oilJelly', 'right', 2600)),
+      ],
+      [
+        wave(15000, sp('clockworkSoldier', 'left', 0), sp('bombRat', 'right', 600), sp('oilJelly', 'left', 1400)),
+        wave(17000, sp('gearSentry', 'left', 0), sp('clockworkSoldier', 'right', 300), sp('oilJelly', 'left', 1200), sp('bombRat', 'right', 2000)),
+        wave(19000, sp('clockworkSoldier', 'right', 0), sp('clockworkSoldier', 'left', 300), sp('gearSentry', 'left', 1000), sp('bombRat', 'right', 1800), sp('oilJelly', 'left', 2600)),
+      ],
+    ],
+  },
+  coreChamber: {
+    id: 'coreChamber', name: '總機核心室', scene: 'ironFactory', kind: 'boss', width: 1600, bg: 'bg_chapter6', bgGroundY: 420,
+    // 輸送帶 Boss 半血才啟動（ENEMIES.factoryCore.phases 的 conveyor 旗標）。
+    features: { conveyor: [{ x0: 500, x1: 1100, dir: 1, speed: 70, startsOff: true }] },
+    waveSets: [
+      [
+        wave(0, sp('factoryCore', 'right', 800)),
+        wave(0, sp('bombRat', 'left', 20000), sp('clockworkSoldier', 'left', 40000), sp('bombRat', 'left', 60000), sp('bombRat', 'right', 60400)),
+      ],
+    ],
+  },
 };
 
 /** 第 1 章房池（封測 1 相容名）。 */

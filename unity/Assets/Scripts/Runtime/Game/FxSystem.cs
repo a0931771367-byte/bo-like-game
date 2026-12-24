@@ -226,8 +226,8 @@ namespace BoLike.Game
             var hs = Frames("hit_spark");
             if (hs != null)
             {
-                var sp = Make("HitSpark", hs[0], x, y, 0xffffff, 1f, Space.OrderFx, 0.15f);
-                sp.transform.rotation = Quaternion.Euler(0, 0, R(-25, 25));
+                var sp = Make("HitSpark", hs[0], x, y, 0xffffff, 1f, Space.OrderFx, 0.18f);
+                sp.transform.rotation = Quaternion.Euler(0, 0, R(0, 360));
                 float k0 = 84f * size * Space.Scale / Mathf.Max(0.01f, hs[0].bounds.size.y);
                 sp.tick = (o, k) =>
                 {
@@ -318,9 +318,12 @@ namespace BoLike.Game
         {
             var fr = Frames(name);
             if (fr == null) return false;
-            GroundFrames(fr, x, y, widthPx, 0.34f, Space.Order(y) + 2);
+            GroundFrames(fr, x, y, widthPx, 0.3f, Space.OrderGround + 6); // on the floor, behind every fighter
             return true;
         }
+
+        public const float StrikeFallMs = 130f;
+        public float StrikeDelayMs(string what) => !string.IsNullOrEmpty(what) && FinalArt.Fx($"strike_{what}_fall") != null ? StrikeFallMs : 0f;
 
         /// <summary>Painted strike: the "fall" image (drawn pointing down-right) comes down a slanted path in three
         /// staggered copies, then the "hit" frames play where it lands. Either half may be missing.</summary>
@@ -330,17 +333,22 @@ namespace BoLike.Game
             var fall = FinalArt.Fx($"strike_{what}_fall");
             var hit = Frames($"strike_{what}_hit") ?? (what == "ice_spikes" ? Frames("ice_spikes") : null);
             if (fall == null && hit == null) return false;
-            const float FallS = 0.13f;
+            const float FallS = StrikeFallMs / 1000f;
             if (fall != null)
             {
                 float k0 = 150f * Space.Scale / Mathf.Max(0.01f, fall.bounds.size.x);
-                for (int i = 0; i < 3; i++)
+                int arrows = rand.Next(2, 4);
+                for (int i = 0; i < arrows; i++)
                 {
-                    float ox = (i - 1) * 34f + R(-8, 8);
-                    var a = Make("StrikeFall", fall, x + ox, y, 0xffffff, 1f, Space.Order(y) + 3, FallS, i * 0.035f, y);
+                    float ox = (i - (arrows - 1) / 2f) * 34f + R(-8, 8);
+                    var a = Make("StrikeFall", fall, x + ox, y, 0xffffff, 1f, Space.Order(y) + 3, FallS, 0, y);
                     a.transform.localScale = Vector3.one * k0;
-                    a.transform.rotation = Quaternion.Euler(0, 0, -62f);           // art points right; falls steeply down-right
-                    var land = a.start; var from = land + new Vector3(-190f, 360f, 0) * Space.Scale;
+                    float slant = R(10f, 15f);                                     // degrees off vertical
+                    a.transform.rotation = Quaternion.Euler(0, 0, -(90f - slant)); // art points right; the tip leads, down and a little right
+                    float drop = 360f + i * 70f;                                   // later arrows start higher, all land together
+                    // The sprite's centre is tracked, so the tip (half a length ahead) touches the ground at k = 1.
+                    var tipBack = Quaternion.Euler(0, 0, -(90f - slant)) * new Vector3(-fall.bounds.extents.x * k0, 0, 0);
+                    var land = a.start + tipBack; var from = land + new Vector3(-Mathf.Tan(slant * Mathf.Deg2Rad) * drop, drop, 0) * Space.Scale;
                     a.transform.position = from; a.sr.enabled = false;
                     a.tick = (o, k) => { o.sr.enabled = true; o.transform.position = Vector3.Lerp(from, land, k); var c = o.sr.color; c.a = Mathf.Min(1f, k * 4f); o.sr.color = c; };
                 }
@@ -371,7 +379,7 @@ namespace BoLike.Game
             var puff = Frames("dust_puff");
             if (puff != null)
             {
-                int m = Mathf.Clamp((n + 2) / 4, 1, 4);
+                int m = n >= 10 ? 2 : 1;
                 for (int i = 0; i < m; i++)
                 {
                     float px = x + (m == 1 ? 0 : R(-18, 18) * size), wPx = (38 + R(0, 12)) * Mathf.Min(size, 2.2f);

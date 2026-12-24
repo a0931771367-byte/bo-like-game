@@ -153,7 +153,20 @@ export type EnemyAiSpec =
   | { kind: 'alphaWolf'; miniBoss: true; howlMs: number; summonHowlMs: number; stardust: number }
   /** 骷髏騎士：衝鋒（前搖 `windup` 紅線，橫衝 `distance` px，閃避可穿過；撞牆硬直 `wallStaggerMs`）＋砸地
    *  （前搖紅區，前方 `reach` px 冒冰刺，跳躍或後撤可躲）。美術沒有揮砍格，近身也用砸地。 */
-  | { kind: 'bossKnight'; charge: { windup: number; distance: number; speedMult: number; power: number; wallStaggerMs: number }; slam: { windup: number; reach: number; power: number } };
+  | { kind: 'bossKnight'; charge: { windup: number; distance: number; speedMult: number; power: number; wallStaggerMs: number }; slam: { windup: number; reach: number; power: number } }
+  // ---- 第 6 章（design/11）----
+  /** 發條兵：每揮 `attacksPerWind` 下停機 `rewindMs`，期間受傷 ×`rewindMult`；擊飛擊退只位移，不打斷停機。 */
+  | { kind: 'clockwork'; attacksPerWind: number; rewindMs: number; rewindMult: number }
+  /** 炸彈鼠：衝到 `armDist` 內點引信 `fuseMs`，爆炸半徑 `radius`、`power` × ATK，對其他敵人再 ×`enemyMult`；
+   *  引信中受傷 ×`fuseHurtMult`；被打死不爆。 */
+  | { kind: 'kamikaze'; fuseMs: number; radius: number; power: number; enemyMult: number; fuseHurtMult: number; armDist: number }
+  /** 機關哨：沿用 turret；齒輪彈速度 `bulletSpeed`。 */
+  | { kind: 'sentry'; bulletSpeed: number }
+  /** 發條隊長（中 Boss）：撲擊同 lunger、撲完不退；每 `attacksPerWind` 下停機；擊殺給 `stardust`。 */
+  | { kind: 'captain'; miniBoss: true; stardust: number; attacksPerWind: number; rewindMs: number; rewindMult: number }
+  /** 工廠總機：活塞（砸空卡住 `jamMs`、受傷 ×`jamMult`）＋蒸汽（輸送帶啟動前減速、啟動後擊退）；`reverseOnSlam`：啟動後每砸一次反轉輸送帶。 */
+  | { kind: 'bossFactory'; slam: { windup: number; zoneWidth: number; power: number; shockRadius: number; jamMs: number; jamMult: number };
+      steam: { windup: number; sprayMs: number; range: number; power: number; slow: number; slowMs: number; knockAfterActivate: number }; reverseOnSlam: boolean };
 
 /** 房間地形（第 4、5 章）。遊戲改為單線左右移動（罐子 12/2 定案），地形一律是地面上的 x 區間；`dark` 為整間黑暗房。 */
 export interface RoomFeatures {
@@ -164,6 +177,10 @@ export interface RoomFeatures {
   /** 黑暗房：全螢幕暗角＋主角周圍光圈，光圈半徑 = `vision` × 畫面高；不蓋 HUD 與攻擊鍵。
    *  敵人的紅色預警（紅圈、紅線、預警格外光暈）、飛行道具與冰霧一律畫在暗角之上，光圈外也看得到。 */
   dark?: { vision: number };
+  /** 第 6 章輸送帶：區間內 z=0 的玩家與地面怪每秒被推 speed px（dir ±1）；玩家減速中不推。`startsOff`：Boss 半血才啟動。 */
+  conveyor?: { x0: number; x1: number; dir: 1 | -1; speed: number; startsOff?: boolean }[];
+  /** 第 6 章蒸汽閥：offMs 關 → warnMs 預警 → onMs 噴；寬 width 的貼地矮蒸汽，火傷 power × (30 × 槽位 atk 倍率)；地面敵人 ×enemyMult 並擊飛。 */
+  vents?: { x: number; offMs: number; warnMs: number; onMs: number; width: number; power: number; enemyMult: number }[];
 }
 
 export interface EnemyDef {
@@ -199,7 +216,7 @@ export interface EnemyDef {
   /** turret only: projectiles per volley (default 1). */
   volley?: number;
   /** Boss only: scripted phases. `at` is the HP fraction that triggers the phase. */
-  phases?: { at: number; action: 'petrify' | 'summon' | 'enrage' | 'submerge'; duration?: number; spawn?: string[]; mult?: number; dark?: boolean }[];
+  phases?: { at: number; action: 'petrify' | 'summon' | 'enrage' | 'submerge'; duration?: number; spawn?: string[]; mult?: number; dark?: boolean; /** 第 6 章：啟動房間裡 startsOff 的輸送帶 */ conveyor?: boolean }[];
   /** 第 4、5 章的目標行為與參數（見 EnemyAiSpec）。 */
   ai?: EnemyAiSpec;
 }

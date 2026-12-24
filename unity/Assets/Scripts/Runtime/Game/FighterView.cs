@@ -112,6 +112,8 @@ namespace BoLike.Game
                 if (finalEnemy != null)
                 {
                     bodyHeightPx = e.def.spriteH * FinalArt.EnemyScale * FinalScale(e.def) * e.sizeMult;
+                    // Batch 16 gives each monster's height against the hero's; the canvases leave room for swings and steam.
+                    if (finalEnemy.own && finalEnemy.heroRatio > 0) bodyHeightPx = FinalArt.HeroH * finalEnemy.heroRatio * e.sizeMult;
                     bodyScale = bodyHeightPx / finalEnemy.refH;
                     shadow.color = new Color(0.06f, 0.03f, 0.1f, 0.62f);
                 }
@@ -629,7 +631,7 @@ namespace BoLike.Game
         }
 
         /// <summary>The standing pose: first idle / walk / fly frame.</summary>
-        Sprite EnemyRest(Enemy e) => EF("idle_0", "walk_0", "fly_0", "float_0") ?? FinalArt.EnemyFrame(finalEnemy, finalEnemy.frames[0]);
+        Sprite EnemyRest(Enemy e) => EF("idle_0", "walk_0", "fly_0", "float_0", "run_0") ?? FinalArt.EnemyFrame(finalEnemy, finalEnemy.frames[0]);
 
         /// <summary>Two-frame red warning blink used by every boss wind-up (art: "_warn 格＝紅色預警").</summary>
         Sprite Warn(string plain, string warn, float t, float total)
@@ -745,12 +747,12 @@ namespace BoLike.Game
                             : EF("attack", "spoon_slam", "slam");
                     break;
                 case FighterState.Walk:
-                    s = Loop("walk", now + phase, finalEnemy.walkMs > 0 ? finalEnemy.walkMs : 125f) ?? Loop("fly", now + phase, 83f) ?? Loop("float", now + phase, 140f) ?? Loop("idle", now + phase, 95f);
+                    s = Loop("walk", now + phase, finalEnemy.walkMs > 0 ? finalEnemy.walkMs : 125f) ?? Loop("run", now + phase, finalEnemy.walkMs > 0 ? finalEnemy.walkMs : 83f) ?? Loop("fly", now + phase, 83f) ?? Loop("float", now + phase, 140f) ?? Loop("idle", now + phase, 95f);
                     break;
             }
             // Idle, and anything the art has no frame for.
             if (s == null && flyer) s = Loop("fly", now + phase, 83f);
-            s ??= Loop("idle", now + phase, e.def.boss ? 500f : 140f) ?? Loop("float", now + phase, 140f) ?? EnemyRest(e);
+            s ??= Loop("idle", now + phase, finalEnemy.idleMs > 0 ? finalEnemy.idleMs : e.def.boss ? 500f : 140f) ?? Loop("float", now + phase, 140f) ?? EnemyRest(e);
             if (body.sprite != s) body.sprite = s;
         }
     }

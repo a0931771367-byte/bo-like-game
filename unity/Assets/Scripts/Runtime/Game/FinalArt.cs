@@ -19,6 +19,9 @@ namespace BoLike.Game
             public List<string> frames; public float refH, refW; public bool facesLeft;
             /// <summary>Ms per walk frame when the art sets its own pace (狼王 110); 0 = the default 125.</summary>
             public float walkMs;
+            /// <summary>Batch 16: ms per idle frame, body height as a multiple of the hero's (0 = use the data's spriteH), and
+            /// anchors in imported px (right of the pivot, above the feet; for art that faces left, x is negative).</summary>
+            public float idleMs, heroRatio; public float[] muzzle, impact;
             [JsonIgnore] public string folder;
             /// <summary>True when the art was made for this monster itself (not borrowed from its base sprite), so the data's tint is not applied.</summary>
             [JsonIgnore] public bool own;
@@ -71,7 +74,7 @@ namespace BoLike.Game
                 if (!M.enemies.TryGetValue(id, out var e) || e.frames == null || e.frames.Count == 0) continue;
                 if (Sprite($"enemies/{id}/{e.frames[0]}") == null) continue;
                 e.folder = id;
-                return new EnemyArt { frames = e.frames, refH = e.refH, refW = e.refW, facesLeft = e.facesLeft, folder = id, own = id == def.id };
+                return new EnemyArt { frames = e.frames, refH = e.refH, refW = e.refW, facesLeft = e.facesLeft, walkMs = e.walkMs, idleMs = e.idleMs, heroRatio = e.heroRatio, muzzle = e.muzzle, impact = e.impact, folder = id, own = id == def.id };
             }
             return null;
         }

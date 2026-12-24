@@ -794,5 +794,207 @@
     "power": 1.4
    }
   }
+ },
+ {
+  "id": "clockworkSoldier",
+  "name": "發條兵",
+  "hp": 250,
+  "atk": 34,
+  "def": 5,
+  "mdef": 6,
+  "element": "neutral",
+  "exp": 52,
+  "gold": 28,
+  "speed": 85,
+  "w": 60,
+  "h": 86,
+  "color": 14721603,
+  "behavior": "melee",
+  "attackRange": 90,
+  "windup": 500,
+  "attackCd": 1900,
+  "spriteH": 118,
+  "ai": {
+   "kind": "clockwork",
+   "attacksPerWind": 2,
+   "rewindMs": 1200,
+   "rewindMult": 1.3
+  }
+ },
+ {
+  "id": "bombRat",
+  "name": "炸彈鼠",
+  "hp": 70,
+  "atk": 30,
+  "def": 1,
+  "mdef": 2,
+  "element": "fire",
+  "exp": 36,
+  "gold": 20,
+  "speed": 190,
+  "w": 54,
+  "h": 40,
+  "color": 16747067,
+  "behavior": "melee",
+  "attackRange": 80,
+  "windup": 700,
+  "attackCd": 2000,
+  "spriteH": 72,
+  "ai": {
+   "kind": "kamikaze",
+   "fuseMs": 700,
+   "radius": 100,
+   "power": 1.3,
+   "enemyMult": 3,
+   "fuseHurtMult": 2,
+   "armDist": 80
+  }
+ },
+ {
+  "id": "gearSentry",
+  "name": "機關哨",
+  "hp": 160,
+  "atk": 30,
+  "def": 4,
+  "mdef": 8,
+  "element": "neutral",
+  "exp": 46,
+  "gold": 24,
+  "speed": 0,
+  "w": 64,
+  "h": 110,
+  "color": 10465478,
+  "behavior": "turret",
+  "attackRange": 560,
+  "windup": 700,
+  "attackCd": 2600,
+  "spriteH": 150,
+  "volley": 1,
+  "ai": {
+   "kind": "sentry",
+   "bulletSpeed": 420
+  }
+ },
+ {
+  "id": "oilJelly",
+  "name": "油漬布丁",
+  "hp": 120,
+  "atk": 27,
+  "def": 2,
+  "mdef": 4,
+  "element": "neutral",
+  "exp": 32,
+  "gold": 18,
+  "speed": 110,
+  "w": 46,
+  "h": 40,
+  "color": 9075368,
+  "behavior": "hopper",
+  "attackRange": 60,
+  "windup": 360,
+  "attackCd": 1400,
+  "spriteH": 76,
+  "ai": {
+   "kind": "hopperStatus",
+   "status": "slow",
+   "ms": 1500,
+   "mult": 0.7
+  }
+ },
+ {
+  "id": "clockworkCaptain",
+  "name": "發條隊長",
+  "hp": 900,
+  "atk": 36,
+  "def": 6,
+  "mdef": 8,
+  "element": "neutral",
+  "exp": 180,
+  "gold": 100,
+  "speed": 120,
+  "w": 100,
+  "h": 140,
+  "color": 14721603,
+  "behavior": "lunger",
+  "attackRange": 320,
+  "windup": 620,
+  "attackCd": 2000,
+  "spriteH": 190,
+  "phases": [
+   {
+    "at": 0.5,
+    "action": "summon",
+    "spawn": [
+     "bombRat",
+     "bombRat"
+    ]
+   }
+  ],
+  "ai": {
+   "kind": "captain",
+   "miniBoss": true,
+   "stardust": 10,
+   "attacksPerWind": 3,
+   "rewindMs": 1000,
+   "rewindMult": 1.3
+  }
+ },
+ {
+  "id": "factoryCore",
+  "name": "工廠總機",
+  "hp": 5200,
+  "atk": 38,
+  "def": 10,
+  "mdef": 12,
+  "element": "neutral",
+  "exp": 900,
+  "gold": 700,
+  "speed": 40,
+  "w": 200,
+  "h": 220,
+  "color": 9068496,
+  "behavior": "bossGuardian",
+  "attackRange": 200,
+  "windup": 700,
+  "attackCd": 2100,
+  "boss": true,
+  "spriteH": 330,
+  "phases": [
+   {
+    "at": 0.5,
+    "action": "summon",
+    "spawn": [
+     "bombRat",
+     "bombRat"
+    ],
+    "conveyor": true
+   },
+   {
+    "at": 0.2,
+    "action": "enrage",
+    "mult": 1.25
+   }
+  ],
+  "ai": {
+   "kind": "bossFactory",
+   "slam": {
+    "windup": 700,
+    "zoneWidth": 440,
+    "power": 1.5,
+    "shockRadius": 280,
+    "jamMs": 1500,
+    "jamMult": 1.5
+   },
+   "steam": {
+    "windup": 900,
+    "sprayMs": 500,
+    "range": 560,
+    "power": 0.7,
+    "slow": 0.6,
+    "slowMs": 1500,
+    "knockAfterActivate": 200
+   },
+   "reverseOnSlam": true
+  }
  }
 ]

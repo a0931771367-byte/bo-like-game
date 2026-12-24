@@ -50,6 +50,12 @@ ENEMIES = {  # game enemy id -> art folder
     'poisonJelly': 'batch2-chapter1/enemies/pudding_poison',
     'iceJelly': 'batch2-chapter1/enemies/pudding_ice',
     'wolfLord': 'batch13-missing-art/wolfLord',   # 銀牙狼王 (wolfKing uses sprite: wolfLord)
+    'clockworkSoldier': 'batch16-chapter6/enemies/clockwork_soldier',
+    'bombRat': 'batch16-chapter6/enemies/bomb_rat',
+    'gearSentry': 'batch16-chapter6/enemies/gear_sentry',
+    'oilJelly': 'batch16-chapter6/enemies/oil_jelly',
+    'clockworkCaptain': 'batch16-chapter6/enemies/clockwork_captain',
+    'factoryCore': 'batch16-chapter6/enemies/factory_core',
 }
 # Transparent px added on the right of every frame, so the pivot (bottom centre) sits under the chest instead of the
 # haunches: the long tail pulls the canvas centre back and the head would cover the hero (design doc 10 §11.3).
@@ -60,13 +66,15 @@ BACKGROUNDS = {  # room bg key -> layer folder(s), later folders override earlie
     'chapter3': ['batch6-chapter3/layers'],
     'chapter4': ['batch9-chapter4/layers'],
     'chapter5': ['batch10-chapter5/layers'],
+    'chapter6': ['batch16-chapter6/layers'],
 }
-FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'batch6-chapter3/fx', 'batch9-chapter4/fx', 'batch10-chapter5/fx',
+FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'batch6-chapter3/fx', 'batch9-chapter4/fx', 'batch10-chapter5/fx', 'batch16-chapter6/fx',
            'batch7-later-classes/artificer/fx', 'batch7-later-classes/priest/fx', 'batch7-later-classes/assassin/fx']
 PORTRAITS = ('batch13-missing-art/portraits', {'swordsman': 'swordsman', 'mage': 'mage', 'ranger': 'archer', 'artificer': 'merchant', 'priest': 'acolyte', 'assassin': 'thief'})
 PICKUPS = 'batch12-pickups'   # 48 px icons; the @2x files are the ones imported, under the plain name
 BOSS_BG = {'chapter3_boss': ('batch13-missing-art/bg_chapter3_boss/bg_chapter3_boss_wide.png', 'chapter3')}  # one 2560-wide painting (shown centred, sides cropped by the screen) + the chapter's ground
-ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items', 'batch9-chapter4/items', 'batch10-chapter5/items']
+ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items', 'batch9-chapter4/items', 'batch10-chapter5/items',
+             'batch16-chapter6/items', 'batch16-chapter6/terrain']   # chapter 6 terrain (conveyor, vent, low steam) is looked up like the water / ice paintings
 UI_DIR = 'batch3-ui'
 RUN_FIX = {'swordsman': 'batch11-run-fix/swordsman', 'mage': 'batch11-run-fix/mage',
            'merchant': 'batch11-run-fix/artificer', 'acolyte': 'batch11-run-fix/priest'}  # class id -> folder with the redrawn run frames + anims_run.json
@@ -217,6 +225,18 @@ def import_enemy(src, eid, folder, manifest):
         entry['facesLeft'] = True
     if isinstance(spec.get('frames'), dict) and spec['frames'].get('walk_ms'):
         entry['walkMs'] = spec['frames']['walk_ms']
+    # Batch 16 format: per-animation fps, the size against the hero, and pixel anchors (muzzle, impact) on the canvas.
+    anims = spec.get('anims') if isinstance(spec.get('anims'), dict) else {}
+    for key, name in (('walkMs', 'walk'), ('walkMs', 'run'), ('idleMs', 'idle')):
+        if anims.get(name, {}).get('fps'):
+            entry[key] = round(1000 / anims[name]['fps'])
+    if spec.get('size_vs_hero'):
+        entry['heroRatio'] = spec['size_vs_hero']
+    for a in anims.values():
+        for k in ('muzzle_px', 'impact_px'):
+            if k in a:
+                # From the canvas's top-left to "px right of the pivot, px above the feet", in imported pixels.
+                entry[k.replace('_px', '')] = [round((a[k][0] - ref.width / 2) * s, 1), round((ref.height - crop - a[k][1]) * s, 1)]
     manifest['enemies'][eid] = entry
     return True
 
@@ -329,6 +349,12 @@ def main():
             if os.path.isfile(f):
                 save(Image.open(f).convert('RGBA'), 'ui', f'portrait_{cid}.png')
         done.append('portraits')
+    ud = os.path.join(src, 'batch16-chapter6/ui')
+    if os.path.isdir(ud):
+        for f in sorted(os.listdir(ud)):
+            if f.endswith('.png') and not f.startswith('stage_'):   # the stage-select painting waits for all six chapters
+                save(Image.open(os.path.join(ud, f)).convert('RGBA'), 'ui', f)
+        done.append('ui chapter6')
     kd = os.path.join(src, PICKUPS)
     if os.path.isdir(kd):
         for f in sorted(os.listdir(kd)):

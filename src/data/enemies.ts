@@ -113,4 +113,35 @@ export const ENEMIES: Record<string, EnemyDef> = {
       charge: { windup: 600, distance: 600, speedMult: 3, power: 1.5, wallStaggerMs: 1500 },
       slam: { windup: 640, reach: 300, power: 1.4 },
     } },
+
+  // ---- chapter 6: iron factory（design/11，12/24）----
+  // 全部 DEF ≤ 6（Boss 10）；`behavior` 是降級版（ai 沒實作時照它跑），`ai` 是完整行為。
+  clockworkSoldier: { id: 'clockworkSoldier', name: '發條兵', hp: 250, atk: 34, def: 5, mdef: 6, element: 'neutral', exp: 52, gold: 28, speed: 85,
+    w: 60, h: 86, color: 0xe0a243, behavior: 'melee', attackRange: 90, windup: 500, attackCd: 1900, spriteH: 118,
+    ai: { kind: 'clockwork', attacksPerWind: 2, rewindMs: 1200, rewindMult: 1.3 } },
+  bombRat: { id: 'bombRat', name: '炸彈鼠', hp: 70, atk: 30, def: 1, mdef: 2, element: 'fire', exp: 36, gold: 20, speed: 190,
+    w: 54, h: 40, color: 0xff8a3b, behavior: 'melee', attackRange: 80, windup: 700, attackCd: 2000, spriteH: 72,
+    ai: { kind: 'kamikaze', fuseMs: 700, radius: 100, power: 1.3, enemyMult: 3, fuseHurtMult: 2, armDist: 80 } },
+  gearSentry: { id: 'gearSentry', name: '機關哨', hp: 160, atk: 30, def: 4, mdef: 8, element: 'neutral', exp: 46, gold: 24, speed: 0,
+    w: 64, h: 110, color: 0x9fb0c6, behavior: 'turret', attackRange: 560, windup: 700, attackCd: 2600, spriteH: 150, volley: 1,
+    ai: { kind: 'sentry', bulletSpeed: 420 } },
+  // 油漬布丁：美術 batch16 是獨立一套圖（油膜已畫在圖裡），不加 tint。
+  oilJelly: { id: 'oilJelly', name: '油漬布丁', hp: 120, atk: 27, def: 2, mdef: 4, element: 'neutral', exp: 32, gold: 18, speed: 110,
+    w: 46, h: 40, color: 0x8a7aa8, behavior: 'hopper', attackRange: 60, windup: 360, attackCd: 1400, spriteH: 76,
+    ai: { kind: 'hopperStatus', status: 'slow', ms: 1500, mult: 0.7 } },
+  // 中 Boss：不設 boss:true（同狼王、巨鉗寄居蟹）。半血叫 2 隻炸彈鼠（血量不乘房間倍率）。
+  clockworkCaptain: { id: 'clockworkCaptain', name: '發條隊長', hp: 900, atk: 36, def: 6, mdef: 8, element: 'neutral', exp: 180, gold: 100, speed: 120,
+    w: 100, h: 140, color: 0xe0a243, behavior: 'lunger', attackRange: 320, windup: 620, attackCd: 2000, spriteH: 190,
+    phases: [{ at: 0.5, action: 'summon', spawn: ['bombRat', 'bombRat'] }],
+    ai: { kind: 'captain', miniBoss: true, stardust: 10, attacksPerWind: 3, rewindMs: 1000, rewindMult: 1.3 } },
+  // Boss：活塞重擊（砸空卡住 1.5 秒、核心外露 ×1.5）＋蒸汽噴射；HP 50% 啟動輸送帶並叫 2 隻炸彈鼠，之後每砸一次反轉；HP 20% 狂怒。
+  factoryCore: { id: 'factoryCore', name: '工廠總機', hp: 5200, atk: 38, def: 10, mdef: 12, element: 'neutral', exp: 900, gold: 700, speed: 40,
+    w: 200, h: 220, color: 0x8a5fd0, behavior: 'bossGuardian', attackRange: 200, windup: 700, attackCd: 2100, boss: true, spriteH: 330,
+    phases: [{ at: 0.5, action: 'summon', spawn: ['bombRat', 'bombRat'], conveyor: true }, { at: 0.2, action: 'enrage', mult: 1.25 }],
+    ai: {
+      kind: 'bossFactory',
+      slam: { windup: 700, zoneWidth: 440, power: 1.5, shockRadius: 280, jamMs: 1500, jamMult: 1.5 },
+      steam: { windup: 900, sprayMs: 500, range: 560, power: 0.7, slow: 0.6, slowMs: 1500, knockAfterActivate: 200 },
+      reverseOnSlam: true,
+    } },
 };

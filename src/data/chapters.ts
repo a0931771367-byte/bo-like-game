@@ -15,8 +15,11 @@ export const CHAPTERS: Record<string, ChapterDef> = {
     props: { chest: 'item_chest_pirate', barrel: 'item_fish_barrel', checkpoint: 'item_checkpoint_lighthouse', gem: 'item_sea_pearl' } },
   iceCave: { id: 'iceCave', order: 5, name: '雪山水晶冰洞', bg: 'bg_chapter5', stages: ['iceCave-3'], unlock: { bossKill: 'dockOctopus' }, bossTrack: 'boss_knight', desc: '雪山底下的冰洞連著舊王都的地道，黑暗裡有東西不肯倒下。', music: 'icecave', ambience: 'amb_ch5_icecave',
     props: { chest: 'item_chest_frozen', barrel: 'item_ice_barrel', checkpoint: 'item_checkpoint_crystal', gem: 'item_ice_shard' } },
+  // 第 6 章（design/11，12/24）。
+  ironFactory: { id: 'ironFactory', order: 6, name: '機關鐵工廠', bg: 'bg_chapter6', stages: ['ironFactory-3'], unlock: { bossKill: 'skeletonKnight' }, bossTrack: 'boss_core', desc: '公會從未提起的山谷工廠，總機自己運轉，吞吃紫霧。', music: 'factory', ambience: 'amb_ch6_factory',
+    props: { chest: 'item_chest_iron', barrel: 'item_oil_barrel', checkpoint: 'item_checkpoint_gearlamp', gem: 'item_gear_core' } },
 };
-export const CHAPTER_ORDER = ['grassland', 'mistForest', 'desertRuins', 'harborDock', 'iceCave'];
+export const CHAPTER_ORDER = ['grassland', 'mistForest', 'desertRuins', 'harborDock', 'iceCave', 'ironFactory'];
 
 /**
  * 倍率：第 1 章沿用封測 1 校正中的 RUN_RULES.roomScaling；第 2、3 章敵人基礎值已高一階，槽位倍率從 1.0 以下起跳。
@@ -54,5 +57,13 @@ export const RUN_STAGES: Record<string, RunStageDef> = {
     timeOfDay: 'night', combatRooms: 4, pool: ['crystalGallery', 'boneCrypt', 'frostLake', 'kingsTunnel'], finale: { kind: 'boss', enemy: 'skeletonKnight', room: 'knightGate' },
     scaling: { hp: [0.79, 1.10, 1.45, 1.85], atk: [0.7, 0.8, 0.9, 1.0], boss: { hp: 1.1, atk: 1.05 } },
     affixes: ['treasure', 'elite', 'rush'], story: { before: '5-1', after: '5-1' },
+  },
+  // 第 6 章：基礎值約第 5 章 ×1.08，槽位倍率同級；不放濃霧（會蓋住蒸汽閥紅光）與毒沼（已有蒸汽閥）。
+  'ironFactory-3': {
+    id: 'ironFactory-3', chapterId: 'ironFactory', index: 3, name: '總機核心室', desc: '輸送帶、蒸汽與發條兵之間，工廠盡頭的總機還在運轉。',
+    timeOfDay: 'night', combatRooms: 4, pool: ['assemblyLine', 'boilerRoom', 'scrapYard', 'pressHall'], midBoss: { room: 'scrapYard', slot: 2 },
+    finale: { kind: 'boss', enemy: 'factoryCore', room: 'coreChamber' },
+    scaling: { hp: [0.80, 1.10, 1.45, 1.85], atk: [0.75, 0.85, 0.95, 1.05], boss: { hp: 1.0, atk: 1.05 } },
+    affixes: ['treasure', 'elite', 'rush'], story: { before: '6-1', after: '6-1' },
   },
 };

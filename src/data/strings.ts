@@ -93,6 +93,7 @@ export const STRINGS: Record<string, string> = {
   'chapter.locked': '打倒 {boss} 後開放',
   'gem.item_sea_pearl': '海珍珠',
   'gem.item_ice_shard': '冰晶碎片',
+  'gem.item_gear_core': '齒輪核心',
   'gem.fullShard': '集滿 3 顆！「{card}」碎片 +1',
   'gem.fullStar': '集滿 3 顆！「{card}」升星 ★',
   'gem.fullDust': '集滿 3 顆！額外 ✦ +{n}',
@@ -166,6 +167,16 @@ export const STRINGS: Record<string, string> = {
   'hint.ice': '冰面會滑，提早放開方向',
   'hint.dark': '好暗，注意敵人身上的紅色預警',
   'hint.knightCharge': '紅線是騎士的衝鋒路線，用閃避穿過去；撞牆後是攻擊時機',
+  // ---- 第 6 章 ----
+  'hint.conveyor': '輸送帶會把你往一邊推，反方向走就走得出去',
+  'hint.vent': '閥門發紅就要噴蒸汽了，離開、跳過或閃避穿過',
+  'hint.clockwork': '發條兵停下來上發條時，狠狠打！',
+  'hint.bombRat': '炸彈鼠點引信了，趁牠脆弱打倒牠，或走出紅圈',
+  'hint.sentry': '齒輪彈可以跳過或用防禦擋下',
+  'hint.captain': '隊長撲過來時往牠身後閃',
+  'hint.coreSlam': '活塞要落在紅區，離開紅區，來不及就閃避',
+  'hint.coreJam': '活塞卡住了，核心露出來，快打！',
+  'hint.coreSteam': '蒸汽噴過來用閃避穿過去',
 
   // ---- 通用 ----
   'common.ok': '好',
@@ -185,4 +196,5 @@ export const BOSS_LINES: Record<string, { enter: string; die: string }> = {
   ruinGuardian: { enter: '……闖入者……退下……', die: '……封印……已破……' },
   dockOctopus: { enter: '（海水翻湧，八條觸手拍上棧橋）', die: '（大章魚吐出一塊刻字的船板，沉回海裡）' },
   skeletonKnight: { enter: '……王都……不許……通過……', die: '……我……想起來了……' },
+  factoryCore: { enter: '…啟動。收集程序，繼續。', die: '程序……中斷……' },
 };

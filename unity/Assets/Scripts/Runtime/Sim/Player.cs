@@ -841,7 +841,7 @@ namespace BoLike.Sim
                 {
                     float r = s.radius ?? 150;
                     // Painted ground burst when the art has one for this skill (fire skills share fx/flame_ground).
-                    if (!fx.Burst(x, y, "aoe_" + s.id, r * 2.2f) && !(el == Element.Fire && fx.Burst(x, y, "flame_ground", r * 2.2f)))
+                    if (!fx.Burst(x, y, "aoe_" + s.id, r * 2f) && !(el == Element.Fire && fx.Burst(x, y, "flame_ground", r * 2f)))
                     {
                         fx.Ring(x, y, r, s.color, y - 1);
                         fx.Spark(x, y - 40, s.color, 2);
@@ -921,6 +921,7 @@ namespace BoLike.Sim
                                 make = tt =>
                                 {
                                     var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 100, 0, s.stun ?? 300);
+                                    if (el == Element.Fire) fx.Burst(tt.x, tt.y, "flame_ground", 110); // a small flame under whoever a fire bolt hits
                                     if (freeze > 0 && Rng.Chance(freeze)) h.freeze = 2200;
                                     return h;
                                 },
@@ -943,14 +944,20 @@ namespace BoLike.Sim
                             float px = ox + dir * (110 + Rng.Value * range);
                             float py = Mathf.Clamp(y + Rng.Between(-70, 70), Units.GroundTopPx, Units.GroundBottomPx);
                             fx.Pillar(px, py, s.color, s.id);
-                            fx.Shake(60, 0.004f);
-                            world.StrikeCircle(this, Enemies, px, py, r, tt =>
+                            // Painted arrows take a moment to come down: the hit (and its numbers) lands with the tips.
+                            void Land()
                             {
-                                var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 150, 0, s.stun ?? 400);
-                                int hd = Math.Sign(tt.x - px);
-                                h.dir = hd == 0 ? dir : hd;
-                                return h;
-                            }, true);
+                                fx.Shake(60, 0.004f);
+                                world.StrikeCircle(this, Enemies, px, py, r, tt =>
+                                {
+                                    var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 150, 0, s.stun ?? 400);
+                                    int hd = Math.Sign(tt.x - px);
+                                    h.dir = hd == 0 ? dir : hd;
+                                    return h;
+                                }, true);
+                            }
+                            float fall = fx.StrikeDelayMs(s.id);
+                            if (fall > 0) world.Delay(fall, Land); else Land();
                         });
                     }
                     break;

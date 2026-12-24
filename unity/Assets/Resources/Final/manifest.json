@@ -693,6 +693,136 @@
    "refH": 267.0,
    "refW": 567.0,
    "walkMs": 110
+  },
+  "clockworkSoldier": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "knock",
+    "rewind_0",
+    "rewind_1",
+    "rewind_2",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 595.0,
+   "refW": 413.0,
+   "walkMs": 125,
+   "heroRatio": 1.0
+  },
+  "bombRat": {
+   "frames": [
+    "dead",
+    "fuse",
+    "hurt",
+    "knock",
+    "run_0",
+    "run_1",
+    "run_2",
+    "run_3"
+   ],
+   "refH": 478.0,
+   "refW": 659.0,
+   "walkMs": 83,
+   "heroRatio": 0.75
+  },
+  "gearSentry": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "hurt",
+    "idle_0",
+    "idle_1"
+   ],
+   "refH": 558.0,
+   "refW": 581.0,
+   "idleMs": 500,
+   "heroRatio": 1.1,
+   "muzzle": [
+    260.0,
+    257.0
+   ]
+  },
+  "oilJelly": {
+   "frames": [
+    "hitdeath_0",
+    "hitdeath_1",
+    "hitdeath_2",
+    "hitdeath_3",
+    "hitdeath_4",
+    "hitdeath_5",
+    "idle_0",
+    "idle_1",
+    "idle_2",
+    "idle_3"
+   ],
+   "refH": 502.0,
+   "refW": 531.0
+  },
+  "clockworkCaptain": {
+   "frames": [
+    "dead",
+    "hurt",
+    "knock",
+    "lunge",
+    "lunge_windup",
+    "lunge_windup_warn",
+    "rewind_0",
+    "rewind_1",
+    "rewind_2",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 775.4,
+   "refW": 541.8,
+   "walkMs": 143,
+   "heroRatio": 1.6
+  },
+  "factoryCore": {
+   "frames": [
+    "activate",
+    "dead",
+    "hurt",
+    "hurt_on",
+    "idle_0",
+    "idle_1",
+    "idle_on_0",
+    "idle_on_1",
+    "jam",
+    "jam_on",
+    "slam",
+    "slam_on",
+    "slam_windup",
+    "slam_windup_on",
+    "slam_windup_warn",
+    "slam_windup_warn_on",
+    "steam_charge",
+    "steam_charge_on",
+    "steam_charge_warn",
+    "steam_charge_warn_on",
+    "steam_spray",
+    "steam_spray_on"
+   ],
+   "refH": 761.8,
+   "refW": 878.3,
+   "facesLeft": true,
+   "idleMs": 500,
+   "heroRatio": 2.6,
+   "impact": [
+    -316.9,
+    4.4
+   ],
+   "muzzle": [
+    -286.0,
+    213.6
+   ]
   }
  },
  "bg": {
@@ -834,6 +964,32 @@
    "L3_ground": {
     "w": 2112.0,
     "h": 671.3
+   }
+  },
+  "chapter6": {
+   "L0_sky": {
+    "w": 1912.0,
+    "h": 896.0
+   },
+   "L1_mid": {
+    "w": 2058.7,
+    "h": 796.0
+   },
+   "L2_near": {
+    "w": 1693.3,
+    "h": 797.3
+   },
+   "L3_ground": {
+    "w": 1941.3,
+    "h": 672.0
+   },
+   "L4_fg_top": {
+    "w": 1978.7,
+    "h": 412.7
+   },
+   "L4_fg_bottom": {
+    "w": 1978.7,
+    "h": 390.7
    }
   }
  },

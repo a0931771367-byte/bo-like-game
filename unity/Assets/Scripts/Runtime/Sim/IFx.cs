@@ -15,6 +15,8 @@ namespace BoLike.Sim
         void Pillar(float x, float y, int color, string what = null);
         /// <summary>A painted burst on the ground (fx/&lt;name&gt;_0…), <paramref name="widthPx"/> wide, feet at y. False when the art is not there.</summary>
         bool Burst(float x, float y, string name, float widthPx) => false;
+        /// <summary>Ms the painted strike takes to reach the ground (0 without falling art): the hit lands with it.</summary>
+        float StrikeDelayMs(string what) => 0f;
         void Dust(float x, float y, int n = 5, float size = 1f);
         void Ghost(Fighter f);
         void Flash(float alpha = 0.8f, float ms = 260f);

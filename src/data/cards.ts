@@ -78,6 +78,20 @@ export const CARDS: CardDef[] = [
   { id: 'chargeMomentum', name: '衝鋒之勢', boss: 'skeletonKnight', rarity: 'epic', starScale: 0.25,
     desc: '閃避結束後 2 秒內攻擊速度 +30%',
     effects: [{ kind: 'afterDodgeBuff', duration: 2000, aspdMult: 1.3 }] },
+
+  // ---- 工廠總機（factoryCore，design/11 §4.4）----
+  { id: 'overclockCore', name: '超載核心', boss: 'factoryCore', rarity: 'epic', signature: true, starScale: 0.2,
+    desc: '★ 使用技能時 30% 機率冷卻立刻完成',
+    effects: [{ kind: 'cooldownReset', chance: 0.3 }] },
+  { id: 'steamCounter', name: '蒸汽反擊', boss: 'factoryCore', rarity: 'epic', starScale: 0.25,
+    desc: '★ 防禦成功後 0.8 秒內的普攻傷害 ×2',
+    effects: [{ kind: 'counter', window: 800, mult: 2.0 }] },
+  { id: 'gearLube', name: '齒輪潤滑', boss: 'factoryCore', rarity: 'epic', starScale: 0.25,
+    desc: '攻擊速度 +12%，移動速度 +8%',
+    effects: [{ kind: 'mult', target: 'aspd', value: 1.12 }, { kind: 'mult', target: 'move', value: 1.08 }] },
+  { id: 'boilerRecharge', name: '鍋爐回充', boss: 'factoryCore', rarity: 'epic', starScale: 0.25,
+    desc: '每次擊殺回復 6% SP',
+    effects: [{ kind: 'onKillSp', fraction: 0.06 }] },
 ];
 
 /** 同 Boss 2 張 → 套裝效果（不另配音，沿用招牌卡音變奏）。 */
@@ -93,6 +107,8 @@ export const CARD_SETS: CardSetDef[] = [
     effects: [{ kind: 'comboDebuff', defMult: 0.75, duration: 2000 }] },
   { boss: 'skeletonKnight', name: '骷髏騎士套裝', desc: '每擊殺一名敵人攻擊力 +3%（最多 +30%，換房重置）', need: 2,
     effects: [{ kind: 'killStackAtk', perKill: 0.03, max: 0.3 }] },
+  { boss: 'factoryCore', name: '工廠總機套裝', desc: '進房 5 秒內攻擊力 +20%', need: 2,
+    effects: [{ kind: 'roomStartBuff', duration: 5000, mult: 1.2 }] },
 ];
 
 export const getCard = (id: string) => {

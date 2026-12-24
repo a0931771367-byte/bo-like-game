@@ -3508,6 +3508,739 @@
      }
     ]
    ]
+  },
+  {
+   "id": "assemblyLine",
+   "name": "裝配線",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 1900,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "conveyor": [
+     {
+      "x0": 700,
+      "x1": 1300,
+      "dir": 1,
+      "speed": 70
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2400
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1000
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "boilerRoom",
+   "name": "鍋爐房",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 1800,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "vents": [
+     {
+      "x": 1000,
+      "offMs": 2500,
+      "warnMs": 600,
+      "onMs": 500,
+      "width": 70,
+      "power": 1,
+      "enemyMult": 4
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "scrapYard",
+   "name": "廢鐵場",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkCaptain",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1500
+       }
+      ],
+      "timeout": 24000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkCaptain",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1500
+       }
+      ],
+      "timeout": 24000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "pressHall",
+   "name": "沖壓廳",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "conveyor": [
+     {
+      "x0": 600,
+      "x1": 1000,
+      "dir": -1,
+      "speed": 70
+     }
+    ],
+    "vents": [
+     {
+      "x": 1400,
+      "offMs": 2500,
+      "warnMs": 600,
+      "onMs": 500,
+      "width": 70,
+      "power": 1,
+      "enemyMult": 4
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 600
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "coreChamber",
+   "name": "總機核心室",
+   "scene": "ironFactory",
+   "kind": "boss",
+   "width": 1600,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "conveyor": [
+     {
+      "x0": 500,
+      "x1": 1100,
+      "dir": 1,
+      "speed": 70,
+      "startsOff": true
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "factoryCore",
+        "side": "right",
+        "delay": 800
+       }
+      ],
+      "timeout": 0
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 20000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 40000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 60000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 60400
+       }
+      ],
+      "timeout": 0
+     }
+    ]
+   ]
   }
  ],
  "pool": [

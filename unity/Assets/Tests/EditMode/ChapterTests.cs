@@ -12,7 +12,7 @@ namespace BoLike.Tests
         [Test]
         public void EveryStageHasAFullPoolAndAValidFinale()
         {
-            Assert.AreEqual(5, GameDb.Chapters.Count, "chapters 1-5 (chapters 4-5 added 12/2, design/09)");
+            Assert.AreEqual(6, GameDb.Chapters.Count, "chapters 1-6 (chapter 6 added 12/24, design/11)");
             foreach (var st in GameDb.RunStages)
             {
                 var ch = GameDb.Chapter(st.chapterId);
