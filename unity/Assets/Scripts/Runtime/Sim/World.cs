@@ -139,6 +139,27 @@ namespace BoLike.Sim
 
         public event Action<Enemy> EnemySpawned;
         public event Action<Enemy> EnemyKilled;
+        /// <summary>Every hit that took HP off a monster (pacing reports only).</summary>
+        public event Action<Enemy, HitInfo> EnemyDamaged;
+        public void OnEnemyDamaged(Enemy e, HitInfo h) => EnemyDamaged?.Invoke(e, h);
+        /// <summary>沙蟲: when the last one tunnelled to the player, so two never arrive together.</summary>
+        public double LastTunnelAt = -1e9;
+        /// <summary>True when everything still alive is a monster that keeps its distance (冰靈, 海盜鸚鵡).</summary>
+        public bool OnlyKeepersLeft
+        {
+            get
+            {
+                bool any = false;
+                foreach (var e in Enemies)
+                {
+                    if (e.dead) continue;
+                    var kd = e.def.ai?.keepDist;
+                    if (kd == null || kd.Length == 0) return false;
+                    any = true;
+                }
+                return any;
+            }
+        }
         public event Action<Enemy> EnemyRemoved;
         public event Action<Projectile> ProjectileSpawned;
         public event Action<Wall> WallSpawned;

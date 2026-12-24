@@ -547,7 +547,7 @@ namespace BoLike.Sim
                         Sfx.Play("card_quicksandStep");
                         break;
                     case "iceBurst":
-                        world.StrikeCircle(this, Enemies, x, y, radius, tt => { var hit = MakeHit((Enemy)tt, l.power > 0 ? l.power : 0.8f, Element.Water, true, 40, 0, 100); hit.freeze = l.duration; return hit; }, true);
+                        world.StrikeCircle(this, Enemies, x, y, radius, tt => { var hit = MakeHitP((Enemy)tt, l.power > 0 ? l.power : 0.8f, Element.Water, true, 40, 0, 100); hit.freeze = l.duration; return hit; }, true);
                         Fx.Ring(x, y, radius, Colors.Ice, y - 1);
                         Sfx.Play("ice");
                         break;
@@ -692,7 +692,7 @@ namespace BoLike.Sim
                     world.SpawnProjectile(new ProjectileOpts
                     {
                         owner = this, x = x + facing * 30, y = y, z = z + 60, dir = facing, speed = 2200, color = 0xffe08a, range = 1100, pierce = 99,
-                        make = tt => MakeHit((Enemy)tt, power, Element.Holy, true, 60, 0, 120),
+                        make = tt => MakeHitP((Enemy)tt, power, Element.Holy, true, 60, 0, 120),
                     });
                     Fx.Slash(x + facing * 200, y - 60 - z, facing, 0xffe08a, 220, y);
                     Sfx.Play("card_guardianEye");
@@ -727,6 +727,11 @@ namespace BoLike.Sim
             }
             return hit;
         }
+
+        HitInfo MakeHitP(Enemy t, float power, Element element, bool magic, float knock, float launch, float stun)
+        { var h = MakeHit(t, power, element, magic, knock, launch, stun); h.tag = "perk"; return h; }
+        HitInfo MakeHitS(SkillDef s, Enemy t, float power, Element element, bool magic, float knock, float launch, float stun)
+        { var h = MakeHit(t, power, element, magic, knock, launch, stun); h.tag = s.id; return h; }
 
         public HitInfo MakeHit(Enemy t, float power, Element element, bool magic, float knock, float launch, float stun)
         {
@@ -821,7 +826,7 @@ namespace BoLike.Sim
                     {
                         var t = (Enemy)tt;
                         float stun = Rng.Chance(stunChance) ? 1800 : s.stun ?? 400;
-                        var h = MakeHit(t, power, el, s.magic, s.knock ?? 200, s.launch ?? 0, stun);
+                        var h = MakeHitS(s, t, power, el, s.magic, s.knock ?? 200, s.launch ?? 0, stun);
                         if (s.poison.HasValue) h.poison = new Poison { dps = s.poison.Value.At(L), duration = 5000 };
                         if (stun > 1000) world.Delay(10, () => fx.Number(t.x, t.y - t.h - 50, "暈眩", Colors.Crit));
                         return h;
@@ -836,7 +841,7 @@ namespace BoLike.Sim
                     fx.Spark(x, y - 40, s.color, 2);
                     fx.Shake(160, 0.008f);
                     int n = world.StrikeCircle(this, Enemies, x, y, r, tt =>
-                        MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 300, s.launch ?? 0, s.stun ?? 400));
+                        MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 300, s.launch ?? 0, s.stun ?? 400));
                     if (n > 0) world.HitStop(120);
                     break;
                 }
@@ -873,7 +878,7 @@ namespace BoLike.Sim
                     var undead = new List<Enemy>();
                     foreach (var e in Enemies) if (e.def.element == Element.Dark) undead.Add(e);
                     world.StrikeCircle(this, undead, x, y, s.radius ?? 150, tt =>
-                        MakeHit((Enemy)tt, power, Element.Holy, true, s.knock ?? 200, 0, s.stun ?? 400));
+                        MakeHitS(s, (Enemy)tt, power, Element.Holy, true, s.knock ?? 200, 0, s.stun ?? 400));
                     break;
                 }
                 case SkillType.Dash:
@@ -907,7 +912,7 @@ namespace BoLike.Sim
                                 speed = s.speed ?? 700, color = s.color, range = 900, pierce = Mods.pierceAdd,
                                 make = tt =>
                                 {
-                                    var h = MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 100, 0, s.stun ?? 300);
+                                    var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 100, 0, s.stun ?? 300);
                                     if (freeze > 0 && Rng.Chance(freeze)) h.freeze = 2200;
                                     return h;
                                 },
@@ -933,7 +938,7 @@ namespace BoLike.Sim
                             fx.Shake(60, 0.004f);
                             world.StrikeCircle(this, Enemies, px, py, r, tt =>
                             {
-                                var h = MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 150, 0, s.stun ?? 400);
+                                var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 150, 0, s.stun ?? 400);
                                 int hd = Math.Sign(tt.x - px);
                                 h.dir = hd == 0 ? dir : hd;
                                 return h;
@@ -948,7 +953,7 @@ namespace BoLike.Sim
                     world.SpawnWall(new WallOpts
                     {
                         owner = this, x = x + facing * (s.range ?? 150), y = y, duration = dur, color = s.color,
-                        make = tt => MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 300, 0, s.stun ?? 300),
+                        make = tt => MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 300, 0, s.stun ?? 300),
                     });
                     break;
                 }

@@ -117,7 +117,7 @@ namespace BoLike.Editor
         static float stClip; static bool stBoss;
         // Review shots taken once per segment while a pace run plays (狼王 poses, the hero's idle / attack / ultimate, the chapter 3 boss room at two aspects).
         static readonly System.Collections.Generic.HashSet<string> posed = new();
-        static float wolfAt = -1; static bool ultPressed;
+        static float wolfAt = -1; static bool ultPressed; static int ultSeq; static float ultSeqAt; static FighterState ultSeqState;
         static void Pose(string name, int w = 0, int h = 0)
         {
             if (!posed.Add(name)) return;
@@ -144,6 +144,9 @@ namespace BoLike.Editor
                 if (p.state == FighterState.Idle && Time.time > 1.5f && world.AliveEnemies == 0) Pose("idle");
                 if (p.state == FighterState.Attack && p.stateTime > 140 && world.AliveEnemies > 0 && Time.time - stRoomAt > 5f) Pose("attack");
                 if (ultPressed && p.state == FighterState.Cast && p.stateTime > 300) Pose("ult");
+                // Six-or-so consecutive looks at the ultimate, for checking that the body stays over its shadow.
+                if (ultPressed && (p.state == FighterState.Cast || p.state == FighterState.CastEnd) && ultSeq < 12 && (ultSeq == 0 || p.stateTime - ultSeqAt >= 70 || p.state != ultSeqState))
+                { ultSeqAt = p.stateTime; ultSeqState = p.state; CameraShot($"{OutDir}/ultseq_{cls}_{ultSeq++:00}.png"); }
             }
             if (run.InBossRoom && stage.StartsWith("desertRuins") && world.AliveEnemies > 0 && Time.time - stRoomAt > 4f)
             {
@@ -153,6 +156,57 @@ namespace BoLike.Editor
         static float stRoomAt;
         static float stFight, stIdle, stWalk, stDmg, stWorst; static int stFrames, stSlow, stFrame; static float stLast;
         static T Field<T>(string name) => (T)typeof(GameController).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
+        // ---- pacing report (design doc 10 §10.6): what the bot cast, where the fight time went, what dealt the damage ----
+        static readonly System.Collections.Generic.Dictionary<string, float> statCasts = new(), statSpShort = new(), statDmg = new();
+        static readonly System.Collections.Generic.HashSet<string> statShort = new(), statCooling = new();
+        static float statHit, statMiss, statCast, statWalk, statOther, statSwing, statGapSum; static int statGapN; static bool statSwingHit;
+        static double statLaunchAt = -1; static float statPrevStateTime; static FighterState statPrevState; static World statWorld;
+        static void Bump(System.Collections.Generic.Dictionary<string, float> d, string k, float v) { d.TryGetValue(k, out var c); d[k] = c + v; }
+        static string Dump(System.Collections.Generic.Dictionary<string, float> d) { var sb = new System.Text.StringBuilder(); foreach (var kv in d) sb.Append($"{kv.Key}:{kv.Value:0} "); return sb.Length == 0 ? "-" : sb.ToString().Trim().Replace(' ', ','); }
+        static void StatReset()
+        {
+            statCasts.Clear(); statSpShort.Clear(); statDmg.Clear(); statShort.Clear(); statCooling.Clear();
+            statHit = statMiss = statCast = statWalk = statOther = statSwing = statGapSum = 0; statGapN = 0; statSwingHit = false; statLaunchAt = -1;
+        }
+        static void StatFlushSwing() { if (statSwing > 0) { if (statSwingHit) statHit += statSwing; else statMiss += statSwing; } statSwing = 0; statSwingHit = false; }
+        static void StatSample(World world, float dts, bool fighting)
+        {
+            var p = world.Player;
+            if (statWorld != world)
+            {
+                statWorld = world;
+                world.EnemyDamaged += (e, h) =>
+                {
+                    if (!(h.source is Player)) return;
+                    string k = h.tag ?? "basic";
+                    Bump(statDmg, k, h.damage);
+                    if (k == "basic") statSwingHit = true;
+                    if (statLaunchAt >= 0 && world.Now - statLaunchAt > 50) { statGapSum += (float)(world.Now - statLaunchAt) / 1000f; statGapN++; statLaunchAt = -1; }
+                    if (k == "basic" && h.launch > 0 && statLaunchAt < 0) statLaunchAt = world.Now;
+                };
+            }
+            foreach (var sk in p.cls.skills)
+            {
+                bool cooling = p.CooldownLeft(sk) > 0;
+                if (cooling && !statCooling.Contains(sk.id)) { statCooling.Add(sk.id); Bump(statCasts, sk.id, 1); }
+                else if (!cooling) statCooling.Remove(sk.id);
+            }
+            bool swing = p.state == FighterState.Attack || p.state == FighterState.AirAttack;
+            if (statSwing > 0 && (!swing || p.state != statPrevState || p.stateTime < statPrevStateTime)) StatFlushSwing();
+            statPrevState = p.state; statPrevStateTime = (float)p.stateTime;
+            if (!fighting) return;
+            if (swing) statSwing += dts;
+            else if (p.state == FighterState.Cast || p.state == FighterState.CastEnd) statCast += dts;
+            else if (p.state == FighterState.Walk) statWalk += dts;
+            else statOther += dts;
+        }
+        static void StatLog()
+        {
+            StatFlushSwing();
+            float tot = Mathf.Max(0.01f, statHit + statMiss + statCast + statWalk + statOther);
+            Debug.Log($"[ShotRunner] STAT {cls} {stage} seed={runSeed} casts={Dump(statCasts)} spShort={Dump(statSpShort)} dmg={Dump(statDmg)} time hit={statHit / tot * 100:0}% miss={statMiss / tot * 100:0}% cast={statCast / tot * 100:0}% walk={statWalk / tot * 100:0}% other={statOther / tot * 100:0}% fightTotal={tot:0.0}s launchGap={(statGapN > 0 ? statGapSum / statGapN : 0):0.00}s n={statGapN}");
+        }
+
         static void Call(string name, params object[] args) => typeof(GameController).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, args);
 
         /// <summary>
@@ -171,6 +225,7 @@ namespace BoLike.Editor
                 float dts = Mathf.Min(0.2f, Time.time - stLast); // the editor ticks more often than the game renders
                 bool clr = Field<bool>("roomCleared");
                 if (clr) stWalk += dts; else if (world.AliveEnemies == 0) stIdle += dts; else stFight += dts;
+                StatSample(world, dts, !clr && world.AliveEnemies > 0);
                 if (Time.frameCount != stFrame) { stFrame = Time.frameCount; stClip += Mathf.Max(0, Time.deltaTime - 0.05f); stWorst = Mathf.Max(stWorst, Time.unscaledDeltaTime); stFrames++; stSlow += Time.unscaledDeltaTime > 0.034f ? 1 : 0; }
             }
             stLast = Time.time;
@@ -189,6 +244,7 @@ namespace BoLike.Editor
                 if (finished)
                 {
                     Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames} seed={runSeed} tag={tag} clipped={stClip:0.00} boss={stBoss} lv={world.Player.prog.level}");
+                    StatLog();
                     Debug.Log($"[ShotRunner] FULL DONE {cls} {stage} rooms={run.roomsCleared}/{run.CombatRooms} boss={run.bossKilled} gems={GameController.GemCount(run.gemMask)} barrelPotions={run.barrelPotions} t={t:0}");
                     CameraShot($"{OutDir}/full{cls}_{stage}_result.png");
                     Time.timeScale = 1f; Time.captureDeltaTime = 0f;
@@ -256,7 +312,7 @@ namespace BoLike.Editor
                     if (tr != null && w0 != null) { w0.Features = tr.features; Call("BuildTerrain", tr); }
                 }
                 t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
-                fullRoom = -1; fullForced = false; posed.Clear(); wolfAt = -1; ultPressed = false; if (tag == "full") Time.timeScale = 2.5f;
+                fullRoom = -1; fullForced = false; posed.Clear(); StatReset(); ultSeq = 0; wolfAt = -1; ultPressed = false; if (tag == "full") Time.timeScale = 2.5f;
                 if (Pace) { Time.timeScale = 1f; Time.captureDeltaTime = 0.02f; QualitySettings.vSyncCount = 0; Application.targetFrameRate = tag == "pace1x" ? 50 : -1; }
                 return;
             }
@@ -350,9 +406,26 @@ namespace BoLike.Editor
                                 pl.sp = pl.maxSp;
                                 if (pl.CooldownLeft(pl.cls.skills[ui]) <= 0 && ui < 4) { GameInput.Press(GameAction.Skill0 + ui); ultPressed = true; }
                             }
+                            // Design doc 10 §10.6: the old loop pressed the first learned skill off cooldown and stopped, so a
+                            // passive in slot 1 (刺客) or a heal at full HP (祭司) blocked every other skill.
                             if (tag != "poses" && near != null && best < 230)
                                 for (int i = 0; i < pl.cls.skills.Count && i < 4; i++)
-                                    if (pl.SkillLv(pl.cls.skills[i]) > 0 && pl.CooldownLeft(pl.cls.skills[i]) <= 0) { GameInput.Press(GameAction.Skill0 + i); break; }
+                                {
+                                    var sk = pl.cls.skills[i];
+                                    if (pl.SkillLv(sk) <= 0 || sk.type == BoLike.Data.SkillType.Passive || sk.type == BoLike.Data.SkillType.Dash) continue;
+                                    if (pl.CooldownLeft(sk) > 0) continue;
+                                    if (sk.type == BoLike.Data.SkillType.Buff && pl.buffs.Exists(b => b.id == sk.id)) continue;
+                                    if (sk.type == BoLike.Data.SkillType.Heal)
+                                    {
+                                        bool dark = false;
+                                        foreach (var e in world.Enemies) if (!e.dead && e.def.element == BoLike.Data.Element.Dark && Mathf.Abs(e.x - pl.x) < 150) dark = true;
+                                        if (!dark) continue;
+                                    }
+                                    bool shortSp = pl.sp < pl.SkillCost(sk);
+                                    if (shortSp) { if (!statShort.Contains(sk.id)) { statShort.Add(sk.id); Bump(statSpShort, sk.id, 1); } continue; }
+                                    statShort.Remove(sk.id);
+                                    GameInput.Press(GameAction.Skill0 + i); break;
+                                }
                         }
                         if (near != null && best < 170) GameInput.Press(GameAction.Attack);
                     }

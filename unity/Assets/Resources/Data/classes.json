@@ -646,12 +646,12 @@
     "stun": 320
    },
    {
-    "power": 1.8,
+    "power": 1.6,
     "range": 115,
     "startup": 150,
     "active": 100,
     "recovery": 320,
-    "knock": 340,
+    "knock": 200,
     "launch": 420,
     "stun": 480
    }

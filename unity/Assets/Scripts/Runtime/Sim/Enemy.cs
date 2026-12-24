@@ -446,17 +446,33 @@ namespace BoLike.Sim
                         vx = vy = 0;
                         if (state != FighterState.Idle) SetState(FighterState.Idle);
                         if (bd == null) { Burrowed = false; break; }
-                        if (EmergeAt <= 0 && dist > 600)
+                        // Left behind under the sand, the room could not be cleared without hunting for the pile (design doc 10
+                        // §10.6): buried and more than 320 px away for 3 s, it tunnels to 200 px from the player, on the side it
+                        // was on. One worm at a time, 3 s apart; sand flies at the old spot, the pile shows up 400 ms later, and
+                        // the usual warning before it bursts out is not shortened.
+                        if (tunnelAt > 0)
                         {
-                            // Left far behind under the sand, the room could not be cleared without hunting for the pile
-                            // (design doc 10 §10.5): it tunnels to 200 px from the player, on the side it was on.
+                            if (Now < tunnelAt) return;
+                            tunnelAt = 0; farSince = 0;
                             var (bmin, bmax) = world.PlayerBounds();
-                            float tx = p.x - Math.Sign(dx) * 200;
-                            if (tx < bmin + 40 || tx > bmax - 40) tx = p.x + Math.Sign(dx) * 200;
+                            int side = Math.Sign(x - p.x); if (side == 0) side = 1;
+                            float tx = p.x + side * 200;
+                            if (tx < bmin + 40 || tx > bmax - 40) tx = p.x - side * 200;
                             x = Mathf.Clamp(tx, bmin + 40, bmax - 40);
                             Fx.Dust(x, y, 8, 1.2f);
                             return;
                         }
+                        if (EmergeAt <= 0 && dist > 320)
+                        {
+                            if (farSince <= 0) farSince = Now;
+                            else if (Now - farSince >= 3000 && Now - world.LastTunnelAt >= 3000)
+                            {
+                                world.LastTunnelAt = Now; tunnelAt = Now + 400;
+                                Fx.Dust(x, y, 10, 1.4f);
+                                return;
+                            }
+                        }
+                        else farSince = 0;
                         if (EmergeAt <= 0 && dist < bd.triggerRange && Math.Abs(dy) < 90)
                         {
                             // The pile starts shaking; the worm bursts out emergeDelay later.
@@ -668,7 +684,7 @@ namespace BoLike.Sim
                     }
                     int col = stone ? 0xc9b28a : ph.action == "submerge" ? 0x6fc3df : 0xb9a6ff;
                     Fx.Ring(x, y, 200, col, y - 1);
-                    Fx.Number(x, y - (howl ? Mathf.Max(h, def.spriteH) + 70 : h + 60), stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : howl ? "嗷嗚——！" : "召喚！", col, true);
+                    Fx.Number(x, y - (howl ? Mathf.Max(h, def.spriteH) + 100 : h + 60), stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : howl ? "嗷嗚——！" : "召喚！", col, true);
                     world.Sfx.Play(stone ? "guardianPetrify" : howl ? "wolfHowl" : "bossGrowl");
                     if (ph.spawn != null)
                         for (int k = 0; k < ph.spawn.Count; k++)
@@ -746,10 +762,15 @@ namespace BoLike.Sim
             Fx.Slash(x + facing * 30, y - h * 0.5f, facing, 0xffffff, 40 + def.w * 0.3f, y);
         }
 
+        double farSince, tunnelAt;
+
         float KeepDistance(float dist, int sdx, float sp)
         {
             var kd = def.ai.keepDist;
             float near = kd != null && kd.Length > 0 ? kd[0] : 200, far = kd != null && kd.Length > 1 ? kd[1] : near + 120;
+            // Stragglers (design doc 10 §10.6): with only distance-keepers left they stop backing off and close to 120 px,
+            // so the room does not end in a chase. A new wave restores the usual spacing.
+            if (world.OnlyKeepersLeft) return dist > 120 ? sdx * sp : 0;
             if (dist < near) return Cornered(-sdx) ? 0 : -sdx * sp;
             return dist > far ? sdx * sp : 0;
         }
@@ -1071,6 +1092,7 @@ namespace BoLike.Sim
                 return false;
             }
             hp -= h.damage;
+            world.OnEnemyDamaged(this, h);
             hitCount = Now - lastHitAt < 1500 ? hitCount + 1 : 1;
             lastHitAt = Now;
             var fx = Fx;
