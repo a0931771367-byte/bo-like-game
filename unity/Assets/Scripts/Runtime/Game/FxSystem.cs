@@ -222,6 +222,22 @@ namespace BoLike.Game
                     var c = o.sr.color; c.a = 1 - e; o.sr.color = c;
                 };
             }
+            // Painted three-frame hit spark (fx/hit_spark_0…) instead of the solid white disc, which hid whoever was hit.
+            var hs = Frames("hit_spark");
+            if (hs != null)
+            {
+                var sp = Make("HitSpark", hs[0], x, y, 0xffffff, 1f, Space.OrderFx, 0.15f);
+                sp.transform.rotation = Quaternion.Euler(0, 0, R(-25, 25));
+                float k0 = 84f * size * Space.Scale / Mathf.Max(0.01f, hs[0].bounds.size.y);
+                sp.tick = (o, k) =>
+                {
+                    o.sr.sprite = hs[Mathf.Min(hs.Length - 1, (int)(k * hs.Length))];
+                    o.transform.localScale = Vector3.one * k0;
+                    var c = o.sr.color; c.a = k < 0.7f ? 1f : (1 - k) / 0.3f; o.sr.color = c;
+                };
+                sp.tick(sp, 0);
+                return;
+            }
             var flash = Make("Flash", SpriteBank.Circle, x, y, 0xffffff, 0.9f, Space.OrderFx, 0.14f);
             float r0 = 16 * size / 32f;
             flash.tick = (o, k) => { o.transform.localScale = Vector3.one * r0 * Mathf.Lerp(1, 1.8f, k); var c = o.sr.color; c.a = 0.9f * (1 - k); o.sr.color = c; };
@@ -269,8 +285,77 @@ namespace BoLike.Game
             };
         }
 
-        public void Pillar(float x, float y, int color)
+        readonly System.Collections.Generic.Dictionary<string, Sprite[]> frameSets = new();
+        /// <summary>The frames fx/&lt;prefix&gt;_0, _1 … of the final art, or null when there are none.</summary>
+        Sprite[] Frames(string prefix)
         {
+            if (frameSets.TryGetValue(prefix, out var f)) return f;
+            var list = new System.Collections.Generic.List<Sprite>();
+            for (int i = 0; i < 8; i++) { var s = FinalArt.Fx($"{prefix}_{i}"); if (s == null) break; list.Add(s); }
+            return frameSets[prefix] = list.Count > 0 ? list.ToArray() : null;
+        }
+
+        /// <summary>Plays frames once, standing on the ground at (x, y): the bottom edge of each frame is the ground line.</summary>
+        FxItem GroundFrames(Sprite[] fr, float x, float y, float widthPx, float seconds, int order, bool additive = false)
+        {
+            var it = Make("Burst", fr[0], x, y, 0xffffff, 1f, order, seconds, 0, y);
+            if (additive) it.sr.sharedMaterial = FinalArt.Additive;
+            float wRef = 0; foreach (var s in fr) wRef = Mathf.Max(wRef, s.bounds.size.x);
+            float k0 = widthPx * Space.Scale / Mathf.Max(0.01f, wRef);
+            it.tick = (o, k) =>
+            {
+                var s = fr[Mathf.Min(fr.Length - 1, (int)(k * fr.Length))];
+                o.sr.sprite = s;
+                o.transform.localScale = Vector3.one * k0;
+                o.transform.position = o.start + new Vector3(-s.bounds.center.x * k0, -s.bounds.min.y * k0, 0);
+                var c = o.sr.color; c.a = k < 0.75f ? 1f : (1 - k) / 0.25f; o.sr.color = c;
+            };
+            it.tick(it, 0);
+            return it;
+        }
+
+        public bool Burst(float x, float y, string name, float widthPx)
+        {
+            var fr = Frames(name);
+            if (fr == null) return false;
+            GroundFrames(fr, x, y, widthPx, 0.34f, Space.Order(y) + 2);
+            return true;
+        }
+
+        /// <summary>Painted strike: the "fall" image (drawn pointing down-right) comes down a slanted path in three
+        /// staggered copies, then the "hit" frames play where it lands. Either half may be missing.</summary>
+        bool PaintedStrike(float x, float y, string what)
+        {
+            if (string.IsNullOrEmpty(what)) return false;
+            var fall = FinalArt.Fx($"strike_{what}_fall");
+            var hit = Frames($"strike_{what}_hit") ?? (what == "ice_spikes" ? Frames("ice_spikes") : null);
+            if (fall == null && hit == null) return false;
+            const float FallS = 0.13f;
+            if (fall != null)
+            {
+                float k0 = 150f * Space.Scale / Mathf.Max(0.01f, fall.bounds.size.x);
+                for (int i = 0; i < 3; i++)
+                {
+                    float ox = (i - 1) * 34f + R(-8, 8);
+                    var a = Make("StrikeFall", fall, x + ox, y, 0xffffff, 1f, Space.Order(y) + 3, FallS, i * 0.035f, y);
+                    a.transform.localScale = Vector3.one * k0;
+                    a.transform.rotation = Quaternion.Euler(0, 0, -62f);           // art points right; falls steeply down-right
+                    var land = a.start; var from = land + new Vector3(-190f, 360f, 0) * Space.Scale;
+                    a.transform.position = from; a.sr.enabled = false;
+                    a.tick = (o, k) => { o.sr.enabled = true; o.transform.position = Vector3.Lerp(from, land, k); var c = o.sr.color; c.a = Mathf.Min(1f, k * 4f); o.sr.color = c; };
+                }
+            }
+            if (hit != null)
+            {
+                var h = GroundFrames(hit, x, y, what == "ice_spikes" ? 130f : 120f, 0.3f, Space.Order(y) + 2);
+                if (fall != null) { h.delay = FallS; h.sr.enabled = false; var inner = h.tick; h.tick = (o, k) => { o.sr.enabled = true; inner(o, k); }; }
+            }
+            return true;
+        }
+
+        public void Pillar(float x, float y, int color, string what = null)
+        {
+            if (PaintedStrike(x, y, what)) return;
             var r = Make("Pillar", SpriteBank.Pixel, x, y, color, 0.9f, Space.Order(y) + 2, 0.26f);
             r.transform.localScale = new Vector3(26 / 4f, 520 / 4f, 1);
             r.transform.position = At(x, y) + new Vector3(0, 260 * Space.Scale, 0);
@@ -282,6 +367,20 @@ namespace BoLike.Game
 
         public void Dust(float x, float y, int n = 5, float size = 1f)
         {
+            // Painted three-frame puffs (fx/dust_puff_0…): fewer and smaller than the old solid circles.
+            var puff = Frames("dust_puff");
+            if (puff != null)
+            {
+                int m = Mathf.Clamp((n + 2) / 4, 1, 4);
+                for (int i = 0; i < m; i++)
+                {
+                    float px = x + (m == 1 ? 0 : R(-18, 18) * size), wPx = (38 + R(0, 12)) * Mathf.Min(size, 2.2f);
+                    var it = GroundFrames(puff, px, y, wPx, 0.3f + R(0, 0.1f), Space.Order(y) + 1);
+                    it.sr.flipX = i % 2 == 1;
+                    it.delay = i * 0.03f;
+                }
+                return;
+            }
             for (int i = 0; i < n; i++)
             {
                 float px = x + R(-12, 12), py = y - R(0, 6);

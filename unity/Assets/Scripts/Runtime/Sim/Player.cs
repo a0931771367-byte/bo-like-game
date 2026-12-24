@@ -840,8 +840,12 @@ namespace BoLike.Sim
                 case SkillType.Aoe:
                 {
                     float r = s.radius ?? 150;
-                    fx.Ring(x, y, r, s.color, y - 1);
-                    fx.Spark(x, y - 40, s.color, 2);
+                    // Painted ground burst when the art has one for this skill (fire skills share fx/flame_ground).
+                    if (!fx.Burst(x, y, "aoe_" + s.id, r * 2.2f) && !(el == Element.Fire && fx.Burst(x, y, "flame_ground", r * 2.2f)))
+                    {
+                        fx.Ring(x, y, r, s.color, y - 1);
+                        fx.Spark(x, y - 40, s.color, 2);
+                    }
                     fx.Shake(160, 0.008f);
                     int n = world.StrikeCircle(this, Enemies, x, y, r, tt =>
                         MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 300, s.launch ?? 0, s.stun ?? 400));
@@ -938,7 +942,7 @@ namespace BoLike.Sim
                         {
                             float px = ox + dir * (110 + Rng.Value * range);
                             float py = Mathf.Clamp(y + Rng.Between(-70, 70), Units.GroundTopPx, Units.GroundBottomPx);
-                            fx.Pillar(px, py, s.color);
+                            fx.Pillar(px, py, s.color, s.id);
                             fx.Shake(60, 0.004f);
                             world.StrikeCircle(this, Enemies, px, py, r, tt =>
                             {

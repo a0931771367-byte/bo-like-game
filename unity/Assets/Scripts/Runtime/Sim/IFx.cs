@@ -10,7 +10,11 @@ namespace BoLike.Sim
         void Spark(float x, float y, int color = 0xffffff, float size = 1f);
         void Slash(float x, float y, int facing, int color, float radius, float depthY);
         void Ring(float x, float y, float radius, int color, float depthY);
-        void Pillar(float x, float y, int color);
+        /// <summary>Something striking the ground from above. <paramref name="what"/> names the art set (the skill id, or
+        /// "ice_spikes"): fx/strike_&lt;what&gt;_fall and fx/strike_&lt;what&gt;_hit_0…; without art it is a plain beam.</summary>
+        void Pillar(float x, float y, int color, string what = null);
+        /// <summary>A painted burst on the ground (fx/&lt;name&gt;_0…), <paramref name="widthPx"/> wide, feet at y. False when the art is not there.</summary>
+        bool Burst(float x, float y, string name, float widthPx) => false;
         void Dust(float x, float y, int n = 5, float size = 1f);
         void Ghost(Fighter f);
         void Flash(float alpha = 0.8f, float ms = 260f);
@@ -32,7 +36,7 @@ namespace BoLike.Sim
         public void Spark(float x, float y, int color = 0xffffff, float size = 1f) { }
         public void Slash(float x, float y, int facing, int color, float radius, float depthY) { }
         public void Ring(float x, float y, float radius, int color, float depthY) { }
-        public void Pillar(float x, float y, int color) { }
+        public void Pillar(float x, float y, int color, string what = null) { }
         public void Dust(float x, float y, int n = 5, float size = 1f) { }
         public void Ghost(Fighter f) { }
         public void Flash(float alpha = 0.8f, float ms = 260f) { }

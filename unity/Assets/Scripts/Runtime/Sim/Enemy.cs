@@ -894,7 +894,7 @@ namespace BoLike.Sim
         {
             var sl = def.ai.slam; var p = P;
             Fx.Shake(220, 0.014f);
-            for (int k = 1; k <= 4; k++) Fx.Pillar(x + facing * sl.reach * k / 4f, y, 0xbfe9ff);
+            for (int k = 1; k <= 4; k++) Fx.Pillar(x + facing * sl.reach * k / 4f, y, 0xbfe9ff, "ice_spikes");
             Fx.Dust(x + facing * 80, y, 12, 1.8f);
             world.Sfx.Play("guardianQuake");
             if (p == null || p.dead) return;
