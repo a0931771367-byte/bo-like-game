@@ -106,6 +106,25 @@ namespace BoLike.Game
         static float Len(float u, float v) => Mathf.Sqrt(u * u + v * v);
         static float Edge(float d, float soft) => Mathf.Clamp01(d / soft);
 
+        static Sprite darkHole;
+        /// <summary>Darkness with a soft lit circle in the middle: the hole's radius is 1/8 of the sprite's half-size, so the
+        /// sprite still covers the screen when the player stands at its edge.</summary>
+        public static Sprite DarkHole => darkHole ??= Make(256, 256, (u, v) => Mathf.SmoothStep(0f, 1f, (Len(u, v) - 0.085f) / 0.08f));
+
+        static Sprite pool, plus;
+        /// <summary>Flat patch with pointed ends and a soft edge: stand-in for the water / ice floor paintings.</summary>
+        public static Sprite Pool => pool ??= Make(256, 64, (u, v) =>
+        {
+            float half = Mathf.Pow(Mathf.Max(0, 1 - u * u), 0.8f) * 0.92f; // thickness at this x: full in the middle, zero at the tips
+            return half <= 0.001f ? 0 : Mathf.SmoothStep(0f, 1f, (1 - Mathf.Abs(v) / half) / 0.45f);
+        });
+        /// <summary>Small soft-edged cross for healing motes.</summary>
+        public static Sprite Plus => plus ??= Make(32, 32, (u, v) =>
+        {
+            float a = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)), b = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v));
+            return Edge(0.3f - a, 0.12f) * Edge(0.95f - b, 0.2f);
+        });
+
         static Sprite Make(int w, int h, System.Func<float, float, float> alpha)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

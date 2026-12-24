@@ -30,7 +30,18 @@ namespace BoLike.Systems
         /// A chapter is ready when its data and its art are both in the build: the background painting is the last
         /// asset the art team delivers for a chapter, so it stands in for "art arrived" (desert ruins: 11/12).
         /// </summary>
-        public static bool ChapterReady(ChapterDef ch) => ch.Playable && !string.IsNullOrEmpty(ch.bg) && UnityEngine.Resources.Load<UnityEngine.Texture2D>("Bg/" + ch.bg.Replace("bg_", "")) != null;
+        public static bool ChapterReady(ChapterDef ch)
+        {
+            if (!ch.Playable || string.IsNullOrEmpty(ch.bg) || Held.Contains(ch.id)) return false;
+            string key = ch.bg.Replace("bg_", "");
+            // Chapters 4 on only have the layered final paintings (Final/bg/<chapter>/L3_ground), not a single Bg/ picture.
+            return UnityEngine.Resources.Load<UnityEngine.Texture2D>("Bg/" + key) != null
+                || UnityEngine.Resources.Load<UnityEngine.Texture2D>($"Final/bg/{key}/L3_ground") != null;
+        }
+
+        /// <summary>Chapters whose data and art are in but which are still being built: shown as "coming soon" on the title
+        /// and never unlocked by a boss kill. Remove the id to open the chapter. (第六章: terrain and monster behaviours in progress.)</summary>
+        public static readonly HashSet<string> Held = new() { "ironFactory" };
 
         /// <summary>Chapters the title screen can start right now, in play order.</summary>
         public static List<ChapterDef> PlayableChapters(SaveData save)

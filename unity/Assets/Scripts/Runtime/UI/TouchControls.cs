@@ -63,7 +63,16 @@ namespace BoLike.UI
             // Action buttons (right).
             // Layout checked so no two circles overlap (centre distance > r1 + r2): attack under the thumb, jump
             // below-left, guard above-left, the skill row above all of them, potions moved up under the pause button.
-            Button(-130, -130, 62, 0xff6a2b, "攻擊", "<Gamepad>/buttonWest", 22);
+            var atk = Button(-130, -130, 62, 0xff6a2b, "攻擊", "<Gamepad>/buttonWest", 22);
+            if (Game.FinalArt.Ui("btn_attack") != null)
+            {
+                // Final attack button (sword + slash arc); the art carries the meaning, so the text label goes.
+                atk.sprite = Game.FinalArt.Ui("btn_attack");
+                atk.color = new Color(1, 1, 1, 0.92f);
+                atk.rectTransform.sizeDelta = new Vector2(140, 140);
+                var label = atk.GetComponentInChildren<Text>();
+                if (label != null) label.gameObject.SetActive(false);
+            }
             Button(-275, -80, 44, 0x4da3ff, "跳", "<Gamepad>/buttonSouth", 20);
             var guard = Button(-255, -200, 40, 0x9be15d, "防", "<Gamepad>/rightTrigger", 20);
             // Dodge cooldown ring on the guard/dodge button (design doc 06: every class dodge has a cooldown).
@@ -81,9 +90,16 @@ namespace BoLike.UI
             var cls = world.Player.cls;
             for (int i = 0; i < cls.skills.Count && i < 4; i++)
             {
-                float x = -340 + i * 80, y = -310;
+                // Bottom row to the left of the jump button: the middle of the battlefield stays clear (審查部 12/2).
+                float x = -380 - i * 84, y = -58;
                 var b = Circle(x, y, 34, 0x000000, 0.5f, UiKit.BottomRight);
                 b.raycastTarget = true;
+                if (Game.FinalArt.Ui("skill_frame") != null)
+                {
+                    b.sprite = Game.FinalArt.Ui("skill_frame");
+                    b.color = new Color(1, 1, 1, 0.92f);
+                    b.rectTransform.sizeDelta = new Vector2(76, 76);
+                }
                 var icon = UiKit.Sprite(b.transform, Game.SpriteBank.Icon(cls.id, i), 0, 0, 60, 60, UiKit.Center, UiKit.Center);
                 var cover = Circle(0, 0, 34, 0x000000, 0.65f, UiKit.Center, b.transform);
                 cover.type = Image.Type.Filled;
@@ -106,7 +122,15 @@ namespace BoLike.UI
                 int slot = i;
                 hold.onLongPress = () => SkillLongPressed?.Invoke(slot);
             }
-            Button(-40, 40, 22, 0xffffff, "II", "<Gamepad>/start", 12, UiKit.TopRight);
+            var pause = Button(-40, 40, 22, 0xffffff, "II", "<Gamepad>/start", 12, UiKit.TopRight);
+            if (Game.FinalArt.Ui("btn_pause") != null)
+            {
+                pause.sprite = Game.FinalArt.Ui("btn_pause");
+                pause.color = new Color(1, 1, 1, 0.9f);
+                pause.rectTransform.sizeDelta = new Vector2(48, 48);
+                var label = pause.GetComponentInChildren<Text>();
+                if (label != null) label.gameObject.SetActive(false);
+            }
         }
 
         Image Circle(float x, float y, float r, int color, float alpha, Vector2 anchor, Transform parent = null)

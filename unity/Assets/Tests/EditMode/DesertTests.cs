@@ -24,7 +24,7 @@ namespace BoLike.Tests
             Assert.IsNotNull(GameDb.Enemy("sandworm").burrow);
             Assert.IsNotNull(GameDb.Enemy("mummy").revive);
             Assert.IsNotNull(GameDb.Enemy("sandCrab").facingDef);
-            Assert.AreEqual(3, GameDb.Enemy("cactusTurret").volley);
+            Assert.AreEqual(2, GameDb.Enemy("cactusTurret").volley);
             Assert.AreEqual(2, GameDb.Enemy("ruinGuardian").phases.Count);
             Assert.AreEqual(EnemyBehavior.BossGuardian, GameDb.Enemy("ruinGuardian").behavior);
         }
@@ -93,22 +93,22 @@ namespace BoLike.Tests
             Assert.AreEqual(-1, crab.facing, "faces the player on spawn");
             float hp = crab.hp;
             crab.TakeHit(new HitInfo { damage = 100, dir = 1, source = w.Player });
-            Assert.AreEqual(50, hp - crab.hp, "front: shell halves it");
+            Assert.AreEqual(70, hp - crab.hp, "front: the shell takes 30% off (design doc 10 §10.5)");
             hp = crab.hp;
             w.Player.x = 600; // behind the crab (it still faces left)
-            crab.TakeHit(new HitInfo { damage = 100, dir = -1, source = w.Player });
-            Assert.AreEqual(160, hp - crab.hp, "back: soft spot");
+            crab.TakeHit(new HitInfo { damage = 50, dir = -1, source = w.Player }); // 50, so the 140 HP left does not cap it
+            Assert.AreEqual(80, hp - crab.hp, "back: soft spot");
         }
 
         [Test]
-        public void CactusTurretFiresAVolleyOfThree()
+        public void CactusTurretFiresAVolleyOfTwo()
         {
             var w = NewWorld(200);
             int shots = 0;
             w.ProjectileSpawned += _ => shots++;
             w.SpawnEnemy(GameDb.Enemy("cactusTurret"), 500, 500);
-            Run(w, 1.3f); // windup 500 ms + 3 shots 120 ms apart
-            Assert.AreEqual(3, shots);
+            Run(w, 1.3f); // windup 650 ms + 2 shots 120 ms apart (single lane, 12/2)
+            Assert.AreEqual(2, shots);
         }
 
         [Test]

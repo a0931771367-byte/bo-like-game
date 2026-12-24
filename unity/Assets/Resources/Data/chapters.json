@@ -44,6 +44,72 @@
    "desc": "百年前封印紫霧的古王國遺跡。",
    "music": "desert",
    "ambience": "amb_ch3_desert"
+  },
+  {
+   "id": "harborDock",
+   "order": 4,
+   "name": "海岸船塢",
+   "bg": "bg_chapter4",
+   "stages": [
+    "harborDock-3"
+   ],
+   "unlock": {
+    "bossKill": "ruinGuardian"
+   },
+   "bossTrack": "boss_octopus",
+   "desc": "船隻接連被拖進海裡的港口，水面下有東西。",
+   "music": "harbor",
+   "ambience": "amb_ch4_harbor",
+   "props": {
+    "chest": "item_chest_pirate",
+    "barrel": "item_fish_barrel",
+    "checkpoint": "item_checkpoint_lighthouse",
+    "gem": "item_sea_pearl"
+   }
+  },
+  {
+   "id": "iceCave",
+   "order": 5,
+   "name": "雪山水晶冰洞",
+   "bg": "bg_chapter5",
+   "stages": [
+    "iceCave-3"
+   ],
+   "unlock": {
+    "bossKill": "dockOctopus"
+   },
+   "bossTrack": "boss_knight",
+   "desc": "雪山底下的冰洞連著舊王都的地道，黑暗裡有東西不肯倒下。",
+   "music": "icecave",
+   "ambience": "amb_ch5_icecave",
+   "props": {
+    "chest": "item_chest_frozen",
+    "barrel": "item_ice_barrel",
+    "checkpoint": "item_checkpoint_crystal",
+    "gem": "item_ice_shard"
+   }
+  },
+  {
+   "id": "ironFactory",
+   "order": 6,
+   "name": "機關鐵工廠",
+   "bg": "bg_chapter6",
+   "stages": [
+    "ironFactory-3"
+   ],
+   "unlock": {
+    "bossKill": "skeletonKnight"
+   },
+   "bossTrack": "boss_core",
+   "desc": "公會從未提起的山谷工廠，總機自己運轉，吞吃紫霧。",
+   "music": "factory",
+   "ambience": "amb_ch6_factory",
+   "props": {
+    "chest": "item_chest_iron",
+    "barrel": "item_oil_barrel",
+    "checkpoint": "item_checkpoint_gearlamp",
+    "gem": "item_gear_core"
+   }
   }
  ],
  "stages": [
@@ -61,6 +127,10 @@
     "wolfAmbush",
     "emberField"
    ],
+   "midBoss": {
+    "room": "wolfAmbush",
+    "slot": 2
+   },
    "finale": {
     "kind": "boss",
     "enemy": "jellyKing",
@@ -164,10 +234,10 @@
    },
    "scaling": {
     "hp": [
-     0.8,
-     1.1,
-     1.5,
-     1.9
+     0.7,
+     0.97,
+     1.32,
+     1.67
     ],
     "atk": [
      0.8,
@@ -190,6 +260,152 @@
    "story": {
     "before": "3-1",
     "after": "3-1"
+   }
+  },
+  {
+   "id": "harborDock-3",
+   "chapterId": "harborDock",
+   "index": 3,
+   "name": "大章魚的棧橋",
+   "desc": "海鳥、寄居蟹與水下的觸手，船塢盡頭的大章魚把船一艘艘拖進海裡。",
+   "timeOfDay": "day",
+   "combatRooms": 4,
+   "pool": [
+    "pierWalk",
+    "parrotDeck",
+    "tidePool",
+    "wreckYard"
+   ],
+   "finale": {
+    "kind": "boss",
+    "enemy": "dockOctopus",
+    "room": "octopusPier"
+   },
+   "scaling": {
+    "hp": [
+     0.65,
+     0.9,
+     1.2,
+     1.55
+    ],
+    "atk": [
+     0.85,
+     0.95,
+     1.1,
+     1.25
+    ],
+    "boss": {
+     "hp": 1.1,
+     "atk": 1.1
+    }
+   },
+   "affixes": [
+    "fog",
+    "treasure",
+    "elite",
+    "rush"
+   ],
+   "story": {
+    "before": "4-1",
+    "after": "4-1"
+   }
+  },
+  {
+   "id": "iceCave-3",
+   "chapterId": "iceCave",
+   "index": 3,
+   "name": "騎士之門",
+   "desc": "冰霜蝙蝠、打不死的骷髏兵與冰靈，地道盡頭站著一名不肯倒下的騎士。",
+   "timeOfDay": "night",
+   "combatRooms": 4,
+   "pool": [
+    "crystalGallery",
+    "boneCrypt",
+    "frostLake",
+    "kingsTunnel"
+   ],
+   "finale": {
+    "kind": "boss",
+    "enemy": "skeletonKnight",
+    "room": "knightGate"
+   },
+   "scaling": {
+    "hp": [
+     0.79,
+     1.1,
+     1.45,
+     1.85
+    ],
+    "atk": [
+     0.7,
+     0.8,
+     0.9,
+     1
+    ],
+    "boss": {
+     "hp": 1.1,
+     "atk": 1.05
+    }
+   },
+   "affixes": [
+    "treasure",
+    "elite",
+    "rush"
+   ],
+   "story": {
+    "before": "5-1",
+    "after": "5-1"
+   }
+  },
+  {
+   "id": "ironFactory-3",
+   "chapterId": "ironFactory",
+   "index": 3,
+   "name": "總機核心室",
+   "desc": "輸送帶、蒸汽與發條兵之間，工廠盡頭的總機還在運轉。",
+   "timeOfDay": "night",
+   "combatRooms": 4,
+   "pool": [
+    "assemblyLine",
+    "boilerRoom",
+    "scrapYard",
+    "pressHall"
+   ],
+   "midBoss": {
+    "room": "scrapYard",
+    "slot": 2
+   },
+   "finale": {
+    "kind": "boss",
+    "enemy": "factoryCore",
+    "room": "coreChamber"
+   },
+   "scaling": {
+    "hp": [
+     0.8,
+     1.1,
+     1.45,
+     1.85
+    ],
+    "atk": [
+     0.75,
+     0.85,
+     0.95,
+     1.05
+    ],
+    "boss": {
+     "hp": 1,
+     "atk": 1.05
+    }
+   },
+   "affixes": [
+    "treasure",
+    "elite",
+    "rush"
+   ],
+   "story": {
+    "before": "6-1",
+    "after": "6-1"
    }
   }
  ]

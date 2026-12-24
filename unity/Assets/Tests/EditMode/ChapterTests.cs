@@ -12,7 +12,7 @@ namespace BoLike.Tests
         [Test]
         public void EveryStageHasAFullPoolAndAValidFinale()
         {
-            Assert.AreEqual(3, GameDb.Chapters.Count, "beta 2 ships three chapters");
+            Assert.AreEqual(6, GameDb.Chapters.Count, "chapters 1-6 (chapter 6 added 12/24, design/11)");
             foreach (var st in GameDb.RunStages)
             {
                 var ch = GameDb.Chapter(st.chapterId);
@@ -106,6 +106,11 @@ namespace BoLike.Tests
                 Assert.IsNull(Progress.ChapterUnlockedBy("treant"), "the desert's background is not in the build yet, so a treant kill opens nothing");
             else Assert.AreEqual("desertRuins", Progress.ChapterUnlockedBy("treant").id);
             Assert.AreEqual("mistForest-3", Progress.NextStage(save, forest).id);
+            // Chapters 4 and 5 ship with layered final paintings only; chapter 6 is held back while it is being built.
+            Assert.IsTrue(Progress.ChapterReady(GameDb.Chapter("harborDock")), "chapter 4 must be selectable");
+            Assert.IsTrue(Progress.ChapterReady(GameDb.Chapter("iceCave")), "chapter 5 must be selectable");
+            Assert.IsFalse(Progress.ChapterReady(GameDb.Chapter("ironFactory")), "chapter 6 stays closed until it is finished");
+            Assert.IsNull(Progress.ChapterUnlockedBy("skeletonKnight"));
 
             save.lastChapterId = "grassland";
             Assert.AreEqual("grassland", Progress.DefaultChapter(save).id, "the player's last pick wins while it is still open");

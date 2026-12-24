@@ -18,7 +18,7 @@ namespace BoLike.Systems
             public int shardsAdded;
         }
 
-        static CardRules Rules => GameDb.Rules.cards ?? new CardRules();
+        public static CardRules Rules => GameDb.Rules.cards ?? new CardRules();
 
         /// <summary>Equip slots: the base two plus every owned cardSlot unlock, capped at maxSlots.</summary>
         public static int Slots(SaveData save)
@@ -81,6 +81,18 @@ namespace BoLike.Systems
                 r.outcome = DropOutcome.StarUp;
             }
             return r;
+        }
+
+        /// <summary>Adds shards to a card the player owns; true when that raised a star. No-op on a card not owned or already at max stars.</summary>
+        public static bool AddShards(SaveData save, CardDef card, int n)
+        {
+            var owned = save.Card(card.id);
+            if (owned == null || owned.stars >= Rules.maxStars) return false;
+            owned.shards += n;
+            if (owned.shards < Rules.shardsPerStar) return false;
+            owned.shards -= Rules.shardsPerStar;
+            owned.stars++;
+            return true;
         }
 
         /// <summary>Equips a card; false when the slots are full or the card is not owned. Equipping twice is a no-op.</summary>

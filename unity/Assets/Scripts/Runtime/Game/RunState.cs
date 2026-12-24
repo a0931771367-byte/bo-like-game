@@ -28,6 +28,8 @@ namespace BoLike.Game
         public readonly Dictionary<string, int> perkStacks = new();
         public int stardustEarned;
         public int roomsCleared;
+        /// <summary>設計文件 09 §9: chapter gems picked up (bit per source: barrel, chest, enemy) and red potions barrels have given.</summary>
+        public int gemMask, barrelPotions;
         public bool bossKilled, abandoned;
         public RunMods mods = new();
         /// <summary>Account-level effects the run starts with (equipped cards and their sets; talents later), folded under the perks.</summary>
@@ -45,6 +47,8 @@ namespace BoLike.Game
         public string BossEnemyId => Stage.finale?.enemy;
         public bool InBossRoom => roomIndex >= CombatRooms && Stage.HasBossRoom;
         public string CurrentRoomId => InBossRoom ? Stage.finale.room : roomOrder[roomIndex];
+        /// <summary>Room id the run will be in at <paramref name="index"/> (boss room past the combat rooms), null when out of range.</summary>
+        public string RoomIdAt(int index) => index >= CombatRooms ? (Stage.HasBossRoom ? Stage.finale.room : null) : index >= 0 && index < roomOrder.Count ? roomOrder[index] : null;
         public int CurrentSlot => roomIndex;
         public int CurrentWaveSet => roomIndex < waveSetByRoom.Count ? waveSetByRoom[roomIndex] : 0;
 
@@ -73,6 +77,15 @@ namespace BoLike.Game
                 (pool[i], pool[j]) = (pool[j], pool[i]);
             }
             for (int i = 0; i < r.CombatRooms && i < pool.Count; i++) r.roomOrder.Add(pool[i]);
+            // A pinned mid-boss room trades places with whatever was drawn for its slot; no extra rng draw, so the
+            // wave sets, perks and affixes of a seed stay what they were.
+            if (stage.midBoss != null && stage.midBoss.slot >= 0 && stage.midBoss.slot < r.roomOrder.Count)
+            {
+                int at = r.roomOrder.IndexOf(stage.midBoss.room);
+                if (at < 0 && pool.Contains(stage.midBoss.room)) r.roomOrder[stage.midBoss.slot] = stage.midBoss.room;
+                else if (at >= 0 && at != stage.midBoss.slot)
+                    (r.roomOrder[at], r.roomOrder[stage.midBoss.slot]) = (r.roomOrder[stage.midBoss.slot], r.roomOrder[at]);
+            }
             foreach (var id in r.roomOrder) r.waveSetByRoom.Add(roomRng.Range(0, System.Math.Max(1, GameDb.Room(id).waveSets.Count)));
             if (stage.HasBossRoom) r.waveSetByRoom.Add(roomRng.Range(0, System.Math.Max(1, GameDb.Room(stage.finale.room).waveSets.Count)));
             RollAffixes(r, stage, save);

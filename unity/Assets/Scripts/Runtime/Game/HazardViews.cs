@@ -83,10 +83,34 @@ namespace BoLike.Game
             return v;
         }
 
+        Sprite[] art; SpriteRenderer[] painted;
+
         void Build()
         {
             transform.position = Space.ToWorld(w.o.x, w.o.y);
             int order = Space.Order(w.o.y);
+            // Painted flames (fx/wall_fire_0… or the shared fx/flame_ground_0…): three tongues side by side, looping.
+            var list = new System.Collections.Generic.List<Sprite>();
+            foreach (var prefix in new[] { "wall_fire", "flame_ground" })
+            {
+                for (int i = 0; i < 8; i++) { var s = FinalArt.Fx($"{prefix}_{i}"); if (s == null) break; list.Add(s); }
+                if (list.Count > 0) break;
+            }
+            if (list.Count > 0)
+            {
+                art = list.ToArray();
+                painted = new SpriteRenderer[3];
+                for (int i = 0; i < 3; i++)
+                {
+                    var go = new GameObject("Flame");
+                    go.transform.SetParent(transform, false);
+                    var sr = go.AddComponent<SpriteRenderer>();
+                    sr.sortingOrder = order + (i == 1 ? 1 : 0); sr.flipX = i == 2;
+                    painted[i] = sr;
+                }
+                LateUpdate();
+                return;
+            }
             for (int i = -2; i <= 2; i++)
             {
                 var go = new GameObject("Flame");
@@ -104,6 +128,25 @@ namespace BoLike.Game
 
         void LateUpdate()
         {
+            if (painted != null)
+            {
+                float a = 1f;
+                if (w.done)
+                {
+                    if (fadeStart < 0) fadeStart = Time.time;
+                    a = 1 - (Time.time - fadeStart) / 0.2f;
+                    if (a <= 0) { Destroy(gameObject); return; }
+                }
+                for (int i = 0; i < 3; i++)
+                {
+                    var s = art[((int)(Time.time / 0.1f) + i) % art.Length]; // each tongue starts on a different frame
+                    float hPx = i == 1 ? 158f : 140f, k = hPx * Space.Scale / Mathf.Max(0.01f, s.bounds.size.y);
+                    painted[i].sprite = s; painted[i].color = new Color(1, 1, 1, a);
+                    painted[i].transform.localScale = new Vector3(k, k, 1);
+                    painted[i].transform.localPosition = new Vector3((i - 1) * 34f * Space.Scale - s.bounds.center.x * k * (painted[i].flipX ? -1 : 1), -s.bounds.min.y * k, 0);
+                }
+                return;
+            }
             if (w.done)
             {
                 if (fadeStart < 0) fadeStart = Time.time;
@@ -162,8 +205,9 @@ namespace BoLike.Game
         void Scale(float k)
         {
             float d = z.o.radius * 2 * Space.Scale / 0.64f; // SoftCircle/Circle are 64 px wide at 100 px per unit
-            disc.transform.localScale = new Vector3(d * k, d * 0.62f * k, 1);
-            rim.transform.localScale = new Vector3(d * 1.08f * k, d * 0.67f * k, 1);
+            float flat = Mathf.Lerp(0.5f, 1f, Space.LaneK); // flatter where the strip is drawn shallow (final backgrounds)
+            disc.transform.localScale = new Vector3(d * k, d * 0.62f * k * flat, 1);
+            rim.transform.localScale = new Vector3(d * 1.08f * k, d * 0.67f * k * flat, 1);
         }
 
         void LateUpdate()

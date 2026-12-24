@@ -353,11 +353,6 @@
         "enemy": "wolf",
         "side": "left",
         "delay": 1600
-       },
-       {
-        "enemy": "jelly",
-        "side": "right",
-        "delay": 2000
        }
       ],
       "timeout": 14000
@@ -365,22 +360,12 @@
      {
       "spawns": [
        {
-        "enemy": "nightWolf",
+        "enemy": "wolfKing",
         "side": "right",
         "delay": 0
-       },
-       {
-        "enemy": "wolf",
-        "side": "left",
-        "delay": 800
-       },
-       {
-        "enemy": "wolf",
-        "side": "right",
-        "delay": 1800
        }
       ],
-      "timeout": 16000
+      "timeout": 24000
      }
     ],
     [
@@ -412,11 +397,6 @@
         "delay": 0
        },
        {
-        "enemy": "wolf",
-        "side": "right",
-        "delay": 300
-       },
-       {
         "enemy": "bug",
         "side": "left",
         "delay": 1200
@@ -424,7 +404,7 @@
        {
         "enemy": "wolf",
         "side": "left",
-        "delay": 2200
+        "delay": 1600
        }
       ],
       "timeout": 14000
@@ -432,22 +412,12 @@
      {
       "spawns": [
        {
-        "enemy": "nightWolf",
+        "enemy": "wolfKing",
         "side": "left",
         "delay": 0
-       },
-       {
-        "enemy": "nightWolf",
-        "side": "right",
-        "delay": 1200
-       },
-       {
-        "enemy": "jelly",
-        "side": "left",
-        "delay": 2000
        }
       ],
-      "timeout": 16000
+      "timeout": 24000
      }
     ]
    ]
@@ -841,7 +811,7 @@
         "delay": 0
        },
        {
-        "enemy": "bee",
+        "enemy": "poisonJelly",
         "side": "left",
         "delay": 600
        },
@@ -871,7 +841,7 @@
         "delay": 1200
        },
        {
-        "enemy": "bee",
+        "enemy": "poisonJelly",
         "side": "left",
         "delay": 1500
        }
@@ -968,7 +938,7 @@
         "delay": 1200
        },
        {
-        "enemy": "bee",
+        "enemy": "poisonJelly",
         "side": "left",
         "delay": 1500
        },
@@ -2057,6 +2027,2212 @@
        },
        {
         "enemy": "sandworm",
+        "side": "right",
+        "delay": 60400
+       }
+      ],
+      "timeout": 0
+     }
+    ]
+   ]
+  },
+  {
+   "id": "pierWalk",
+   "name": "木棧道",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 1900,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "features": {
+    "water": [
+     {
+      "x0": 1300,
+      "x1": 1500
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 700
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 2400
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "parrotDeck",
+   "name": "海盜甲板",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 15784120,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "tidePool",
+   "name": "潮池",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 13164784,
+   "features": {
+    "water": [
+     {
+      "x0": 300,
+      "x1": 700
+     },
+     {
+      "x0": 1300,
+      "x1": 1700
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 2400
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "wreckYard",
+   "name": "沉船堆",
+   "scene": "harborDock",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 14207160,
+   "features": {
+    "water": [
+     {
+      "x0": 1400,
+      "x1": 1800
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitKing",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 1500
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2800
+       }
+      ],
+      "timeout": 24000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "hermitKing",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 1500
+       },
+       {
+        "enemy": "tentacle",
+        "side": "right",
+        "delay": 2800
+       }
+      ],
+      "timeout": 24000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "octopusPier",
+   "name": "章魚棧橋",
+   "scene": "harborDock",
+   "kind": "boss",
+   "width": 1600,
+   "bg": "bg_chapter4",
+   "bgGroundY": 420,
+   "tint": 12110048,
+   "features": {
+    "water": [
+     {
+      "x0": 1150,
+      "x1": 1600
+     },
+     {
+      "x0": 0,
+      "x1": 250
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "dockOctopus",
+        "side": "right",
+        "delay": 800
+       }
+      ],
+      "timeout": 0
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 20000
+       },
+       {
+        "enemy": "hermitCrab",
+        "side": "left",
+        "delay": 40000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "left",
+        "delay": 60000
+       },
+       {
+        "enemy": "pirateParrot",
+        "side": "right",
+        "delay": 60400
+       }
+      ],
+      "timeout": 0
+     }
+    ]
+   ]
+  },
+  {
+   "id": "crystalGallery",
+   "name": "水晶迴廊",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 1900,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 2400
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1000
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1300
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "boneCrypt",
+   "name": "地下骨窟",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 1800,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 12634336,
+   "features": {
+    "dark": {
+     "vision": 0.55
+    }
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 700
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1500
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 700
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 2000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2800
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "frostLake",
+   "name": "冰湖",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 13691128,
+   "features": {
+    "ice": [
+     {
+      "x0": 500,
+      "x1": 1500
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1300
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "kingsTunnel",
+   "name": "舊王都地道",
+   "scene": "iceCave",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 11581656,
+   "features": {
+    "dark": {
+     "vision": 0.58
+    },
+    "ice": [
+     {
+      "x0": 1200,
+      "x1": 1600
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "iceJelly",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 1400
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "skeletonSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "knightGate",
+   "name": "騎士之門",
+   "scene": "iceCave",
+   "kind": "boss",
+   "width": 1600,
+   "bg": "bg_chapter5",
+   "bgGroundY": 420,
+   "tint": 13160680,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "skeletonKnight",
+        "side": "right",
+        "delay": 800
+       }
+      ],
+      "timeout": 0
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 20000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "left",
+        "delay": 20400
+       },
+       {
+        "enemy": "iceSpirit",
+        "side": "left",
+        "delay": 40000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 60000
+       },
+       {
+        "enemy": "iceBat",
+        "side": "right",
+        "delay": 60400
+       }
+      ],
+      "timeout": 0
+     }
+    ]
+   ]
+  },
+  {
+   "id": "assemblyLine",
+   "name": "裝配線",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 1900,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "conveyor": [
+     {
+      "x0": 700,
+      "x1": 1300,
+      "dir": 1,
+      "speed": 70
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2400
+       }
+      ],
+      "timeout": 18000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1000
+       }
+      ],
+      "timeout": 14000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 16000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 18000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "boilerRoom",
+   "name": "鍋爐房",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 1800,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "vents": [
+     {
+      "x": 1000,
+      "offMs": 2500,
+      "warnMs": 600,
+      "onMs": 500,
+      "width": 70,
+      "power": 1,
+      "enemyMult": 4
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2200
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "scrapYard",
+   "name": "廢鐵場",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 500
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkCaptain",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1500
+       }
+      ],
+      "timeout": 24000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 500
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 1200
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 400
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkCaptain",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1500
+       }
+      ],
+      "timeout": 24000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "pressHall",
+   "name": "沖壓廳",
+   "scene": "ironFactory",
+   "kind": "combat",
+   "width": 2000,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "conveyor": [
+     {
+      "x0": 600,
+      "x1": 1000,
+      "dir": -1,
+      "speed": 70
+     }
+    ],
+    "vents": [
+     {
+      "x": 1400,
+      "offMs": 2500,
+      "warnMs": 600,
+      "onMs": 500,
+      "width": 70,
+      "power": 1,
+      "enemyMult": 4
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 600
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 1200
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "right",
+        "delay": 1000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "right",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ],
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 600
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1400
+       }
+      ],
+      "timeout": 15000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 300
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 1200
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 2000
+       }
+      ],
+      "timeout": 17000
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "clockworkSoldier",
+        "side": "right",
+        "delay": 0
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 300
+       },
+       {
+        "enemy": "gearSentry",
+        "side": "left",
+        "delay": 1000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "right",
+        "delay": 1800
+       },
+       {
+        "enemy": "oilJelly",
+        "side": "left",
+        "delay": 2600
+       }
+      ],
+      "timeout": 19000
+     }
+    ]
+   ]
+  },
+  {
+   "id": "coreChamber",
+   "name": "總機核心室",
+   "scene": "ironFactory",
+   "kind": "boss",
+   "width": 1600,
+   "bg": "bg_chapter6",
+   "bgGroundY": 420,
+   "features": {
+    "conveyor": [
+     {
+      "x0": 500,
+      "x1": 1100,
+      "dir": 1,
+      "speed": 70,
+      "startsOff": true
+     }
+    ]
+   },
+   "waveSets": [
+    [
+     {
+      "spawns": [
+       {
+        "enemy": "factoryCore",
+        "side": "right",
+        "delay": 800
+       }
+      ],
+      "timeout": 0
+     },
+     {
+      "spawns": [
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 20000
+       },
+       {
+        "enemy": "clockworkSoldier",
+        "side": "left",
+        "delay": 40000
+       },
+       {
+        "enemy": "bombRat",
+        "side": "left",
+        "delay": 60000
+       },
+       {
+        "enemy": "bombRat",
         "side": "right",
         "delay": 60400
        }

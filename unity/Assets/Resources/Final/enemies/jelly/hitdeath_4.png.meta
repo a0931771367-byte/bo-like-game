@@ -1,0 +1,1020 @@
+fileFormatVersion: 2
+guid: bbca1256732254c168b3d51b5b3721a7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6434949085515847678
+    second: hitdeath_4_0
+  - first:
+      213: 1487421488233701316
+    second: hitdeath_4_1
+  - first:
+      213: -5106143486253610225
+    second: hitdeath_4_2
+  - first:
+      213: -4552034752497081918
+    second: hitdeath_4_3
+  - first:
+      213: -8676455654467181959
+    second: hitdeath_4_4
+  - first:
+      213: -3254347005923980546
+    second: hitdeath_4_5
+  - first:
+      213: 8463252923931515671
+    second: hitdeath_4_6
+  - first:
+      213: -2904875218922151709
+    second: hitdeath_4_7
+  - first:
+      213: -4513137504247657965
+    second: hitdeath_4_8
+  - first:
+      213: 1874625829425046360
+    second: hitdeath_4_9
+  - first:
+      213: -4239416585770778867
+    second: hitdeath_4_10
+  - first:
+      213: -2346404128490467499
+    second: hitdeath_4_11
+  - first:
+      213: -169610826741919407
+    second: hitdeath_4_12
+  - first:
+      213: 5786174268884735316
+    second: hitdeath_4_13
+  - first:
+      213: 6252984207083157743
+    second: hitdeath_4_14
+  - first:
+      213: -2958858086068150247
+    second: hitdeath_4_15
+  - first:
+      213: 4192043404298013208
+    second: hitdeath_4_16
+  - first:
+      213: 3060842430906454239
+    second: hitdeath_4_17
+  - first:
+      213: 8073868035750016771
+    second: hitdeath_4_18
+  - first:
+      213: 2861481473821698902
+    second: hitdeath_4_19
+  - first:
+      213: -8768349096578723922
+    second: hitdeath_4_20
+  - first:
+      213: 3109186766452638560
+    second: hitdeath_4_21
+  - first:
+      213: 7824569607126124627
+    second: hitdeath_4_22
+  - first:
+      213: -117271978728167038
+    second: hitdeath_4_23
+  - first:
+      213: -3119047734894009608
+    second: hitdeath_4_24
+  - first:
+      213: -821136594303919993
+    second: hitdeath_4_25
+  - first:
+      213: 4761309290391657592
+    second: hitdeath_4_26
+  - first:
+      213: -4643797109967250107
+    second: hitdeath_4_27
+  - first:
+      213: -2166378568369007405
+    second: hitdeath_4_28
+  - first:
+      213: 112148554777011798
+    second: hitdeath_4_29
+  - first:
+      213: -5349074124335839099
+    second: hitdeath_4_30
+  - first:
+      213: 7897580549608747992
+    second: hitdeath_4_31
+  - first:
+      213: 1057139408114077498
+    second: hitdeath_4_32
+  - first:
+      213: 3424138589390661229
+    second: hitdeath_4_33
+  - first:
+      213: 6832384539742741408
+    second: hitdeath_4_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 7
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: 48
+    textureCompression: 1
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hitdeath_4_0
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 463
+        width: 63
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2086a1a86e772b6a0800000000000000
+      internalID: -6434949085515847678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_1
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 421
+        width: 110
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cfd37d76f164a410800000000000000
+      internalID: 1487421488233701316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_2
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 473
+        width: 165
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0bcda18d855329b0800000000000000
+      internalID: -5106143486253610225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_3
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 491
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c1ad24a28ce3d0c0800000000000000
+      internalID: -4552034752497081918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_4
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 470
+        width: 99
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 972ed065d89079780800000000000000
+      internalID: -8676455654467181959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_5
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 346
+        width: 130
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efa8b00f3ac36d2d0800000000000000
+      internalID: -3254347005923980546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_6
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 394
+        width: 40
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71b593fa1b3837570800000000000000
+      internalID: 8463252923931515671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_7
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 350
+        width: 80
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e06f4b016fcfa7d0800000000000000
+      internalID: -2904875218922151709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_8
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 402
+        width: 58
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31a43dcf95d1e51c0800000000000000
+      internalID: -4513137504247657965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_9
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 410
+        width: 75
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 853e6a97242040a10800000000000000
+      internalID: 1874625829425046360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_10
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 406
+        width: 91
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0fbb3e93119a25c0800000000000000
+      internalID: -4239416585770778867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_11
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 298
+        width: 108
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55fc0dd70e5ef6fd0800000000000000
+      internalID: -2346404128490467499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_12
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 294
+        width: 64
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 151dcf90adb65adf0800000000000000
+      internalID: -169610826741919407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_13
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 308
+        width: 87
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 455516157de9c4050800000000000000
+      internalID: 5786174268884735316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_14
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 284
+        width: 74
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe8b151b10017c650800000000000000
+      internalID: 6252984207083157743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_15
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 336
+        width: 59
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 910ad175f3600f6d0800000000000000
+      internalID: -2958858086068150247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_16
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 320
+        width: 190
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81ac33c04412d2a30800000000000000
+      internalID: 4192043404298013208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_17
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 248
+        width: 62
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd05f9f49fb4a7a20800000000000000
+      internalID: 3060842430906454239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_18
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 241
+        width: 54
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 307b24a83342c0070800000000000000
+      internalID: 8073868035750016771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_19
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 223
+        width: 104
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65be08a5d3606b720800000000000000
+      internalID: 2861481473821698902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_20
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 255
+        width: 163
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eafcecf04f0905680800000000000000
+      internalID: -8768349096578723922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_21
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 191
+        width: 103
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06341c214ec062b20800000000000000
+      internalID: 3109186766452638560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_22
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 170
+        width: 79
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3580211f994769c60800000000000000
+      internalID: 7824569607126124627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_23
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 141
+        width: 53
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 289ecc5b1cd5f5ef0800000000000000
+      internalID: -117271978728167038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_24
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 160
+        width: 64
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f2e72c4c9ae6b4d0800000000000000
+      internalID: -3119047734894009608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_25
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 191
+        width: 69
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 788d0783e9cba94f0800000000000000
+      internalID: -821136594303919993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_26
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 114
+        width: 119
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87cdf87b291931240800000000000000
+      internalID: 4761309290391657592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_27
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 27
+        width: 172
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54d9a63e12bed8fb0800000000000000
+      internalID: -4643797109967250107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_28
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 43
+        width: 72
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d498578b2a7fe1e0800000000000000
+      internalID: -2166378568369007405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_29
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 59
+        width: 79
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 656ae81348e6e8100800000000000000
+      internalID: 112148554777011798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_30
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 129
+        width: 45
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5888abdac6544c5b0800000000000000
+      internalID: -5349074124335839099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_31
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 98
+        width: 124
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d3b67caaa7d99d60800000000000000
+      internalID: 7897580549608747992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_32
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 5
+        width: 70
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3fc4b2d0b6bbae00800000000000000
+      internalID: 1057139408114077498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_33
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 0
+        width: 63
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d66665ab7ebf48f20800000000000000
+      internalID: 3424138589390661229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hitdeath_4_34
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 15
+        width: 96
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a3ac341a8181de50800000000000000
+      internalID: 6832384539742741408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -40,6 +40,8 @@ namespace BoLike.Sim
         public bool airAttackUsed;
         public readonly Dictionary<string, double> cooldowns = new();
         public List<ActiveBuff> buffs = new();
+        /// <summary>The current Dodge state comes from a dash skill (刺客 後跳), not the dodge button: the view plays the skill frames.</summary>
+        public bool SkillDash;
         public double potionReadyAt;
         public int dodgeDir = 1;
         public float dodgeMs = DodgeMsDefault, dodgeSpeed = DodgeSpeedDefault;
@@ -225,8 +227,17 @@ namespace BoLike.Sim
         IReadOnlyList<Enemy> Enemies => world.Enemies;
 
         // Phaser's y axis points down the screen; the stick's y points up.
-        static float MoveX => GameInput.Move.x;
-        static float MoveY => -GameInput.Move.y;
+        /// <summary>On a single lane the whole push of the stick goes sideways, so a diagonal thumb does not walk slower.</summary>
+        float MoveX
+        {
+            get
+            {
+                var m = GameInput.Move;
+                if (!world.SingleLane) return m.x;
+                return Math.Abs(m.x) > 0.2f ? Math.Sign(m.x) * Math.Min(1f, m.magnitude) : 0f;
+            }
+        }
+        float MoveY => world.SingleLane ? 0f : -GameInput.Move.y;
 
         public override void Update(float dt)
         {
@@ -234,6 +245,7 @@ namespace BoLike.Sim
             stateTime += ms;
             if (!dead)
             {
+                UpdateStatuses();
                 sp = Math.Min(maxSp, sp + (float)d.spRegen * dt);
                 hp = Math.Min(maxHp, hp + (float)d.hpRegen * dt);
                 ExpireBuffs();
@@ -281,8 +293,8 @@ namespace BoLike.Sim
                     UpdateAttack();
                     break;
                 case FighterState.Jump:
-                    vx = MoveX * (float)d.move * 0.85f;
-                    vy = MoveY * (float)d.move * 0.4f;
+                    vx = MoveX * MoveSpeed * 0.85f;
+                    vy = MoveY * MoveSpeed * 0.4f;
                     if (MoveX != 0) facing = MoveX > 0 ? 1 : -1;
                     if (!airAttackUsed && GameInput.Consume(GameAction.Attack))
                     {
@@ -296,7 +308,7 @@ namespace BoLike.Sim
                 case FighterState.AirAttack:
                 {
                     var a = cls.air;
-                    vx = MoveX * (float)d.move * 0.6f;
+                    vx = MoveX * MoveSpeed * 0.6f;
                     if (stateTime >= a.startup && stateTime <= a.startup + a.active)
                     {
                         if (cls.ranged) ShootArrow(a);
@@ -393,8 +405,12 @@ namespace BoLike.Sim
             }
             if (TrySkill()) return;
             float mx = MoveX, my = MoveY;
-            vx = mx * (float)d.move;
-            vy = my * (float)d.move * 0.6f;
+            vx = mx * MoveSpeed;
+            vy = my * MoveSpeed * 0.6f;
+            // 滑冰面: letting go of the stick does not stop at once, the hero glides for about 0.4 s.
+            if (Math.Abs(mx) > 0.1f) slideVx = vx;
+            else if (world.OnIce(x) && Math.Abs(slideVx) > 8f) { slideVx *= (float)Math.Exp(-world.LastDt / 0.14f); vx = slideVx; }
+            else slideVx = 0;
             if (mx != 0) facing = mx > 0 ? 1 : -1;
             bool moving = Math.Abs(mx) > 0.1f || Math.Abs(my) > 0.1f;
             if (moving && state != FighterState.Walk) SetState(FighterState.Walk);
@@ -414,11 +430,16 @@ namespace BoLike.Sim
             dodgeSpeed = dd.kind == DodgeKind.Blink ? 0 : dd.distance / (dodgeMs / 1000f) / 0.7f; // the speed curve below averages 0.7×
             invulnUntil = Now + dd.invuln;
             dodgeReadyAt = Now + dd.cooldown;
-            dodgeHealUsed = dodgeTeleported = dodgeEnded = false;
+            dodgeHealUsed = dodgeTeleported = dodgeEnded = rollLanded = false;
             struck.Clear();
+            SkillDash = false;
             SetState(FighterState.Dodge);
             switch (dd.kind)
             {
+                case DodgeKind.Roll:
+                    Fx.Dust(x - dodgeDir * 10, y, 5, 1.0f); // push-off
+                    Sfx.Play("dodge");
+                    break;
                 case DodgeKind.Blink:
                     Fx.Aura(x, y - 20, cls.accent);
                     Sfx.Play("cast", 0.7f);
@@ -465,7 +486,21 @@ namespace BoLike.Sim
                 }
                 return;
             }
-            vx = dodgeDir * dodgeSpeed * (1 - stateTime / dodgeMs * 0.6f);
+            if (dd.kind == DodgeKind.Roll)
+            {
+                // Roll: barely moves during the crouch, covers the distance in the tumble, settles on the landing.
+                // The profile integrates to ≈1 over the dodge, so the distance still matches the data.
+                float u = stateTime / dodgeMs;
+                float profile = u < 0.14f ? 0.3f : u < 0.82f ? 1.3f : 0.35f;
+                vx = dodgeDir * dd.distance / (dodgeMs / 1000f) * profile;
+                if (!rollLanded && u >= 0.82f)
+                {
+                    rollLanded = true;
+                    Fx.Dust(x, y, 7, 1.15f);
+                    Sfx.Play("land", 0.55f);
+                }
+            }
+            else vx = dodgeDir * dodgeSpeed * (1 - stateTime / dodgeMs * 0.6f);
             vy = MoveY * 200;
             if (dd.kind == DodgeKind.JetDash && Now - lastStepAt > 50) { lastStepAt = Now; Fx.Dust(x - dodgeDir * 24, y, 1, 0.9f); }
             if (dd.knock > 0)
@@ -488,7 +523,7 @@ namespace BoLike.Sim
             if (stateTime >= dodgeMs) { OnDodgeEnd(); SetState(FighterState.Idle); }
         }
 
-        bool dodgeEnded;
+        bool dodgeEnded, rollLanded;
 
         /// <summary>
         /// Where the dodge ends, dodgeOverride landings leave a zone (荊棘之心 thorn wall, 流沙步伐 quicksand, talents'
@@ -515,7 +550,7 @@ namespace BoLike.Sim
                         Sfx.Play("card_quicksandStep");
                         break;
                     case "iceBurst":
-                        world.StrikeCircle(this, Enemies, x, y, radius, tt => { var hit = MakeHit((Enemy)tt, l.power > 0 ? l.power : 0.8f, Element.Water, true, 40, 0, 100); hit.freeze = l.duration; return hit; }, true);
+                        world.StrikeCircle(this, Enemies, x, y, radius, tt => { var hit = MakeHitP((Enemy)tt, l.power > 0 ? l.power : 0.8f, Element.Water, true, 40, 0, 100); hit.freeze = l.duration; return hit; }, true);
                         Fx.Ring(x, y, radius, Colors.Ice, y - 1);
                         Sfx.Play("ice");
                         break;
@@ -660,7 +695,7 @@ namespace BoLike.Sim
                     world.SpawnProjectile(new ProjectileOpts
                     {
                         owner = this, x = x + facing * 30, y = y, z = z + 60, dir = facing, speed = 2200, color = 0xffe08a, range = 1100, pierce = 99,
-                        make = tt => MakeHit((Enemy)tt, power, Element.Holy, true, 60, 0, 120),
+                        make = tt => MakeHitP((Enemy)tt, power, Element.Holy, true, 60, 0, 120),
                     });
                     Fx.Slash(x + facing * 200, y - 60 - z, facing, 0xffe08a, 220, y);
                     Sfx.Play("card_guardianEye");
@@ -696,6 +731,11 @@ namespace BoLike.Sim
             return hit;
         }
 
+        HitInfo MakeHitP(Enemy t, float power, Element element, bool magic, float knock, float launch, float stun)
+        { var h = MakeHit(t, power, element, magic, knock, launch, stun); h.tag = "perk"; return h; }
+        HitInfo MakeHitS(SkillDef s, Enemy t, float power, Element element, bool magic, float knock, float launch, float stun)
+        { var h = MakeHit(t, power, element, magic, knock, launch, stun); h.tag = s.id; return h; }
+
         public HitInfo MakeHit(Enemy t, float power, Element element, bool magic, float knock, float launch, float stun)
         {
             var def = t.Defender();
@@ -728,9 +768,9 @@ namespace BoLike.Sim
                 int cost = SkillCost(s);
                 bool free = spEmptyArmed && Mods.spEmptyFreeMult > 0; // 過載: the cast after hitting 0 SP is free and hits harder
                 if (free) cost = 0;
-                if (sp < cost) { Fx.Number(x, y - 120, "SP 不足", Colors.Sp); continue; }
+                if (sp < cost) { Fx.Number(x, y - 205, "SP 不足", Colors.Sp); continue; }
                 int gold = SkillGold(s);
-                if (Inv.gold < gold) { Fx.Number(x, y - 120, "金幣不足", Colors.Gold); continue; }
+                if (Inv.gold < gold) { Fx.Number(x, y - 205, "金幣不足", Colors.Gold); continue; }
                 if (gold > 0) { Inv.gold -= gold; Fx.Number(x, y - 150, $"-{gold} G", Colors.Gold); }
                 sp -= cost;
                 skillMultOnce = 1f;
@@ -789,7 +829,7 @@ namespace BoLike.Sim
                     {
                         var t = (Enemy)tt;
                         float stun = Rng.Chance(stunChance) ? 1800 : s.stun ?? 400;
-                        var h = MakeHit(t, power, el, s.magic, s.knock ?? 200, s.launch ?? 0, stun);
+                        var h = MakeHitS(s, t, power, el, s.magic, s.knock ?? 200, s.launch ?? 0, stun);
                         if (s.poison.HasValue) h.poison = new Poison { dps = s.poison.Value.At(L), duration = 5000 };
                         if (stun > 1000) world.Delay(10, () => fx.Number(t.x, t.y - t.h - 50, "暈眩", Colors.Crit));
                         return h;
@@ -800,11 +840,15 @@ namespace BoLike.Sim
                 case SkillType.Aoe:
                 {
                     float r = s.radius ?? 150;
-                    fx.Ring(x, y, r, s.color, y - 1);
-                    fx.Spark(x, y - 40, s.color, 2);
+                    // Painted ground burst when the art has one for this skill (fire skills share fx/flame_ground).
+                    if (!fx.Burst(x, y, "aoe_" + s.id, r * 2.75f) && !(el == Element.Fire && fx.Burst(x, y, "flame_ground", r * 2f)))
+                    {
+                        fx.Ring(x, y, r, s.color, y - 1);
+                        fx.Spark(x, y - 40, s.color, 2);
+                    }
                     fx.Shake(160, 0.008f);
                     int n = world.StrikeCircle(this, Enemies, x, y, r, tt =>
-                        MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 300, s.launch ?? 0, s.stun ?? 400));
+                        MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 300, s.launch ?? 0, s.stun ?? 400));
                     if (n > 0) world.HitStop(120);
                     break;
                 }
@@ -812,7 +856,7 @@ namespace BoLike.Sim
                 {
                     float r = s.radius ?? 300;
                     fx.Ring(x, y, r, s.color, y - 1);
-                    fx.Number(x, y - 130, s.name, Colors.Debuff);
+                    fx.Number(x, y - 215, s.name, Colors.Debuff);
                     float down = s.defDown.HasValue ? s.defDown.Value.At(L) : 0.3f;
                     float dur = s.duration.HasValue ? s.duration.Value.At(L) : 8000;
                     foreach (var e in Enemies)
@@ -827,7 +871,7 @@ namespace BoLike.Sim
                     float dur = s.duration.HasValue ? s.duration.Value.At(L) : 5000;
                     AddBuff(s, buffEff ?? new BuffEffect { endure = true }, dur);
                     fx.Aura(x, y, s.color);
-                    fx.Number(x, y - 130, s.name, Colors.Buff);
+                    fx.Number(x, y - 215, s.name, Colors.Buff);
                     break;
                 }
                 case SkillType.Heal:
@@ -841,7 +885,7 @@ namespace BoLike.Sim
                     var undead = new List<Enemy>();
                     foreach (var e in Enemies) if (e.def.element == Element.Dark) undead.Add(e);
                     world.StrikeCircle(this, undead, x, y, s.radius ?? 150, tt =>
-                        MakeHit((Enemy)tt, power, Element.Holy, true, s.knock ?? 200, 0, s.stun ?? 400));
+                        MakeHitS(s, (Enemy)tt, power, Element.Holy, true, s.knock ?? 200, 0, s.stun ?? 400));
                     break;
                 }
                 case SkillType.Dash:
@@ -852,6 +896,7 @@ namespace BoLike.Sim
                     dodgeMs = dur;
                     dodgeSpeed = dist / (dur / 1000f) / 0.7f;
                     invulnUntil = Now + dur + 60;
+                    SkillDash = true;
                     fx.Aura(x, y - 20, s.color);
                     fx.Spark(x, y - 60, s.color, 1.2f);
                     SetState(FighterState.Dodge);
@@ -875,7 +920,8 @@ namespace BoLike.Sim
                                 speed = s.speed ?? 700, color = s.color, range = 900, pierce = Mods.pierceAdd,
                                 make = tt =>
                                 {
-                                    var h = MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 100, 0, s.stun ?? 300);
+                                    var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 100, 0, s.stun ?? 300);
+                                    if (el == Element.Fire) fx.Burst(tt.x, tt.y, "flame_ground", 200); // a small flame under whoever a fire bolt hits
                                     if (freeze > 0 && Rng.Chance(freeze)) h.freeze = 2200;
                                     return h;
                                 },
@@ -897,15 +943,21 @@ namespace BoLike.Sim
                         {
                             float px = ox + dir * (110 + Rng.Value * range);
                             float py = Mathf.Clamp(y + Rng.Between(-70, 70), Units.GroundTopPx, Units.GroundBottomPx);
-                            fx.Pillar(px, py, s.color);
-                            fx.Shake(60, 0.004f);
-                            world.StrikeCircle(this, Enemies, px, py, r, tt =>
+                            fx.Pillar(px, py, s.color, s.id);
+                            // Painted arrows take a moment to come down: the hit (and its numbers) lands with the tips.
+                            void Land()
                             {
-                                var h = MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 150, 0, s.stun ?? 400);
-                                int hd = Math.Sign(tt.x - px);
-                                h.dir = hd == 0 ? dir : hd;
-                                return h;
-                            }, true);
+                                fx.Shake(60, 0.004f);
+                                world.StrikeCircle(this, Enemies, px, py, r, tt =>
+                                {
+                                    var h = MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 150, 0, s.stun ?? 400);
+                                    int hd = Math.Sign(tt.x - px);
+                                    h.dir = hd == 0 ? dir : hd;
+                                    return h;
+                                }, true);
+                            }
+                            float fall = fx.StrikeDelayMs(s.id);
+                            if (fall > 0) world.Delay(fall, Land); else Land();
                         });
                     }
                     break;
@@ -916,7 +968,7 @@ namespace BoLike.Sim
                     world.SpawnWall(new WallOpts
                     {
                         owner = this, x = x + facing * (s.range ?? 150), y = y, duration = dur, color = s.color,
-                        make = tt => MakeHit((Enemy)tt, power, el, s.magic, s.knock ?? 300, 0, s.stun ?? 300),
+                        make = tt => MakeHitS(s, (Enemy)tt, power, el, s.magic, s.knock ?? 300, 0, s.stun ?? 300),
                     });
                     break;
                 }
@@ -983,7 +1035,58 @@ namespace BoLike.Sim
             }
         }
 
+        // ---- statuses from chapter 4/5 monsters and terrain ----
+        double slowUntil, poisonUntil, poisonNext; float slowMult = 1f, poisonDps, slideVx; bool wasInWater;
+        public bool Slowed => Now < slowUntil;
+        public bool PoisonedStatus => Now < poisonUntil;
+        /// <summary>Walking speed after slows and water (×0.7 while wading).</summary>
+        float MoveSpeed => (float)d.move * (Now < slowUntil ? slowMult : 1f) * (z <= 0.5f && world.InWater(x) ? 0.7f : 1f) * world.TravelBoost;
+
+        public void ApplySlow(float mult, float ms)
+        {
+            if (dead || mult >= 1f || ms <= 0) return;
+            if (!Slowed) Fx.Number(x, y - 130 - z, "減速", Colors.Ice);
+            slowMult = Slowed ? Math.Min(slowMult, mult) : mult;
+            slowUntil = Math.Max(slowUntil, Now + ms);
+        }
+
+        public void ApplyPoison(float dps, float ms)
+        {
+            if (dead || dps <= 0 || ms <= 0) return;
+            if (!PoisonedStatus) { Fx.Number(x, y - 130 - z, "中毒", Colors.Poison); poisonNext = Now + 500; }
+            poisonDps = Math.Max(PoisonedStatus ? poisonDps : 0, dps);
+            poisonUntil = Math.Max(poisonUntil, Now + ms);
+        }
+
+        /// <summary>Poison ticks, the first-time water/ice/dark hints. Called once per step.</summary>
+        void UpdateStatuses()
+        {
+            if (dead) return;
+            if (Now < poisonUntil && Now >= poisonNext)
+            {
+                poisonNext = Now + 500;
+                TakeGroundDamage(Math.Max(1, (int)Math.Round(poisonDps * 0.5f)), Colors.Poison);
+            }
+            bool inWater = z <= 0.5f && world.InWater(x);
+            if (inWater && !wasInWater) { world.RequestHint("hint.water"); Fx.Dust(x, y, 4, 0.8f); }
+            wasInWater = inWater;
+            if (world.OnIce(x)) world.RequestHint("hint.ice");
+            if (world.DarkVision > 0) world.RequestHint("hint.dark");
+        }
+
+        public const float HitGraceMs = 300f;
+        double hitGraceUntil;
+
         public override bool TakeHit(HitInfo h)
+        {
+            // Effects raised while taking the hit belong to this fighter's depth, not the attacker's.
+            float lane = world.FxLane;
+            world.FxLane = y;
+            try { return TakeHitCore(h); }
+            finally { world.FxLane = lane; }
+        }
+
+        bool TakeHitCore(HitInfo h)
         {
             if (dead) return false;
             if (Petrified) { Fx.Spark(x, y - 60 - z, 0xc9b28a); return false; }
@@ -998,6 +1101,8 @@ namespace BoLike.Sim
                 }
                 return false;
             }
+            // 10-D3: for 0.3 s after losing HP, other ordinary close-range strikes do nothing (no chain of hits from a crowd).
+            if (h.melee && Now < hitGraceUntil) return false;
             var fx = Fx;
             ActiveBuff shield = null;
             foreach (var b in buffs) if ((b.hits ?? 0) > 0) { shield = b; break; }
@@ -1037,6 +1142,15 @@ namespace BoLike.Sim
                     Sfx.Play("guard");
                     return false;
                 }
+                if (h.projectile && h.source is Enemy shooter && !shooter.def.boss)
+                {
+                    // A small monster's shot is stopped outright: no damage, a short step back and the guard sound.
+                    vx = h.dir * 120;
+                    fx.Spark(x + facing * 25, y - 60, Colors.Guard);
+                    fx.Number(x, y - 110, "擋下", Colors.Guard);
+                    Sfx.Play("guard");
+                    return false;
+                }
                 if (m.counterWindow > 0) counterUntil = Now + m.counterWindow; // 反擊: the next normal hit in the window is boosted
                 int dmg = Math.Max(1, (int)StatFormulas.JsRound(h.damage * m.guardDamageMult));
                 hp = Math.Max(1, hp - dmg);
@@ -1047,6 +1161,10 @@ namespace BoLike.Sim
                 return true;
             }
             hp -= h.damage;
+            hitGraceUntil = Now + HitGraceMs;
+            if (h.slowMs > 0) ApplySlow(h.slowMult, h.slowMs);
+            if (h.playerPoisonMs > 0) ApplyPoison(h.playerPoisonDps, h.playerPoisonMs);
+            if (h.inkMs > 0) { world.InkUntil = Now + h.inkMs; world.InkVision = h.inkVision; Fx.Number(x, y - 150 - z, "墨汁！", 0x8a6fd1, true); }
             world.RaisePlayerHurt();
             // 彈力外殼 (onHurtKnock): a chance to shove the attacker away.
             if (Mods.onHurtKnock > 0 && h.source is Enemy attacker && Rng.Chance(Mods.onHurtKnockChance))

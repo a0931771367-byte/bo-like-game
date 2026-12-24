@@ -14,7 +14,7 @@ namespace BoLike.Game
     /// Runs one Roguelite run: builds the world and views, steps the simulation, and drives the room flow
     /// (waves → clear → perk choice → next room → boss → result). Port of the scene half of GameScene.ts.
     /// </summary>
-    public class GameController : MonoBehaviour
+    public partial class GameController : MonoBehaviour
     {
         public string classId = "swordsman";
         public ulong seedOverride;
@@ -96,7 +96,7 @@ namespace BoLike.Game
             run = RunState.New(classId, save, stageId, seedOverride == 0 ? null : seedOverride);
             stageId = run.stageId;
             save.lastSeedCode = run.SeedCode;
-            world = new World { Rng = run.rng, Inv = run.inv, Mods = run.mods };
+            world = new World { Rng = run.rng, Inv = run.inv, Mods = run.mods, SingleLane = true };
             worldRoot = new GameObject("World").transform;
 
             var cls = GameDb.Class(classId);
@@ -118,6 +118,7 @@ namespace BoLike.Game
                 run.inv.red = snap.red; run.inv.blue = snap.blue; run.inv.gold = snap.gold;
                 run.stardustEarned = snap.stardustEarned;
                 run.roomsCleared = snap.roomsCleared;
+                run.gemMask = snap.gemMask; run.barrelPotions = snap.barrelPotions;
                 runLog.rooms.AddRange(snap.rooms ?? new List<RoomLogEntry>());
                 runLog.skillUps.AddRange(snap.skillUps ?? new List<string>());
                 runLog.resumes = snap.resumes + 1;
@@ -159,6 +160,7 @@ namespace BoLike.Game
             world.WallSpawned += w => WallView.Create(w, worldRoot);
             world.ZoneSpawned += zn => ZoneView.Create(zn, worldRoot);
             world.EnemyKilled += OnEnemyKilled;
+            world.BreakableBroken += OnBarrelBroken;
             world.PlayerDied += OnPlayerDead;
             world.PlayerHurt += () => Hint("hint.dodge");
             world.Toasted += hud.Toast;
@@ -172,7 +174,23 @@ namespace BoLike.Game
             if (!string.IsNullOrEmpty(chapter.ambience)) AudioManager.Instance.PlayAmbience(chapter.ambience, 0.35f); else AudioManager.Instance.StopAmbience();
             EnterRoom(snap != null ? Mathf.Clamp(snap.roomIndex, 0, run.waveSetByRoom.Count - 1) : 0);
             if (snap != null) hud.Toast(GameDb.Str("chapter.resumed"), 2.5f);
-            else ShowStory(run.Stage.story?.before, "before", null);
+            else StartCoroutine(WhenRevealed(() => ShowStory(run.Stage.story?.before, "before", null)));
+        }
+
+        /// <summary>Runs <paramref name="then"/> once the launch transition has lifted (right away when there is none).</summary>
+        System.Collections.IEnumerator WhenRevealed(System.Action then)
+        {
+            while (ScreenTransition.Playing) yield return null;
+            then?.Invoke();
+        }
+
+        /// <summary>A loading-screen tip for this run's chapter: the desert hints in chapter 3, the basics elsewhere.</summary>
+        string LoadingTip()
+        {
+            string[] basics = { "hint.move", "hint.attack", "hint.skill", "hint.dodge", "hint.potion", "hint.door" };
+            string[] desert = { "hint.burrow", "hint.revive", "hint.crab", "hint.guardianBeam", "hint.guardianQuake" };
+            var pool = run.Chapter.order >= 3 ? desert : basics;
+            return GameDb.Str(pool[UnityEngine.Random.Range(0, pool.Length)]);
         }
 
         // ---------- story (S4) ----------
@@ -189,16 +207,25 @@ namespace BoLike.Game
             if (lines == null || lines.Count == 0 || save.storySeen.Contains(seenKey)) { then?.Invoke(); return; }
             save.storySeen.Add(seenKey);
             SaveSystem.Save();
-            var layer = NewOverlay(0.35f);
+            var layer = NewOverlay(0.5f);
             var cls = GameDb.Class(classId);
+            // The speaker's portrait lives in the box; the in-world sprite would otherwise stand half behind the box
+            // with its head poking out above it (罐子 11/3 #1), so the fighters step out of frame for the scene.
+            SetFightersVisible(false);
             DialogueBox.Show(layer, lines, cls.name, $"{classId}_front", () =>
             {
+                SetFightersVisible(true);
                 ClearOverlay();
                 then?.Invoke();
             });
         }
 
         void OnDestroy() => GameInput.Disable();
+
+        void SetFightersVisible(bool on)
+        {
+            foreach (var kv in views) if (kv.Value != null) kv.Value.gameObject.SetActive(on);
+        }
 
         // ---------- resume snapshot (S5) ----------
 
@@ -209,6 +236,7 @@ namespace BoLike.Game
             var p = world.Player;
             save.runSnapshot = new RunSnapshot
             {
+                version = RunSnapshot.CurrentVersion,
                 classId = classId, stageId = run.stageId, seedCode = run.SeedCode,
                 roomIndex = run.roomIndex,
                 perks = run.perks.ConvertAll(pk => pk.id),
@@ -217,6 +245,7 @@ namespace BoLike.Game
                 red = run.inv.red, blue = run.inv.blue, gold = run.inv.gold,
                 stardustEarned = run.stardustEarned, roomsCleared = run.roomsCleared,
                 reviveUsed = run.mods.reviveUsed,
+                gemMask = run.gemMask, barrelPotions = run.barrelPotions,
                 elapsedMs = (int)(world.Now - run.startedAt),
                 rooms = runLog.rooms.FindAll(r => r != roomLog), // the current room is logged again when it is replayed
                 skillUps = new List<string>(runLog.skillUps),
@@ -244,6 +273,7 @@ namespace BoLike.Game
             pendingSpawns = 0;
             roomCleared = doorOpen = transitioning = false;
             boss = null;
+            world.TravelBoost = 1f;
             roomEnteredAt = world.Now;
             roomLog = new RoomLogEntry { roomId = run.CurrentRoomId, waveSet = run.CurrentWaveSet };
             runLog.rooms.Add(roomLog);
@@ -269,6 +299,9 @@ namespace BoLike.Game
             if (background != null) Destroy(background.gameObject);
             background = Background.Create(worldRoot, room.bg, room.bgGroundY, room.width, room.tint);
             world.StageWidth = room.width;
+            world.Features = room.features; world.PhaseDark = 0; world.InkUntil = 0;
+            BuildTerrain(room);
+            BuildProps(room);
             world.LockRight = room.width;
             hud.SetFog(AffixIs("fog") ? 0.45f : 0f);
             if (AffixIs("poisonGround"))
@@ -278,10 +311,15 @@ namespace BoLike.Game
                 for (int k = 0; k < n; k++)
                 {
                     float zx = room.width * (k + 1) / (n + 1f) + (k % 2 == 0 ? -120 : 120);
-                    float zy = k % 2 == 0 ? Units.GroundTopPx + 50 : Units.GroundBottomPx - 50;
-                    world.SpawnZone(new ZoneOpts { x = zx, y = zy, radius = 130, duration = 1e8f, color = 0x7bd13a, what = "poisonGround", hurtsPlayer = true, playerDpsFraction = affix.effect.dpsFraction });
+                    float zy = world.SingleLane ? World.LanePx : k % 2 == 0 ? Units.GroundTopPx + 50 : Units.GroundBottomPx - 50;
+                    zx = Mathf.Clamp(zx, 390f, room.width - 390f); // 10-B3: never within 300 px of the entrance or the door
+                    world.SpawnZone(new ZoneOpts { x = zx, y = zy, radius = 90, duration = 1e8f, color = 0x7bd13a, what = "poisonGround", hurtsPlayer = true, playerDpsFraction = affix.effect.dpsFraction });
                 }
             }
+
+            BuildBarrels(room);
+            pendingGemSources = run.gemMask;
+            if (GemsOn) hud.SetGems(FinalArt.Item(GemKey), GemCount(run.gemMask));
 
             var p = world.Player;
             p.x = 200; p.y = (Units.GroundTopPx + Units.GroundBottomPx) / 2; p.z = 0; p.vx = p.vy = p.vz = 0; p.facing = 1;
@@ -292,8 +330,8 @@ namespace BoLike.Game
             string label = run.InBossRoom ? room.name : $"第 {index + 1} 房  {room.name}";
             SaveSnapshot();
             // The chapter title card on the first room is the cheapest "something new" cue when a scene unlocks (S1).
-            if (index == 0) fx.Banner($"{GameDb.Str("chapter.start").Replace("{n}", run.Chapter.order.ToString())}  {run.Chapter.name}", 0xfff4de, 56);
-            world.Delay(index == 0 ? 1400 : 0, () => fx.Banner(label, 0xffffff, 48));
+            if (index == 0) world.Delay(0, () => fx.Banner($"{GameDb.Str("chapter.start").Replace("{n}", run.Chapter.order.ToString())}  {run.Chapter.name}", 0xfff4de, 56));
+            world.Delay(index == 0 ? 1400 : 350, () => fx.Banner(label, 0xffffff, 48));
             if (affix != null)
             {
                 var a = affix;
@@ -361,7 +399,7 @@ namespace BoLike.Game
                     var e = world.SpawnEnemy(def, x, y, hpMult, atkMult, setup);
                     if (makeElite)
                     {
-                        fx.Banner($"{GameDb.Str("elite.appear")}  {GameDb.Str("elite." + eliteMod)}", 0xffd36b, 44);
+                        fx.Banner($"{GameDb.Str("elite.appear")}  {GameDb.Str("elite." + eliteMod)}", 0xffc93a, 44);
                         fx.Ring(x, y, 120, 0xffd36b, y - 1);
                         fx.Aura(x, y, 0xffd36b);
                         world.Sfx.Play("eliteAppear");
@@ -374,6 +412,13 @@ namespace BoLike.Game
                         fx.Ring(x, y, 90, def.color, y - 1);
                         e.attackReadyAt = world.Now + 900;
                     }
+                    if (def.BigBar && !def.boss)
+                    {
+                        // 中 Boss: boss bar and a banner, no boss music.
+                        hud.ShowBoss(e);
+                        fx.Banner($"{def.name} 出現！", 0xffb3c6, 48);
+                        world.Sfx.Play("eliteAppear");
+                    }
                     if (def.boss)
                     {
                         boss = e;
@@ -385,6 +430,166 @@ namespace BoLike.Game
                     }
                 });
             }
+        }
+
+        // ---------- chapter props (checkpoint lamp, treasure chest) ----------
+        Transform propRoot;
+        SpriteRenderer checkpointSr, chestSr;
+        Sprite checkpointOn, chestOpen;
+
+        ChapterProps PropsFor()
+        {
+            var cp = run.Chapter.props;
+            if (cp != null) return cp;
+            // Chapters 1–3 have art from the earlier batches but no data entry.
+            switch (run.Chapter.id)
+            {
+                case "grassland": return new ChapterProps { chest = "item_chest", checkpoint = "item_checkpoint_lantern", barrel = "item_stump_barrel" };
+                case "mistForest": return new ChapterProps { chest = "item_chest_vine", checkpoint = "item_checkpoint_lantern", barrel = "item_mist_keg" };
+                case "desertRuins": return new ChapterProps { chest = "item_chest_sand", checkpoint = "item_checkpoint_obelisk", barrel = "item_clay_urn" };
+            }
+            return null;
+        }
+
+        /// <summary>Scenery with a meaning: a checkpoint by the exit that lights up when the room is cleared (the run is
+        /// saved there), and in 寶箱房 a chest that opens for the extra card pick. No rules of their own.</summary>
+        void BuildProps(RoomDef room)
+        {
+            if (propRoot != null) Destroy(propRoot.gameObject);
+            propRoot = null; checkpointSr = chestSr = null; checkpointOn = chestOpen = null;
+            var cp = PropsFor();
+            if (cp == null || run.InBossRoom) return;
+            propRoot = new GameObject("Props").transform;
+            propRoot.SetParent(worldRoot, false);
+            SpriteRenderer Put(string name, float x, float heightPx)
+            {
+                var sprite = FinalArt.Item(name);
+                if (sprite == null) return null;
+                var go = new GameObject(name);
+                go.transform.SetParent(propRoot, false);
+                go.transform.position = Space.ToWorld(x, Units.GroundTopPx + 6) + new Vector3(0, heightPx / 2 * Space.Scale, 0);
+                float k = heightPx * Space.Scale / sprite.bounds.size.y;
+                go.transform.localScale = new Vector3(k, k, 1);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.sortingOrder = Space.Order(Units.GroundTopPx) - 300; // behind everyone on the lane
+                return sr;
+            }
+            if (!string.IsNullOrEmpty(cp.checkpoint))
+            {
+                checkpointSr = Put(cp.checkpoint + "_off", room.width - 190, 125);
+                checkpointOn = FinalArt.Item(cp.checkpoint + "_on");
+            }
+            if (AffixIs("treasure") && !string.IsNullOrEmpty(cp.chest))
+            {
+                chestSr = Put(cp.chest + "_closed", room.width - 360, 96);
+                chestOpen = FinalArt.Item(cp.chest + "_open");
+            }
+        }
+
+        void LightProps()
+        {
+            if (checkpointSr != null && checkpointOn != null)
+            {
+                checkpointSr.sprite = checkpointOn;
+                fx.Ring(world.StageWidth - 190, World.LanePx, 90, 0xffe9a8, World.LanePx - 1);
+            }
+            if (chestSr != null && chestOpen != null)
+            {
+                chestSr.sprite = chestOpen;
+                fx.Spark(world.StageWidth - 360, World.LanePx - 60, 0xffd36b, 2f);
+            }
+        }
+
+        // ---------- chapter 4/5 terrain ----------
+        Transform terrainRoot;
+        SpriteRenderer darkOverlay;
+        float darkAlpha, darkVision = 0.55f;
+
+        /// <summary>Marks the room's water and ice on the floor so the player can see where they start and end.</summary>
+        void BuildTerrain(RoomDef room)
+        {
+            if (terrainRoot != null) Destroy(terrainRoot.gameObject);
+            terrainRoot = null;
+            var f = room.features;
+            if (f == null || (f.water == null && f.ice == null)) return;
+            terrainRoot = new GameObject("Terrain").transform;
+            terrainRoot.SetParent(worldRoot, false);
+            void Strip(RoomFeatures.Span sp, Color fill, string art, float maxH, float pairFrom)
+            {
+                float x0 = Mathf.Min(sp.x0, sp.x1), x1 = Mathf.Max(sp.x0, sp.x1);
+                Vector3 a = Space.ToWorld(x0, Units.GroundTopPx), b = Space.ToWorld(x1, Units.GroundBottomPx);
+                // Art's floor painting (batch 14, 1260×300 with a soft shadow margin), behind the fighters and on the walkable
+                // top only. Long spans get several copies side by side, each kept near the painting's own proportions; the
+                // painted edge ends exactly where the slow / slide starts and stops (that is judged by x alone).
+                var sprite = FinalArt.Item(art);
+                bool painted = sprite != null;
+                if (!painted) sprite = SpriteBank.Pool;
+                float spanPx = x1 - x0;
+                // A long span is two half-paintings: each keeps its outer tip and is cut at 63% of its width, and the second
+                // is the mirror of the first, so the cut edges are the same height and meet without a pinched waist (審查 12/24).
+                bool pair = spanPx > pairFrom; // water is one stretched painting up to 500 px: mirrored ripples read as a join
+                float cy = (a.y + b.y) / 2 + 4 * Space.Scale;
+                if (pair && painted)
+                {
+                    const float Cut = 0.63f, TipPad = 38f / 1260f;
+                    var tex = sprite.texture;
+                    var half = FinalArt.Cell("items/" + art, new Rect(0, 0, Mathf.Round(tex.width * Cut), tex.height));
+                    float eachPx = spanPx / 2, hPx = Mathf.Min(maxH, eachPx / 3.2f);
+                    float sx = eachPx * Space.Scale * (Cut / (Cut - TipPad)) / half.bounds.size.x, sy = hPx * (300f / 250f) * Space.Scale / half.bounds.size.y;
+                    float mid = (a.x + b.x) / 2;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var go = new GameObject("Patch");
+                        go.transform.SetParent(terrainRoot, false);
+                        go.transform.localScale = new Vector3(sx, sy, 1);
+                        float edge = half.bounds.max.x * sx - 1.5f * Space.Scale; // overlap the cut edges a little
+                        go.transform.position = new Vector3(i == 0 ? mid - edge : mid + edge, cy - half.bounds.center.y * sy, 0);
+                        var sr = go.AddComponent<SpriteRenderer>();
+                        sr.sprite = half; sr.flipX = i == 1; sr.sortingOrder = Space.OrderGround + 3;
+                    }
+                }
+                else
+                {
+                    float hPx = Mathf.Min(maxH, spanPx / 4.2f);
+                    float marginX = painted ? 1260f / 1194f : 1f, marginY = painted ? 300f / 250f : 1f;
+                    var go = new GameObject("Patch");
+                    go.transform.SetParent(terrainRoot, false);
+                    float sx = spanPx * 1.04f * marginX * Space.Scale / sprite.bounds.size.x, sy = hPx * marginY * Space.Scale / sprite.bounds.size.y;
+                    go.transform.localScale = new Vector3(sx, sy, 1);
+                    go.transform.position = new Vector3((a.x + b.x) / 2 - sprite.bounds.center.x * sx, cy - sprite.bounds.center.y * sy, 0);
+                    var sr = go.AddComponent<SpriteRenderer>();
+                    sr.sprite = sprite; sr.color = painted ? Color.white : fill; sr.sortingOrder = Space.OrderGround + 3;
+                }
+            }
+            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.3f, 0.72f, 0.98f, 0.5f), "terrain_water", 66f, 500f);
+            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.88f, 0.97f, 1f, 0.55f), "terrain_ice", 92f, 570f);
+        }
+
+        /// <summary>黑暗房 / 章魚墨汁: darkness over the field with a lit circle around the hero. Drawn under the effects
+        /// layer, so red warnings, numbers and the HUD stay visible.</summary>
+        void UpdateDark(float dt)
+        {
+            float vision = world.DarkVision;
+            if (vision > 0) darkVision = vision;
+            darkAlpha = Mathf.MoveTowards(darkAlpha, vision > 0 ? 0.88f : 0f, dt * 2.5f);
+            if (darkAlpha <= 0.001f) { if (darkOverlay != null) darkOverlay.enabled = false; return; }
+            if (darkOverlay == null)
+            {
+                var go = new GameObject("Dark");
+                go.transform.SetParent(worldRoot, false);
+                darkOverlay = go.AddComponent<SpriteRenderer>();
+                darkOverlay.sprite = SpriteBank.DarkHole;
+                darkOverlay.sortingOrder = Space.OrderForeground + 500;
+            }
+            darkOverlay.enabled = true;
+            darkOverlay.color = new Color(0.02f, 0.02f, 0.07f, darkAlpha);
+            var p = world.Player;
+            darkOverlay.transform.position = Space.ToWorld(p.x, p.y, p.z + 60);
+            // Lit radius = vision × view height; the sprite's hole is 1/8 of its half-size (about 0.125 with the soft edge).
+            float halfPx = darkVision * Units.ViewHeightPx / 0.125f;
+            float k = halfPx * 2 * Space.Scale / SpriteBank.DarkHole.bounds.size.x;
+            darkOverlay.transform.localScale = new Vector3(k, k, 1);
         }
 
         void UpdateRoomFlow()
@@ -408,6 +613,8 @@ namespace BoLike.Game
         void RoomClear()
         {
             roomCleared = true;
+            LightProps();
+            RoomClearGems();
             var p = world.Player;
             MarkRoomCleared();
             float heal = run.Rules.roomClearHeal + run.mods.roomClearHeal;
@@ -456,6 +663,7 @@ namespace BoLike.Game
         void OpenDoor()
         {
             doorOpen = true;
+            world.TravelBoost = 1.35f; // the walk to the door took up to 14 s of nothing happening (12/24 playthrough numbers)
             world.LockRight = room.width + 400;
             hud.ShowGo(true);
             Hint("hint.door");
@@ -467,8 +675,17 @@ namespace BoLike.Game
             if (world.Player.x >= room.width - 80)
             {
                 transitioning = true;
-                hud.ScreenFlash(1f, run.Rules.roomTransition / 1000f * 0.5f);
-                world.Delay(run.Rules.roomTransition * 0.4f, () => EnterRoom(run.roomIndex + 1));
+                int nextIndex = run.roomIndex + 1;
+                string nextId = run.RoomIdAt(nextIndex);
+                var nextRoom = nextId != null ? GameDb.Room(nextId) : null;
+                bool nextIsBoss = nextIndex >= run.CombatRooms;
+                string title = nextRoom == null ? "" : nextIsBoss ? nextRoom.name : $"第 {nextIndex + 1} 房  {nextRoom.name}";
+                world.Paused = true;
+                hud.ShowGo(false);
+                ScreenTransition.Play(title, LoadingTip(),
+                    onCovered: () => EnterRoom(nextIndex),
+                    onDone: () => { if (overlay == null) world.Paused = false; },
+                    hold: Mathf.Clamp(run.Rules.roomTransition / 1000f * 0.45f, 0.35f, 0.8f));
             }
         }
 
@@ -477,6 +694,7 @@ namespace BoLike.Game
         void OnEnemyKilled(Enemy e)
         {
             var p = world.Player;
+            EnemyKillGems(e);
             // Gold is still tracked for the merchant room later, but the beta shows neither the number nor the HUD counter (v2 E7).
             int gold = e.Revived ? 0 : (int)StatFormulas.JsRound(e.def.gold * (1 + p.PassiveValue(Passive.GoldFind)));
             run.inv.gold += gold;
@@ -488,6 +706,12 @@ namespace BoLike.Game
                 AddStardust(give);
                 fx.Number(e.x, e.y - e.h - 90, $"✦ +{give}", 0xcfe8ff);
                 world.Sfx.Play("card_ruinTreasure");
+            }
+            if (e.def.ai != null && e.def.ai.stardust > 0)
+            {
+                // 中頭目 (銀牙狼王): a fixed stardust reward shown like an elite's; no card, no result screen.
+                AddStardust(e.def.ai.stardust);
+                fx.Number(e.x, e.y - e.h - 120, GameDb.Str("elite.stardust").Replace("{n}", e.def.ai.stardust.ToString()), 0xffd36b, true);
             }
             if (e.elite)
             {
@@ -638,6 +862,7 @@ namespace BoLike.Game
         {
             if (runLogged) return;
             runLogged = true;
+            SettleGems();
             ClearSnapshot();
             runLog.build = BuildInfo.Number;
             runLog.classId = classId;
@@ -673,9 +898,9 @@ namespace BoLike.Game
         RectTransform NewOverlay(float dim = 0.7f)
         {
             ClearOverlay();
-            var layer = UiKit.Layer(overlayCanvas, "Panel");
-            overlay = layer.gameObject;
-            UiKit.Dim(layer, dim);
+            // Modal covers the whole screen (dim + vignette), the returned layer is the safe area for the content.
+            var layer = UiKit.Modal(overlayCanvas.transform, dim);
+            overlay = layer.parent.gameObject;
             world.Paused = true;
             return layer;
         }
@@ -686,10 +911,16 @@ namespace BoLike.Game
             if (choices.Count == 0) { OpenDoor(); return; }
             if (roomLog != null) { roomLog.offered.Clear(); foreach (var c in choices) roomLog.offered.Add(c.id); }
             var layer = NewOverlay(0.6f);
-            UiKit.Text(layer, 0, 110, "選擇一個強化", 34, 0xfff4de, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true);
-            // Art department card frames: 360×520 originals with a 56 px 9-slice border; layout from beta-ui/README.md scaled to the card width.
-            float cardW = 300, cardH = 300f * 520 / 360, gap = 30, k = cardW / 360f;
+            UiKit.Text(layer, 0, 54, "選擇一個強化", 34, 0xfff4de, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true);
+            // Art department card frames: 360×520 originals with a 56 px 9-slice border. Layout (罐子 11/3 #6): the icon
+            // sits higher and smaller so the description gets a full block of its own above the button; the rarity moved
+            // to a tag in the top-left corner; the whole card is tappable, not only the button.
+            float cardW = 330, cardH = 330f * 520 / 360, gap = 28, k = cardW / 360f;
+            // Final card frames (art batch 3) are 360×580 with their own icon window, name ribbon, text plate and button pill.
+            bool finalCards = FinalArt.Ui("card_common") != null;
+            if (finalCards) { cardW = 306; cardH = 306f * 580 / 360; k = cardW / 360f; }
             float startX = -(choices.Count * cardW + (choices.Count - 1) * gap) / 2;
+            float cardY = 104;
             for (int i = 0; i < choices.Count; i++)
             {
                 var perk = choices[i];
@@ -697,27 +928,67 @@ namespace BoLike.Game
                 int frame = perk.rarity == PerkRarity.Epic ? 0x8a4fd1 : perk.rarity == PerkRarity.Rare ? 0x2f6fb5 : 0x5c6b7a;
                 var frameSprite = Resources.Load<Sprite>("UI/card_" + rarityKey);
                 Image card;
+                if (finalCards)
+                {
+                    card = UiKit.Sprite(layer, FinalArt.Ui("card_" + rarityKey), startX + i * (cardW + gap), cardY, cardW, cardH, UiKit.TopCenter);
+                    card.raycastTarget = true;
+                    var tapF = card.gameObject.AddComponent<Button>();
+                    tapF.transition = Selectable.Transition.None;
+                    tapF.onClick.AddListener(() => PickPerk(perk));
+                    if (run.perkStacks.TryGetValue(perk.id, out var nf) && nf > 0)
+                    {
+                        var held = UiKit.Rect(card.transform, -26 * k, 30 * k, 92, 24, 0x2b2140, 0.85f, UiKit.TopRight, UiKit.TopRight);
+                        UiKit.Text(held.transform, 0, 0, $"已持有 ×{nf}", 13, 0xffd36b, UiKit.Center, UiKit.Center, TextAnchor.MiddleCenter, true, 0);
+                    }
+                    var iconF = Resources.Load<Sprite>("Icons/perk_" + perk.id);
+                    if (iconF != null) UiKit.Sprite(card.transform, iconF, 0, 52 * k, 150 * k, 150 * k, UiKit.TopCenter, UiKit.TopCenter);
+                    UiKit.Text(card.transform, 0, 251 * k, perk.name, (int)(30 * k), 0xffffff, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 1);
+                    var descF = UiKit.Text(card.transform, 0, 314 * k, perk.desc, 20, 0x2b2140, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.MiddleCenter, false, 0);
+                    descF.rectTransform.sizeDelta = new Vector2(cardW - 96 * k, 150 * k);
+                    descF.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    descF.verticalOverflow = VerticalWrapMode.Truncate;
+                    descF.lineSpacing = 1.1f;
+                    descF.resizeTextForBestFit = true; descF.resizeTextMinSize = 13; descF.resizeTextMaxSize = 20;
+                    UiKit.Text(card.transform, 0, 511 * k, $"選擇 ({i + 1})", (int)(22 * k), 0xffffff, UiKit.TopCenter, UiKit.Center, TextAnchor.MiddleCenter, true, 1);
+                    continue;
+                }
                 if (frameSprite != null)
                 {
-                    card = UiKit.Sprite(layer, frameSprite, startX + i * (cardW + gap), 140, cardW, cardH, UiKit.TopCenter);
+                    card = UiKit.Sprite(layer, frameSprite, startX + i * (cardW + gap), cardY, cardW, cardH, UiKit.TopCenter);
                     card.type = Image.Type.Sliced;
                     card.preserveAspect = false;
                 }
                 else
                 {
-                    card = UiKit.Rect(layer, startX + i * (cardW + gap), 140, cardW, cardH, frame, 0.95f, UiKit.TopCenter);
+                    card = UiKit.Rect(layer, startX + i * (cardW + gap), cardY, cardW, cardH, frame, 0.95f, UiKit.TopCenter);
                     UiKit.Rect(card.transform, 6, 6, cardW - 12, cardH - 12, 0xf3ecdc, 0.95f);
                 }
-                var icon = Resources.Load<Sprite>("Icons/perk_" + perk.id);
-                if (icon != null) UiKit.Sprite(card.transform, icon, 0, 40 * k, 220 * k, 220 * k, UiKit.TopCenter, UiKit.TopCenter);
-                UiKit.Text(card.transform, 0, 280 * k, perk.name, (int)(40 * k), 0x2b2140, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true, 0);
-                var desc = UiKit.Text(card.transform, 0, 340 * k, perk.desc, (int)(26 * k), 0x4a4060, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, false, 0);
-                desc.rectTransform.sizeDelta = new Vector2(260 * k, 130 * k);
-                desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+                // Tap anywhere on the card.
+                card.raycastTarget = true;
+                var tap = card.gameObject.AddComponent<Button>();
+                tap.transition = Selectable.Transition.None;
+                tap.onClick.AddListener(() => PickPerk(perk));
                 string rarity = perk.rarity == PerkRarity.Epic ? "史詩" : perk.rarity == PerkRarity.Rare ? "稀有" : "普通";
-                string held = run.perkStacks.TryGetValue(perk.id, out var n) && n > 0 ? $"  已持有 ×{n}" : "";
-                UiKit.Text(card.transform, 0, 478 * k, rarity + held, (int)(20 * k), 0x4a4060, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, false, 0);
-                UiKit.Button(card.transform, 0, -52, 200, 48, $"選擇 ({i + 1})", 0xf28c28, () => PickPerk(perk), 20, new Vector2(0.5f, 0), new Vector2(0.5f, 0));
+                var tag = UiKit.Rect(card.transform, 22, 22, 64, 26, frame, 0.95f);
+                UiKit.Text(tag.transform, 0, 0, rarity, 14, 0xffffff, UiKit.Center, UiKit.Center, TextAnchor.MiddleCenter, true, 0);
+                if (run.perkStacks.TryGetValue(perk.id, out var n) && n > 0)
+                {
+                    var held = UiKit.Rect(card.transform, -22, 22, 92, 26, 0x2b2140, 0.85f, UiKit.TopRight, UiKit.TopRight);
+                    UiKit.Text(held.transform, 0, 0, $"已持有 ×{n}", 13, 0xffd36b, UiKit.Center, UiKit.Center, TextAnchor.MiddleCenter, true, 0);
+                }
+                var icon = Resources.Load<Sprite>("Icons/perk_" + perk.id);
+                if (icon != null) UiKit.Sprite(card.transform, icon, 0, 58 * k, 180 * k, 180 * k, UiKit.TopCenter, UiKit.TopCenter);
+                UiKit.Text(card.transform, 0, 248 * k, perk.name, (int)(38 * k), 0x2b2140, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true, 0);
+                // Description on its own light plate: dark text, 22 px, wrapped, never under the button.
+                float descTop = 304 * k, descH = 118 * k;
+                UiKit.Rect(card.transform, 0, descTop - 8, cardW - 64, descH + 14, 0xfffaf0, 0.7f, UiKit.TopCenter, UiKit.TopCenter);
+                var desc = UiKit.Text(card.transform, 0, descTop, perk.desc, 22, 0x2b2140, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, false, 0);
+                desc.rectTransform.sizeDelta = new Vector2(cardW - 84, descH);
+                desc.horizontalOverflow = HorizontalWrapMode.Wrap;
+                desc.verticalOverflow = VerticalWrapMode.Truncate;
+                desc.lineSpacing = 1.1f;
+                desc.resizeTextForBestFit = true; desc.resizeTextMinSize = 15; desc.resizeTextMaxSize = 22;
+                UiKit.Button(card.transform, 0, -30, 210, 50, $"選擇 ({i + 1})", 0xf28c28, () => PickPerk(perk), 21, new Vector2(0.5f, 0), new Vector2(0.5f, 0));
             }
             perkChoices = choices;
         }
@@ -759,6 +1030,8 @@ namespace BoLike.Game
             t.rectTransform.sizeDelta = new Vector2(900, 200);
             string next = unlockedChapter != null ? GameDb.Str("chapter.unlocked").Replace("{name}", unlockedChapter.name) : NextUnlockLine(save);
             if (next != null) UiKit.Text(layer, 0, 330, next, 22, 0xffd36b, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true);
+            if (gemResultLine != null)
+                UiKit.Text(layer, 0, 392, gemResultLine, 18, 0x9fe4ff, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter, true).rectTransform.sizeDelta = new Vector2(900, 60);
             if (cardDrop != null) ShowCardDrop(layer, cardDrop);
             var (owned, total) = Cards.Collection(save);
             if (total > 0) UiKit.Text(layer, 0, 366, $"{GameDb.Str("card.title")} {owned}/{total}", 16, 0xcfd4e6, UiKit.TopCenter, UiKit.TopCenter, TextAnchor.UpperCenter);
@@ -982,12 +1255,16 @@ namespace BoLike.Game
 
         void Restart(string cls)
         {
-            Destroy(gameObject);
-            Destroy(worldRoot.gameObject);
-            Destroy(cam.gameObject);
-            Destroy(hud.gameObject);
-            if (touch != null) Destroy(touch.gameObject);
-            Launch(cls, stageId);
+            string stage = stageId;
+            ScreenTransition.Play(run.Chapter.name, LoadingTip(), () =>
+            {
+                Destroy(gameObject);
+                Destroy(worldRoot.gameObject);
+                Destroy(cam.gameObject);
+                Destroy(hud.gameObject);
+                if (touch != null) Destroy(touch.gameObject);
+                Launch(cls, stage);
+            });
         }
 
         void OnApplicationPause(bool pauseStatus)
@@ -1021,6 +1298,12 @@ namespace BoLike.Game
 
         void Update()
         {
+            if (ScreenTransition.Playing)
+            {
+                GameInput.Reset();
+                foreach (var kv in views) kv.Value.Sync();
+                return;
+            }
             if (overlay != null)
             {
                 var kb = Keyboard.current;
@@ -1045,6 +1328,8 @@ namespace BoLike.Game
             cam.Follow(dt);
             background?.Parallax(world.CamX);
             foreach (var kv in views) kv.Value.Sync();
+            UpdateDark(dt);
+            UpdateLoot(dt);
         }
     }
 }

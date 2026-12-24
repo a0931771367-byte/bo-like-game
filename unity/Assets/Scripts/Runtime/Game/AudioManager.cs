@@ -100,6 +100,7 @@ namespace BoLike.Game
             ["select"] = new Cue { files = new[] { "sfx_ui_select" }, volume = 0.7f, pitchVar = 0.02f },
             ["text"] = new Cue { files = new[] { "sfx_ui_text" }, volume = 0.5f, minGapMs = 40f },
             ["wolfGrowl"] = new Cue { files = new[] { "sfx_wolf_growl" } },
+            ["wolfHowl"] = new Cue { files = new[] { "sfx_wolf_howl" }, fallback = "wolfGrowl" },
             ["bugChirp"] = new Cue { files = new[] { "sfx_bug_chirp" }, volume = 0.6f },
             ["flowerBite"] = new Cue { files = new[] { "sfx_flower_bite" } },
             // Beta 2 (audio/phase2-assets-v1.md): card drop, card activations (sfx_card_fx_<cardId>), elite, talents, dialog.
