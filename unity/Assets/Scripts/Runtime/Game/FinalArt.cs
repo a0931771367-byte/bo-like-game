@@ -17,6 +17,8 @@ namespace BoLike.Game
         public class EnemyArt
         {
             public List<string> frames; public float refH, refW; public bool facesLeft;
+            /// <summary>Ms per walk frame when the art sets its own pace (狼王 110); 0 = the default 125.</summary>
+            public float walkMs;
             [JsonIgnore] public string folder;
             /// <summary>True when the art was made for this monster itself (not borrowed from its base sprite), so the data's tint is not applied.</summary>
             [JsonIgnore] public bool own;

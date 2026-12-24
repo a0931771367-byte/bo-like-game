@@ -26,7 +26,7 @@ export const CHAPTER_ORDER = ['grassland', 'mistForest', 'desertRuins', 'harborD
 export const RUN_STAGES: Record<string, RunStageDef> = {
   'grassland-3': {
     id: 'grassland-3', chapterId: 'grassland', index: 3, name: '布丁巨像之丘', desc: '果凍怪與野狼出沒的草原，盡頭是暴走的布丁巨像。',
-    timeOfDay: 'day', combatRooms: 4, pool: ROOM_POOL, finale: { kind: 'boss', enemy: 'jellyKing', room: BOSS_ROOM },
+    timeOfDay: 'day', combatRooms: 4, pool: ROOM_POOL, midBoss: { room: 'wolfAmbush', slot: 2 }, finale: { kind: 'boss', enemy: 'jellyKing', room: BOSS_ROOM },
     scaling: { hp: [1.5, 2.2, 3.0, 4.0], atk: [1.0, 1.25, 1.5, 1.8], boss: { hp: 2.5, atk: 1.4 } },
     affixes: ['fog', 'treasure', 'rush'], story: { before: '1-1', after: '1-1' },
   },
@@ -39,7 +39,7 @@ export const RUN_STAGES: Record<string, RunStageDef> = {
   'desertRuins-3': {
     id: 'desertRuins-3', chapterId: 'desertRuins', index: 3, name: '守衛的祭壇', desc: '流沙與陵墓之間，沉睡百年的守衛石像再度睜眼。',
     timeOfDay: 'day', combatRooms: 4, pool: ['sandDune', 'cactusGrove', 'tombHall', 'crabShore'], finale: { kind: 'boss', enemy: 'ruinGuardian', room: 'guardianAltar' },
-    scaling: { hp: [0.8, 1.1, 1.5, 1.9], atk: [0.8, 0.9, 1.05, 1.2], boss: { hp: 1.15, atk: 1.0 } },
+    scaling: { hp: [0.70, 0.97, 1.32, 1.67], atk: [0.8, 0.9, 1.05, 1.2], boss: { hp: 1.15, atk: 1.0 } },
     affixes: ['fog', 'poisonGround', 'treasure', 'elite', 'rush'], story: { before: '3-1', after: '3-1' },
   },
   // 第 4、5 章：敵人基礎值約第 3 章 ×1.25，槽位倍率調低，實際房間總血量每章約 +12%、Boss 有效血量 +15%（design/09 §5）。
@@ -52,7 +52,7 @@ export const RUN_STAGES: Record<string, RunStageDef> = {
   'iceCave-3': {
     id: 'iceCave-3', chapterId: 'iceCave', index: 3, name: '騎士之門', desc: '冰霜蝙蝠、打不死的骷髏兵與冰靈，地道盡頭站著一名不肯倒下的騎士。',
     timeOfDay: 'night', combatRooms: 4, pool: ['crystalGallery', 'boneCrypt', 'frostLake', 'kingsTunnel'], finale: { kind: 'boss', enemy: 'skeletonKnight', room: 'knightGate' },
-    scaling: { hp: [0.9, 1.25, 1.65, 2.1], atk: [0.7, 0.8, 0.9, 1.0], boss: { hp: 1.1, atk: 1.05 } },
+    scaling: { hp: [0.79, 1.10, 1.45, 1.85], atk: [0.7, 0.8, 0.9, 1.0], boss: { hp: 1.1, atk: 1.05 } },
     affixes: ['treasure', 'elite', 'rush'], story: { before: '5-1', after: '5-1' },
   },
 };

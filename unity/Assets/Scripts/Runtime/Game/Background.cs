@@ -94,10 +94,11 @@ namespace BoLike.Game
             float skyH = Units.ViewHeightPx + 30f, midH = H("L1_mid", 470f), nearH = H("L2_near", 470f);
             float fgTopH = H("L4_fg_top", 300f), fgBotH = H("L4_fg_bottom", 420f);
             //            layer        parallax  height on screen, top y (px)                order                 colour
-            // Boss room painting (審查 12/2): it does not scroll with the room. The statue (60.7% across the painting) sits
-            // at the middle of the screen when the camera is at the middle of the room, with 3% of drift for depth.
+            // Boss room painting (審查 12/2): it does not scroll with the room. The 2560-wide painting (12/24) has the statue
+            // at its centre, which sits at the middle of the screen when the camera is at the middle of the room, with 3% of
+            // drift for depth; the screen's aspect crops its sides (1778 px wide here, a 19.5:9 view is 1560).
             bool bossRoom = folder == "chapter3_boss";
-            if (bossRoom) Layer(folder, info, "L0_sky", 0.03f, skyH, -27f, Space.OrderSky, c, stageWidth, 0.607f);
+            if (bossRoom) Layer(folder, info, "L0_sky", 0.03f, skyH, -27f, Space.OrderSky, c, stageWidth, 0.5f);
             else Layer(folder, info, "L0_sky", 0.05f, skyH, -27f, Space.OrderSky, c, stageWidth);
             Layer(folder, info, "L1_mid", 0.3f, midH, groundTop + 60f - midH, Space.OrderSky + 10, c, stageWidth);
             Layer(folder, info, "L2_near", 0.62f, nearH, groundTop + 42f - nearH, Space.OrderSky + 20, c, stageWidth);
@@ -137,8 +138,11 @@ namespace BoLike.Game
             if (centreFrac.HasValue)
             {
                 // One picture locked to the room's centre, with a mirrored copy on each side for wide screens.
-                float camMid = Mathf.Max(0, stageWidth - Units.ViewWidthPx) / 2f;
-                left = Units.ViewWidthPx / 2f + camMid * factor - centreFrac.Value * w;
+                // The view is as wide as the screen's shape makes it (4:3 = 960 px, 19.5:9 = 1560), not always 1280.
+                var mc = Camera.main;
+                float viewW = Units.ViewHeightPx * (mc != null ? mc.aspect : Screen.width / (float)Mathf.Max(1, Screen.height));
+                float camMid = Mathf.Max(0, stageWidth - viewW) / 2f;
+                left = viewW / 2f + camMid * factor - centreFrac.Value * w;
                 first = -1; n = 2;
             }
             for (int i = first; i < n; i++)

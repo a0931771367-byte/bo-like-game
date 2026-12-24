@@ -191,6 +191,8 @@ namespace BoLike.Data
         public float blockChance, blockMs = 600, blockFrontMult = 0.1f; public bool holyNoRevive;
         // hopperStatus
         public string status; public float ms = 2000, dpsAtk = 0.2f, mult = 0.7f;
+        // alphaWolf (銀牙狼王, design doc 10 §12): howl on entering and when calling wolves; fixed stardust on the kill
+        public float howlMs = 900, summonHowlMs = 700; public int stardust;
         // bosses
         public AiMove slam, ink, charge;
     }

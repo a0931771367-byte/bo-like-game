@@ -353,11 +353,6 @@
         "enemy": "wolf",
         "side": "left",
         "delay": 1600
-       },
-       {
-        "enemy": "jelly",
-        "side": "right",
-        "delay": 2000
        }
       ],
       "timeout": 14000
@@ -365,22 +360,12 @@
      {
       "spawns": [
        {
-        "enemy": "nightWolf",
+        "enemy": "wolfKing",
         "side": "right",
         "delay": 0
-       },
-       {
-        "enemy": "wolf",
-        "side": "left",
-        "delay": 800
-       },
-       {
-        "enemy": "wolf",
-        "side": "right",
-        "delay": 1800
        }
       ],
-      "timeout": 16000
+      "timeout": 24000
      }
     ],
     [
@@ -412,11 +397,6 @@
         "delay": 0
        },
        {
-        "enemy": "wolf",
-        "side": "right",
-        "delay": 300
-       },
-       {
         "enemy": "bug",
         "side": "left",
         "delay": 1200
@@ -424,7 +404,7 @@
        {
         "enemy": "wolf",
         "side": "left",
-        "delay": 2200
+        "delay": 1600
        }
       ],
       "timeout": 14000
@@ -432,22 +412,12 @@
      {
       "spawns": [
        {
-        "enemy": "nightWolf",
+        "enemy": "wolfKing",
         "side": "left",
         "delay": 0
-       },
-       {
-        "enemy": "nightWolf",
-        "side": "right",
-        "delay": 1200
-       },
-       {
-        "enemy": "jelly",
-        "side": "left",
-        "delay": 2000
        }
       ],
-      "timeout": 16000
+      "timeout": 24000
      }
     ]
    ]

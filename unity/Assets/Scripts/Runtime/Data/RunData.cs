@@ -204,6 +204,8 @@ namespace BoLike.Data
         public int combatRooms;
         public List<string> pool = new();
         public StageFinale finale = new();
+        /// <summary>Pins <c>room</c> to combat slot <c>slot</c> (0-based) whatever the seed drew (design doc 10 §12: 狼王 is always room 3).</summary>
+        public MidBossSlot midBoss;
         /// <summary>Per-stage enemy multipliers; null falls back to <see cref="RunRules.roomScaling"/>.</summary>
         public RoomScaling scaling;
         public List<string> affixes = new();
@@ -214,6 +216,7 @@ namespace BoLike.Data
         public bool HasBossRoom => finale != null && finale.kind == FinaleKind.Boss && !string.IsNullOrEmpty(finale.room);
     }
 
+    public class MidBossSlot { public string room; public int slot; }
     public class StageStoryKeys { public string before, after; }
 
     public class ChapterTable

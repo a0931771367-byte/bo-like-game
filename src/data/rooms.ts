@@ -44,13 +44,13 @@ export const ROOMS: Record<string, RoomDef> = {
     waveSets: [
       [
         wave(12000, sp('wolf', 'right', 0), sp('wolf', 'left', 900)),
-        wave(14000, sp('wolf', 'right', 0), sp('jelly', 'left', 400), sp('wolf', 'left', 1600), sp('jelly', 'right', 2000)),
-        wave(16000, sp('nightWolf', 'right', 0), sp('wolf', 'left', 800), sp('wolf', 'right', 1800)),
+        wave(14000, sp('wolf', 'right', 0), sp('jelly', 'left', 400), sp('wolf', 'left', 1600)),
+        wave(24000, sp('wolfKing', 'right', 0)),
       ],
       [
         wave(12000, sp('wolf', 'left', 0), sp('jelly', 'right', 600), sp('wolf', 'right', 1400)),
-        wave(14000, sp('wolf', 'right', 0), sp('wolf', 'right', 300), sp('bug', 'left', 1200), sp('wolf', 'left', 2200)),
-        wave(16000, sp('nightWolf', 'left', 0), sp('nightWolf', 'right', 1200), sp('jelly', 'left', 2000)),
+        wave(14000, sp('wolf', 'right', 0), sp('bug', 'left', 1200), sp('wolf', 'left', 1600)),
+        wave(24000, sp('wolfKing', 'left', 0)),
       ],
     ],
   },

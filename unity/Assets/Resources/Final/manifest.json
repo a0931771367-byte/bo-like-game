@@ -145,7 +145,7 @@
     },
     "run": {
      "n": 6,
-     "ms": 80,
+     "ms": 95,
      "hold": 0
     },
     "attack1": {
@@ -190,7 +190,7 @@
     },
     "run": {
      "n": 6,
-     "ms": 80,
+     "ms": 95,
      "hold": 0
     },
     "attack1": {
@@ -676,6 +676,23 @@
    ],
    "refH": 560.0,
    "refW": 560.0
+  },
+  "wolfLord": {
+   "frames": [
+    "attack",
+    "attack_ready",
+    "dead",
+    "howl",
+    "hurt",
+    "knock",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+   ],
+   "refH": 267.0,
+   "refW": 567.0,
+   "walkMs": 110
   }
  },
  "bg": {
@@ -811,7 +828,7 @@
   },
   "chapter3_boss": {
    "L0_sky": {
-    "w": 1280.0,
+    "w": 1706.7,
     "h": 720.0
    },
    "L3_ground": {

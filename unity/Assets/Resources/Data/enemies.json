@@ -277,6 +277,44 @@
   "spriteH": 150
  },
  {
+  "id": "wolfKing",
+  "sprite": "wolfLord",
+  "name": "銀牙狼王",
+  "hp": 360,
+  "atk": 22,
+  "def": 4,
+  "mdef": 2,
+  "element": "earth",
+  "exp": 64,
+  "gold": 50,
+  "speed": 190,
+  "w": 200,
+  "h": 120,
+  "color": 14474480,
+  "behavior": "lunger",
+  "attackRange": 350,
+  "windup": 600,
+  "attackCd": 1900,
+  "spriteH": 200,
+  "phases": [
+   {
+    "at": 0.5,
+    "action": "summon",
+    "spawn": [
+     "wolf",
+     "wolf"
+    ]
+   }
+  ],
+  "ai": {
+   "kind": "alphaWolf",
+   "miniBoss": true,
+   "howlMs": 900,
+   "summonHowlMs": 700,
+   "stardust": 10
+  }
+ },
+ {
   "id": "sandworm",
   "name": "沙蟲",
   "hp": 110,
@@ -306,7 +344,7 @@
   "name": "仙人掌哨",
   "hp": 140,
   "atk": 22,
-  "def": 8,
+  "def": 6,
   "mdef": 4,
   "element": "earth",
   "exp": 30,
@@ -352,7 +390,7 @@
   "name": "沙蟹",
   "hp": 210,
   "atk": 23,
-  "def": 12,
+  "def": 8,
   "mdef": 3,
   "element": "earth",
   "exp": 38,
@@ -367,7 +405,7 @@
   "attackCd": 1800,
   "spriteH": 84,
   "facingDef": {
-   "front": 0.5,
+   "front": 0.7,
    "back": 1.6
   }
  },
@@ -619,7 +657,7 @@
   "name": "骷髏兵",
   "hp": 230,
   "atk": 32,
-  "def": 9,
+  "def": 6,
   "mdef": 4,
   "element": "dark",
   "exp": 48,
@@ -668,8 +706,8 @@
   "ai": {
    "kind": "frostCaster",
    "keepDist": [
-    260,
-    400
+    200,
+    320
    ],
    "puffSpeed": 200,
    "range": 260,

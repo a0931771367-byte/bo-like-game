@@ -626,7 +626,7 @@
   },
   "combo": [
    {
-    "power": 0.9,
+    "power": 1.05,
     "range": 100,
     "startup": 100,
     "active": 90,
@@ -636,7 +636,7 @@
     "stun": 320
    },
    {
-    "power": 0.9,
+    "power": 1.05,
     "range": 100,
     "startup": 100,
     "active": 90,
@@ -646,7 +646,7 @@
     "stun": 320
    },
    {
-    "power": 1.4,
+    "power": 1.8,
     "range": 115,
     "startup": 150,
     "active": 100,

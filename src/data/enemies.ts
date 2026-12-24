@@ -35,19 +35,25 @@ export const ENEMIES: Record<string, EnemyDef> = {
   wolfLord: { id: 'wolfLord', sprite: 'wolf', tint: 0xd8d8e8, name: '銀牙狼王', hp: 1700, atk: 26, def: 6, mdef: 3, element: 'earth', exp: 260, gold: 200, speed: 190,
     w: 120, h: 70, color: 0xdcdcf0, behavior: 'lunger', attackRange: 320, windup: 600, attackCd: 1900, boss: true, spriteH: 150 },
 
+  // 第 1 章中 Boss（design/10 §12）。不設 boss:true，避免觸發掉卡／結算／Boss 音樂；圖用 wolfLord 資料夾。
+  wolfKing: { id: 'wolfKing', sprite: 'wolfLord', name: '銀牙狼王', hp: 360, atk: 22, def: 4, mdef: 2, element: 'earth', exp: 64, gold: 50, speed: 190,
+    w: 200, h: 120, color: 0xdcdcf0, behavior: 'lunger', attackRange: 350, windup: 600, attackCd: 1900, spriteH: 200,
+    phases: [{ at: 0.5, action: 'summon', spawn: ['wolf', 'wolf'] }],
+    ai: { kind: 'alphaWolf', miniBoss: true, howlMs: 900, summonHowlMs: 700, stardust: 10 } },
+
   // ---- chapter 3: desert ruins (封測 2，11/1 凍結；名稱待美術定稿後可微調，id 不改) ----
   // 基礎值比第 2 章高一階（蘑菇 170/21 → 木乃伊 170/25、沙蟹 210/23），章內再吃 RUN_STAGES 的倍率。
   sandworm: { id: 'sandworm', name: '沙蟲', hp: 110, atk: 24, def: 3, mdef: 2, element: 'earth', exp: 30, gold: 16, speed: 90,
     w: 64, h: 50, color: 0xd9b36b, behavior: 'burrower', attackRange: 90, windup: 420, attackCd: 1700, spriteH: 96,
     burrow: { triggerRange: 220, emergeDelay: 1200, rest: 4000 } },
-  cactusTurret: { id: 'cactusTurret', name: '仙人掌哨', hp: 140, atk: 22, def: 8, mdef: 4, element: 'earth', exp: 30, gold: 16, speed: 0,
+  cactusTurret: { id: 'cactusTurret', name: '仙人掌哨', hp: 140, atk: 22, def: 6, mdef: 4, element: 'earth', exp: 30, gold: 16, speed: 0,
     w: 60, h: 110, color: 0x5fae5a, behavior: 'turret', attackRange: 560, windup: 650, attackCd: 2500, spriteH: 150, volley: 2 },
   mummy: { id: 'mummy', name: '小木乃伊', hp: 170, atk: 25, def: 5, mdef: 5, element: 'dark', exp: 36, gold: 18, speed: 75,
     w: 56, h: 80, color: 0xe8dcc0, behavior: 'reviver', attackRange: 80, windup: 560, attackCd: 1900, spriteH: 112,
     revive: { delay: 3000, pileHp: 60, fraction: 0.5 } },
-  sandCrab: { id: 'sandCrab', name: '沙蟹', hp: 210, atk: 23, def: 12, mdef: 3, element: 'earth', exp: 38, gold: 20, speed: 110,
+  sandCrab: { id: 'sandCrab', name: '沙蟹', hp: 210, atk: 23, def: 8, mdef: 3, element: 'earth', exp: 38, gold: 20, speed: 110,
     w: 90, h: 50, color: 0xd98a5a, behavior: 'crab', attackRange: 85, windup: 480, attackCd: 1800, spriteH: 84,
-    facingDef: { front: 0.5, back: 1.6 } },
+    facingDef: { front: 0.7, back: 1.6 } },
   // Boss：砸地震波（跳躍可躲）、雷射掃射（前搖 700 ms 紅線預告、閃避穿過）、HP 50% 石化護甲 4 秒並召 2 木乃伊。
   ruinGuardian: { id: 'ruinGuardian', name: '遺跡守衛石像', hp: 3400, atk: 34, def: 10, mdef: 8, element: 'neutral', exp: 520, gold: 400, speed: 55,
     w: 170, h: 200, color: 0xb8a98a, behavior: 'bossGuardian', attackRange: 200, windup: 700, attackCd: 2000, boss: true, spriteH: 320,
@@ -86,13 +92,13 @@ export const ENEMIES: Record<string, EnemyDef> = {
   // ---- chapter 5: ice cave（design/09，12/2）----
   iceBat: { id: 'iceBat', name: '冰霜蝙蝠', hp: 130, atk: 30, def: 2, mdef: 4, element: 'water', exp: 44, gold: 24, speed: 175,
     w: 60, h: 46, color: 0x7fa8e8, behavior: 'flyer', attackRange: 85, windup: 450, attackCd: 1700, spriteH: 96 },
-  skeletonSoldier: { id: 'skeletonSoldier', name: '骷髏兵', hp: 230, atk: 32, def: 9, mdef: 4, element: 'dark', exp: 48, gold: 26, speed: 80,
+  skeletonSoldier: { id: 'skeletonSoldier', name: '骷髏兵', hp: 230, atk: 32, def: 6, mdef: 4, element: 'dark', exp: 48, gold: 26, speed: 80,
     w: 58, h: 84, color: 0xdedad0, behavior: 'reviver', attackRange: 85, windup: 450, attackCd: 1900, spriteH: 116,
     revive: { delay: 3000, pileHp: 90, fraction: 0.35 },
     ai: { kind: 'skeleton', blockChance: 0.2, blockMs: 600, blockFrontMult: 0.1, holyNoRevive: true } },
   iceSpirit: { id: 'iceSpirit', name: '冰靈', hp: 170, atk: 28, def: 3, mdef: 12, element: 'water', exp: 46, gold: 24, speed: 70,
     w: 56, h: 60, color: 0xa8e0f0, behavior: 'turret', attackRange: 420, windup: 500, attackCd: 2800, spriteH: 104,
-    ai: { kind: 'frostCaster', keepDist: [260, 400], puffSpeed: 200, range: 260, radius: 70, power: 0.5, slow: 0.6, slowMs: 2000 } },
+    ai: { kind: 'frostCaster', keepDist: [200, 320], puffSpeed: 200, range: 260, radius: 70, power: 0.5, slow: 0.6, slowMs: 2000 } },
   // 冰布丁（美術 batch2 pudding_ice）：第 5 章的填充怪，命中減速。
   iceJelly: { id: 'iceJelly', name: '冰布丁', hp: 105, atk: 25, def: 2, mdef: 4, element: 'water', exp: 30, gold: 16, speed: 110,
     w: 46, h: 40, color: 0x8fd8f0, behavior: 'hopper', attackRange: 60, windup: 360, attackCd: 1400, spriteH: 76,

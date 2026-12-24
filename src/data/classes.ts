@@ -87,9 +87,9 @@ export const CLASSES: ClassDef[] = [
     hpBase: 125, hpPerLv: 13, spBase: 55, spPerLv: 6, weaponAtk: 13,
     baseStats: { str: 3, agi: 3, vit: 4, int: 6, dex: 4, luk: 1 },
     combo: [
-      hit(0.9, 100, 100, 90, 180, 60),
-      hit(0.9, 100, 100, 90, 190, 60),
-      hit(1.4, 115, 150, 100, 320, 340, 420, 480),
+      hit(1.05, 100, 100, 90, 180, 60),
+      hit(1.05, 100, 100, 90, 190, 60),
+      hit(1.8, 115, 150, 100, 320, 340, 420, 480),
     ],
     air: hit(1.0, 95, 70, 170, 130, 150, 0, 340),
     dodge: { kind: 'graceStep', name: '聖光步', desc: '輕盈地滑開，成功閃過攻擊時回復少量 HP', distance: 160, duration: 260, invuln: 300, cooldown: 1100, onAvoidHeal: 0.03 },

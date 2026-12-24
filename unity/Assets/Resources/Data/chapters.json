@@ -105,6 +105,10 @@
     "wolfAmbush",
     "emberField"
    ],
+   "midBoss": {
+    "room": "wolfAmbush",
+    "slot": 2
+   },
    "finale": {
     "kind": "boss",
     "enemy": "jellyKing",
@@ -208,10 +212,10 @@
    },
    "scaling": {
     "hp": [
-     0.8,
-     1.1,
-     1.5,
-     1.9
+     0.7,
+     0.97,
+     1.32,
+     1.67
     ],
     "atk": [
      0.8,
@@ -305,10 +309,10 @@
    },
    "scaling": {
     "hp": [
-     0.9,
-     1.25,
-     1.65,
-     2.1
+     0.79,
+     1.1,
+     1.45,
+     1.85
     ],
     "atk": [
      0.7,

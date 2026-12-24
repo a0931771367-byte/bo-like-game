@@ -236,6 +236,7 @@ namespace BoLike.Game
             var p = world.Player;
             save.runSnapshot = new RunSnapshot
             {
+                version = RunSnapshot.CurrentVersion,
                 classId = classId, stageId = run.stageId, seedCode = run.SeedCode,
                 roomIndex = run.roomIndex,
                 perks = run.perks.ConvertAll(pk => pk.id),
@@ -705,6 +706,12 @@ namespace BoLike.Game
                 AddStardust(give);
                 fx.Number(e.x, e.y - e.h - 90, $"✦ +{give}", 0xcfe8ff);
                 world.Sfx.Play("card_ruinTreasure");
+            }
+            if (e.def.ai != null && e.def.ai.stardust > 0)
+            {
+                // 中頭目 (銀牙狼王): a fixed stardust reward shown like an elite's; no card, no result screen.
+                AddStardust(e.def.ai.stardust);
+                fx.Number(e.x, e.y - e.h - 120, GameDb.Str("elite.stardust").Replace("{n}", e.def.ai.stardust.ToString()), 0xffd36b, true);
             }
             if (e.elite)
             {

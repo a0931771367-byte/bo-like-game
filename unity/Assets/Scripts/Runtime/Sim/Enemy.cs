@@ -62,6 +62,12 @@ namespace BoLike.Sim
         public double PetrifiedUntil;
         public bool Enraged;
         public bool PetrifiedBoss => Now < PetrifiedUntil;
+        /// <summary>銀牙狼王: walking in to howl (Entering), and standing still howling (entrance 900 ms, calling wolves 700 ms).
+        /// It can be hit the whole time; the howl is never interrupted.</summary>
+        public bool Entering { get; private set; }
+        public double HowlUntil { get; private set; }
+        public bool Howling => !dead && Now < HowlUntil;
+        float enterFromX;
         readonly HashSet<int> phasesDone = new();
         int beamDir = 1;
         bool beamFired;
@@ -112,6 +118,7 @@ namespace BoLike.Sim
             phase = Rng.Value * 1000f;
             if (def.behavior == EnemyBehavior.Burrower && def.burrow != null) Burrowed = true;
             if (Ai == "tentacle") { Submerged = true; BubbleUntil = Now + def.ai.bubbleMs; }
+            if (Ai == "alphaWolf") { Entering = true; enterFromX = x; attackReadyAt = Now + 60000; }
         }
 
         public Defender Defender() => new()
@@ -265,7 +272,7 @@ namespace BoLike.Sim
                     vx *= 0.85f;
                     if (stateTime >= (def.boss ? 500 : 400))
                     {
-                        retreatUntil = def.behavior == EnemyBehavior.Lunger && !def.boss ? Now + 900 : 0;
+                        retreatUntil = def.behavior == EnemyBehavior.Lunger && !def.boss && Ai != "alphaWolf" ? Now + 900 : 0; // 狼王 stays in the fight after a bite
                         SetState(FighterState.Idle);
                         if (Ai == "tentacle") { Submerged = true; BubbleUntil = 0; submergeUntil = Now + def.ai.retreatMs; Fx.Dust(x, y, 6, 1f); }
                     }
@@ -373,6 +380,29 @@ namespace BoLike.Sim
                 if (state != FighterState.Idle) SetState(FighterState.Idle);
                 return;
             }
+            if (Entering)
+            {
+                // 狼王 walks about 220 px into the view, then howls; its first bite comes 600 ms after the howl ends.
+                facing = dx >= 0 ? 1 : -1;
+                if (Math.Abs(x - enterFromX) < 280 && dist > def.w / 2 + 120)
+                {
+                    vx = Math.Sign(dx) * def.speed * SpeedMult; vy = 0;
+                    if (state != FighterState.Walk) SetState(FighterState.Walk);
+                    return;
+                }
+                Entering = false;
+                HowlUntil = Now + def.ai.howlMs;
+                attackReadyAt = HowlUntil + 600;
+                world.Sfx.Play("wolfHowl");
+                Fx.Shake(260, 0.006f);
+                Fx.Ring(x, y, 220, 0xdcdcf0, y - 1);
+            }
+            if (Howling)
+            {
+                vx = vy = 0;
+                if (state != FighterState.Idle) SetState(FighterState.Idle);
+                return;
+            }
             if (Hiding || Blocking || Staggered || Broken)
             {
                 vx = vy = 0;
@@ -416,6 +446,17 @@ namespace BoLike.Sim
                         vx = vy = 0;
                         if (state != FighterState.Idle) SetState(FighterState.Idle);
                         if (bd == null) { Burrowed = false; break; }
+                        if (EmergeAt <= 0 && dist > 600)
+                        {
+                            // Left far behind under the sand, the room could not be cleared without hunting for the pile
+                            // (design doc 10 §10.5): it tunnels to 200 px from the player, on the side it was on.
+                            var (bmin, bmax) = world.PlayerBounds();
+                            float tx = p.x - Math.Sign(dx) * 200;
+                            if (tx < bmin + 40 || tx > bmax - 40) tx = p.x + Math.Sign(dx) * 200;
+                            x = Mathf.Clamp(tx, bmin + 40, bmax - 40);
+                            Fx.Dust(x, y, 8, 1.2f);
+                            return;
+                        }
                         if (EmergeAt <= 0 && dist < bd.triggerRange && Math.Abs(dy) < 90)
                         {
                             // The pile starts shaking; the worm bursts out emergeDelay later.
@@ -499,7 +540,7 @@ namespace BoLike.Sim
                         break;
                     }
                     if (cornered) retreatUntil = 0;
-                    if (dist < def.attackRange && (dist > 90 || cornered) && aligned && canAttack) { lungeDir = sdx == 0 ? 1 : sdx; SetState(FighterState.Windup); return; }
+                    if (dist < def.attackRange && (dist > 90 || cornered) && aligned && canAttack) { lungeDir = sdx == 0 ? 1 : sdx; if (Ai == "alphaWolf") world.RequestHint("hint.wolfKing"); SetState(FighterState.Windup); return; }
                     vx = sdx * sp * (dist > 150 ? 1 : cornered ? 0 : -0.6f);
                     vy = Clamp1(dy / 20) * sp * 0.7f;
                     break;
@@ -562,7 +603,7 @@ namespace BoLike.Sim
             if (!slot && Now >= attackReadyAt && dist < holdDist && !Ranged)
                 vx = dist > holdDist - 30 || Cornered(-sdx) ? 0 : -sdx * sp * 0.5f; // waiting for a turn: hover out of reach
             // A boss stops one body away instead of walking into the player (審查部 12/2: it covered the hero).
-            if (def.boss && dist < def.w / 2 + 80 && Math.Sign(vx) == sdx) vx = 0;
+            if ((def.boss || Ai == "alphaWolf") && dist < def.w / 2 + 80 && Math.Sign(vx) == sdx) vx = 0;
             // 10-D2: monsters standing inside each other drift apart, so a crowd on the single lane stays readable.
             if (!def.boss && def.behavior != EnemyBehavior.Turret && !Airborne)
                 foreach (var o in world.Enemies)
@@ -617,10 +658,18 @@ namespace BoLike.Sim
                     }
                     if (ph.dark) world.PhaseDark = 0.55f; // 骷髏騎士: the room goes dark for the rest of the fight
                     bool stone = ph.action == "petrify";
+                    bool howl = Ai == "alphaWolf";
+                    if (howl)
+                    {
+                        // 狼王 stops to howl while the pack arrives: an opening for the player.
+                        HowlUntil = Now + def.ai.summonHowlMs;
+                        attackReadyAt = Math.Max(attackReadyAt, HowlUntil + 300);
+                        vx = vy = 0;
+                    }
                     int col = stone ? 0xc9b28a : ph.action == "submerge" ? 0x6fc3df : 0xb9a6ff;
                     Fx.Ring(x, y, 200, col, y - 1);
-                    Fx.Number(x, y - h - 60, stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : "召喚！", col, true);
-                    world.Sfx.Play(stone ? "guardianPetrify" : "bossGrowl");
+                    Fx.Number(x, y - h - 60, stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : howl ? "嗷嗚——！" : "召喚！", col, true);
+                    world.Sfx.Play(stone ? "guardianPetrify" : howl ? "wolfHowl" : "bossGrowl");
                     if (ph.spawn != null)
                         for (int k = 0; k < ph.spawn.Count; k++)
                         {

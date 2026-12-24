@@ -93,11 +93,11 @@ namespace BoLike.Tests
             Assert.AreEqual(-1, crab.facing, "faces the player on spawn");
             float hp = crab.hp;
             crab.TakeHit(new HitInfo { damage = 100, dir = 1, source = w.Player });
-            Assert.AreEqual(50, hp - crab.hp, "front: shell halves it");
+            Assert.AreEqual(70, hp - crab.hp, "front: the shell takes 30% off (design doc 10 §10.5)");
             hp = crab.hp;
             w.Player.x = 600; // behind the crab (it still faces left)
-            crab.TakeHit(new HitInfo { damage = 100, dir = -1, source = w.Player });
-            Assert.AreEqual(160, hp - crab.hp, "back: soft spot");
+            crab.TakeHit(new HitInfo { damage = 50, dir = -1, source = w.Player }); // 50, so the 140 HP left does not cap it
+            Assert.AreEqual(80, hp - crab.hp, "back: soft spot");
         }
 
         [Test]

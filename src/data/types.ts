@@ -147,6 +147,8 @@ export type EnemyAiSpec =
   /** 船塢大章魚：拍地（紅區寬 `zoneWidth` 落在玩家 x，`windup` 後砸下並放震波，跳躍可躲）＋噴墨（直線
    *  `range` px，閃避可穿過；命中後畫面柔邊圓形遮罩變暗 `darkMs`，光圈半徑 `visionRadius` × 畫面高）。 */
   | { kind: 'bossOctopus'; slam: { windup: number; zoneWidth: number; power: number; shockRadius: number }; ink: { windup: number; sprayMs: number; range: number; power: number; darkMs: number; visionRadius: number } }
+  /** 銀牙狼王（中 Boss）：撲咬同 lunger；進場嚎叫 `howlMs`，叫狼時嚎叫 `summonHowlMs`；擊殺給 `stardust`。 */
+  | { kind: 'alphaWolf'; miniBoss: true; howlMs: number; summonHowlMs: number; stardust: number }
   /** 骷髏騎士：衝鋒（前搖 `windup` 紅線，橫衝 `distance` px，閃避可穿過；撞牆硬直 `wallStaggerMs`）＋砸地
    *  （前搖紅區，前方 `reach` px 冒冰刺，跳躍或後撤可躲）。美術沒有揮砍格，近身也用砸地。 */
   | { kind: 'bossKnight'; charge: { windup: number; distance: number; speedMult: number; power: number; wallStaggerMs: number }; slam: { windup: number; reach: number; power: number } };
@@ -444,6 +446,8 @@ export interface RunStageDef {
   /** Room ids drawn from (no repeats). */
   pool: string[];
   finale: { kind: 'none' | 'midBoss' | 'boss'; enemy?: string; room?: string };
+  /** 固定把 `room` 排在第 `slot` 間（0 起算）；不吃亂數。 */
+  midBoss?: { room: string; slot: number };
   /** Per-slot enemy multipliers (index 0 = first room); overrides RUN_RULES.roomScaling. */
   scaling: { hp: number[]; atk: number[]; boss: { hp: number; atk: number } };
   /** Room affix ids allowed here; [] = none. Affixes only roll once the stage has been cleared before. */

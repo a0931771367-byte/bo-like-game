@@ -146,7 +146,7 @@ namespace BoLike.Game
             // Resume (S5): a run saved at a room start continues from that room; discarding it just drops the snapshot
             // (the stardust it earned is already banked).
             var snap = save.runSnapshot;
-            bool canResume = snap != null && GameDb.HasRunStage(snap.stageId) && snap.classId != null && unlocked.Contains(snap.classId);
+            bool canResume = snap != null && snap.version == RunSnapshot.CurrentVersion && GameDb.HasRunStage(snap.stageId) && snap.classId != null && unlocked.Contains(snap.classId);
             if (canResume)
             {
                 UiKit.Button(layer, -70, 296, 300, 34, GameDb.Str("chapter.resume").Replace("{n}", (snap.roomIndex + 1).ToString()), 0xf28c28, () =>

@@ -100,6 +100,8 @@ namespace BoLike.Systems
     /// </summary>
     public class RunSnapshot
     {
+        /// <summary>2 (12/24): chapter 1 pins 狼群突襲 to room 3, so a v1 snapshot's seed no longer gives the same rooms and is dropped.</summary>
+        public const int CurrentVersion = 2;
         public int version = 1;
         public string classId, stageId, seedCode;
         /// <summary>Index of the room to resume at; the player restarts it from its door.</summary>

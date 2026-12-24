@@ -49,7 +49,11 @@ ENEMIES = {  # game enemy id -> art folder
     'skeletonKnight': 'batch10-chapter5/enemies/skeleton_knight',
     'poisonJelly': 'batch2-chapter1/enemies/pudding_poison',
     'iceJelly': 'batch2-chapter1/enemies/pudding_ice',
+    'wolfLord': 'batch13-missing-art/wolfLord',   # 銀牙狼王 (wolfKing uses sprite: wolfLord)
 }
+# Transparent px added on the right of every frame, so the pivot (bottom centre) sits under the chest instead of the
+# haunches: the long tail pulls the canvas centre back and the head would cover the hero (design doc 10 §11.3).
+ENEMY_PAD_RIGHT = {'wolfLord': 160}
 BACKGROUNDS = {  # room bg key -> layer folder(s), later folders override earlier ones
     'chapter1': ['ch1layers', 'batch2-chapter1/layers'],
     'chapter2': ['batch5-chapter2/layers'],
@@ -61,10 +65,16 @@ FX_DIRS = ['batch1-swordsman/fx', 'batch2-chapter1/fx', 'batch5-chapter2/fx', 'b
            'batch7-later-classes/artificer/fx', 'batch7-later-classes/priest/fx', 'batch7-later-classes/assassin/fx']
 PORTRAITS = ('batch13-missing-art/portraits', {'swordsman': 'swordsman', 'mage': 'mage', 'ranger': 'archer', 'artificer': 'merchant', 'priest': 'acolyte', 'assassin': 'thief'})
 PICKUPS = 'batch12-pickups'   # 48 px icons; the @2x files are the ones imported, under the plain name
-BOSS_BG = {'chapter3_boss': ('batch13-missing-art/bg_chapter3_boss/bg_chapter3_boss.png', 'chapter3')}  # one painting + the chapter's ground
+BOSS_BG = {'chapter3_boss': ('batch13-missing-art/bg_chapter3_boss/bg_chapter3_boss_wide.png', 'chapter3')}  # one 2560-wide painting (shown centred, sides cropped by the screen) + the chapter's ground
 ITEM_DIRS = ['batch2-chapter1/items', 'batch5-chapter2/items', 'batch6-chapter3/items', 'batch9-chapter4/items', 'batch10-chapter5/items']
 UI_DIR = 'batch3-ui'
-RUN_FIX = {'swordsman': 'batch11-run-fix/swordsman', 'mage': 'batch11-run-fix/mage'}  # class id -> folder with the redrawn run frames + anims_run.json
+RUN_FIX = {'swordsman': 'batch11-run-fix/swordsman', 'mage': 'batch11-run-fix/mage',
+           'merchant': 'batch11-run-fix/artificer', 'acolyte': 'batch11-run-fix/priest'}  # class id -> folder with the redrawn run frames + anims_run.json
+# Px the redrawn run frames are moved sideways on their canvas. 祭司's new run is drawn 40 px ahead of his idle (hat
+# centre), which reads as a hop forward when he starts running; -22 leaves the same lean the 機關師 has.
+RUN_SHIFT = {'acolyte': -22}
+# Same-named frames that replace the originals (祭司: lantern joined to the staff in idle / attack / ult).
+FRAME_FIX = {'acolyte': 'batch11-run-fix/priest/lantern_fix_other_actions'}
 BG_SCALE = {'L0_sky': 0.5, 'L1_mid': 0.5, 'L2_near': 0.5, 'L3_ground': 1.0, 'L4_fg_top': 0.5, 'L4_fg_bottom': 0.5}
 
 
@@ -109,27 +119,55 @@ def level_run(ims):
     return out
 
 
+def shifted(im, dx, crop):
+    """The frame moved dx px sideways on its canvas, with `crop` rows taken off the bottom."""
+    out = Image.new('RGBA', (im.width, im.height - crop), (0, 0, 0, 0))
+    out.paste(im, (dx, 0))
+    return out
+
+
 def import_class(src, cid, folder, prefix, manifest):
     d = os.path.join(src, folder)
     spec_path = os.path.join(d, 'anims.json')
-    if not os.path.isfile(spec_path):
-        return False
-    spec = json.load(open(spec_path))
-    idle0 = Image.open(os.path.join(d, f'{prefix}_idle_0.png')).convert('RGBA')
-    crop = feet_crop(idle0)
-    box = idle0.getbbox()
-    anims = {}
     # Redrawn smooth run cycles (batch 11) replace the original hop: same pivot, already level, so no compensation.
     fixed = os.path.join(src, RUN_FIX.get(cid, '-'))
     fixed_spec = json.load(open(os.path.join(fixed, 'anims_run.json'))) if os.path.isfile(os.path.join(fixed, 'anims_run.json')) else None
+    fix_dir = os.path.join(src, FRAME_FIX.get(cid, '-'))
+    if not os.path.isfile(spec_path):
+        # Only the fixes are here (the class's own batch is not): patch the already imported class in place.
+        if cid not in manifest['classes'] or not (fixed_spec or os.path.isdir(fix_dir)):
+            return False
+        crop = 5   # every class canvas leaves 5 px under the feet ("pivot": "bottom-center (y=5px)")
+        if fixed_spec:
+            a = fixed_spec['run']
+            for i in range(a['frames']):
+                save(shifted(Image.open(os.path.join(fixed, f'{prefix}_run_{i}.png')).convert('RGBA'), RUN_SHIFT.get(cid, 0), crop), 'chars', cid, f'run_{i}.png')
+            old = manifest['classes'][cid]['anims']['run']['n']
+            for i in range(a['frames'], old):      # frames the shorter cycle no longer has must not stay loadable
+                for ext in ('.png', '.png.meta'):
+                    f = os.path.join(OUT, 'chars', cid, f'run_{i}{ext}')
+                    if os.path.isfile(f): os.remove(f)
+            manifest['classes'][cid]['anims']['run'] = {'n': a['frames'], 'ms': a.get('ms', 80), 'hold': 0}
+        if os.path.isdir(fix_dir):
+            for f in sorted(os.listdir(fix_dir)):
+                if f.startswith(prefix + '_') and f.endswith('.png'):
+                    save(shifted(Image.open(os.path.join(fix_dir, f)).convert('RGBA'), 0, crop), 'chars', cid, f[len(prefix) + 1:])
+        return True
+    spec = json.load(open(spec_path))
+    idle0 = Image.open(os.path.join(fix_dir if os.path.isfile(os.path.join(fix_dir, f'{prefix}_idle_0.png')) else d, f'{prefix}_idle_0.png')).convert('RGBA')
+    crop = feet_crop(idle0)
+    box = idle0.getbbox()
+    anims = {}
     for name, a in spec.items():
         fd = d
         if name == 'run' and fixed_spec:
             a, fd = fixed_spec['run'], fixed
         n = a['frames']
-        ims = [Image.open(os.path.join(fd, f'{prefix}_{name}_{i}.png')).convert('RGBA') for i in range(n)]
+        ims = [Image.open(os.path.join(fix_dir if os.path.isfile(os.path.join(fix_dir, f'{prefix}_{name}_{i}.png')) else fd, f'{prefix}_{name}_{i}.png')).convert('RGBA') for i in range(n)]
         if name == 'run' and fd == d:
             ims = level_run(ims)
+        elif name == 'run' and RUN_SHIFT.get(cid):
+            ims = [shifted(im, RUN_SHIFT[cid], 0) for im in ims]
         for i in range(n):
             im = ims[i]
             save(im.crop((0, 0, im.width, im.height - crop)), 'chars', cid, f'{name}_{i}.png')
@@ -147,7 +185,13 @@ def import_enemy(src, eid, folder, manifest):
     for f in sorted(os.listdir(d), key=natural):
         if not f.endswith('.png') or f.startswith('_') or not f.startswith(prefix):
             continue
-        frames[f[len(prefix):-4]] = Image.open(os.path.join(d, f)).convert('RGBA')
+        im = Image.open(os.path.join(d, f)).convert('RGBA')
+        pad = ENEMY_PAD_RIGHT.get(eid, 0)
+        if pad:
+            wide = Image.new('RGBA', (im.width + pad, im.height), (0, 0, 0, 0))
+            wide.paste(im, (0, 0))
+            im = wide
+        frames[f[len(prefix):-4]] = im
     if not frames:
         return False
     ref_name = next(n for n in ('idle_0', 'walk_0', 'fly_0', 'float_0', next(iter(frames))) if n in frames)
@@ -171,6 +215,8 @@ def import_enemy(src, eid, folder, manifest):
     entry = {'frames': list(frames.keys()), 'refH': round((box[3] - box[1]) * s, 1), 'refW': round((box[2] - box[0]) * s, 1)}
     if 'facing' in spec and str(spec['facing']).startswith('left'):
         entry['facesLeft'] = True
+    if isinstance(spec.get('frames'), dict) and spec['frames'].get('walk_ms'):
+        entry['walkMs'] = spec['frames']['walk_ms']
     manifest['enemies'][eid] = entry
     return True
 

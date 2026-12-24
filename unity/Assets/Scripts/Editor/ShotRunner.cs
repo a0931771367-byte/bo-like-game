@@ -51,7 +51,7 @@ namespace BoLike.Editor
             string save = Path.Combine(Application.persistentDataPath, "save.json");
             foreach (var f in Directory.Exists(Application.persistentDataPath) ? Directory.GetFiles(Application.persistentDataPath) : new string[0])
                 File.Copy(f, Path.Combine(OutDir, "savebackup_" + Path.GetFileName(f)), true);
-            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}|{Arg("-shotTerrain", "")}|{Arg("-shotSeed", "12345")}");
+            SessionState.SetString(Key, $"{Arg("-shotClass", "swordsman")}|{Arg("-shotStage", "1-1")}|{Arg("-shotSeconds", "20")}|{Arg("-shotTag", "")}|{Arg("-shotTerrain", "")}|{Arg("-shotSeed", "12345")}|{Arg("-shotAspect", "1280x720")}");
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             EditorApplication.playModeStateChanged += OnState;
             EditorApplication.update += Tick;
@@ -74,11 +74,13 @@ namespace BoLike.Editor
 
         /// <summary>Batch mode has no game view, so render the main camera into a texture (the uGUI overlay is not included).
         /// Lets the capture run while the Mac is busy with another full-screen app.</summary>
-        static void CameraShot(string file)
+        static int shotW = 1280, shotH = 720;
+        static void CameraShot(string file, int w = 0, int h = 0)
         {
+            if (w <= 0) { w = shotW; h = shotH; }
             var cam = Camera.main;
             if (cam == null) return;
-            var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32);
+            var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32);
             var prev = cam.targetTexture;
             // Overlay canvases are not part of a camera render: hang them on the camera for this one frame so the HUD shows.
             var moved = new System.Collections.Generic.List<(Canvas c, int order)>();
@@ -96,8 +98,8 @@ namespace BoLike.Editor
             foreach (var (c, order) in moved) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; }
             var active = RenderTexture.active;
             RenderTexture.active = rt;
-            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             RenderTexture.active = active;
             RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(file, tex.EncodeToPNG());
@@ -111,8 +113,44 @@ namespace BoLike.Editor
         static ulong runSeed;
         /// <summary>-shotTag pace / pacebasic (設計 10.3): the full playthrough on a fixed 0.02 s step with every bot timer on game
         /// time, skills used as they come off cooldown and skill points spent; "pacebasic" keeps to the basic attack.</summary>
-        static bool Pace => tag == "pace" || tag == "pacebasic" || tag == "pace1x"; // pace1x: the same at real speed (50 steps a second), to check the fast runs against
+        static bool Pace => tag == "pace" || tag == "pacebasic" || tag == "pace1x" || tag == "poses"; // poses: a pace run that also has the ultimate learned, for pose shots; // pace1x: the same at real speed (50 steps a second), to check the fast runs against
         static float stClip; static bool stBoss;
+        // Review shots taken once per segment while a pace run plays (狼王 poses, the hero's idle / attack / ultimate, the chapter 3 boss room at two aspects).
+        static readonly System.Collections.Generic.HashSet<string> posed = new();
+        static float wolfAt = -1; static bool ultPressed;
+        static void Pose(string name, int w = 0, int h = 0)
+        {
+            if (!posed.Add(name)) return;
+            CameraShot($"{OutDir}/pose_{cls}_{stage}_{name}.png", w, h);
+        }
+
+        static void PoseShots(World world, RunState run)
+        {
+            var p = world.Player;
+            foreach (var e in world.Enemies)
+            {
+                if (e.def.AiKind != "alphaWolf") continue;
+                if (wolfAt < 0) { wolfAt = Time.time; Debug.Log($"[ShotRunner] WOLF {cls} seed={runSeed} appears in room {run.roomIndex + 1} hp={e.maxHp:0}"); }
+                if (e.dead) { if (posed.Add("wolfDead")) Debug.Log($"[ShotRunner] WOLF {cls} seed={runSeed} down after {Time.time - wolfAt:0.0}s playerHp={p.hp:0}/{p.maxHp:0} playerDead={p.dead}"); continue; }
+                float d = Mathf.Abs(e.x - p.x);
+                if (e.Howling && e.hp > e.maxHp * 0.6f && e.stateTime > 300) Pose("wolf_howl");
+                if (e.Howling && e.hp <= e.maxHp * 0.5f && world.AliveEnemies > 1) Pose("wolf_call");
+                if (e.state == FighterState.Windup && e.stateTime > 300) Pose("wolf_windup");
+                if (e.state == FighterState.Lunge && e.stateTime > 120) Pose("wolf_bite");
+                if (!e.Howling && !e.Entering && d > 140 && d < 260 && (e.state == FighterState.Idle || e.state == FighterState.Walk) && (p.state == FighterState.Idle || p.state == FighterState.Attack)) Pose("wolf_stand");
+            }
+            if (tag == "poses")
+            {
+                if (p.state == FighterState.Idle && Time.time > 1.5f && world.AliveEnemies == 0) Pose("idle");
+                if (p.state == FighterState.Attack && p.stateTime > 140 && world.AliveEnemies > 0 && Time.time - stRoomAt > 5f) Pose("attack");
+                if (ultPressed && (p.state == FighterState.CastEnd || (p.state == FighterState.Cast && p.stateTime > 480))) Pose("ult");
+            }
+            if (run.InBossRoom && stage.StartsWith("desertRuins") && world.AliveEnemies > 0 && Time.time - stRoomAt > 4f)
+            {
+                Pose($"bossroom_{shotW}x{shotH}");
+            }
+        }
+        static float stRoomAt;
         static float stFight, stIdle, stWalk, stDmg, stWorst; static int stFrames, stSlow, stFrame; static float stLast;
         static T Field<T>(string name) => (T)typeof(GameController).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
         static void Call(string name, params object[] args) => typeof(GameController).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, args);
@@ -136,11 +174,12 @@ namespace BoLike.Editor
                 if (Time.frameCount != stFrame) { stFrame = Time.frameCount; stClip += Mathf.Max(0, Time.deltaTime - 0.05f); stWorst = Mathf.Max(stWorst, Time.unscaledDeltaTime); stFrames++; stSlow += Time.unscaledDeltaTime > 0.034f ? 1 : 0; }
             }
             stLast = Time.time;
+            if (overlay == null) PoseShots(world, run);
             if (run.roomIndex != fullRoom)
             {
                 if (fullRoom >= 0) Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames} seed={runSeed} tag={tag} clipped={stClip:0.00} boss={stBoss} lv={world.Player.prog.level}");
                 stFight = stIdle = stWalk = stDmg = stWorst = stClip = 0; stFrames = stSlow = 0;
-                fullRoom = run.roomIndex; fullRoomAt = now; fullForced = false; stBoss = run.InBossRoom;
+                fullRoom = run.roomIndex; fullRoomAt = now; fullForced = false; stBoss = run.InBossRoom; stRoomAt = Time.time;
                 Debug.Log($"[ShotRunner] FULL {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId} affix={run.AffixAt(fullRoom)} elite={run.EliteAt(fullRoom)} barrels={world.Breakables.Count} t={t:0}");
             }
             if (overlay != null)
@@ -188,6 +227,10 @@ namespace BoLike.Editor
             AudioListener.volume = 0f; // 罐子 12/2: automated runs are silent; this only lives in the batch process, not in his own Play sessions
             var parts = SessionState.GetString(Key, "").Split('|');
             if (parts.Length < 4) return;
+            // -shotAspect WxH: the camera plays and is filmed at that shape (the batch process has a 640x480 screen, which made
+            // the game lay itself out for 4:3 while the shots were rendered 16:9).
+            if (parts.Length > 6 && parts[6].Contains("x")) { var wh = parts[6].Split('x'); int.TryParse(wh[0], out shotW); int.TryParse(wh[1], out shotH); }
+            if (Camera.main != null) Camera.main.aspect = shotW / (float)shotH;
             double now = EditorApplication.timeSinceStartup;
             if (!started)
             {
@@ -213,7 +256,7 @@ namespace BoLike.Editor
                     if (tr != null && w0 != null) { w0.Features = tr.features; Call("BuildTerrain", tr); }
                 }
                 t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
-                fullRoom = -1; fullForced = false; if (tag == "full") Time.timeScale = 2.5f;
+                fullRoom = -1; fullForced = false; posed.Clear(); wolfAt = -1; ultPressed = false; if (tag == "full") Time.timeScale = 2.5f;
                 if (Pace) { Time.timeScale = 1f; Time.captureDeltaTime = 0.02f; QualitySettings.vSyncCount = 0; Application.targetFrameRate = tag == "pace1x" ? 50 : -1; }
                 return;
             }
@@ -299,7 +342,15 @@ namespace BoLike.Editor
                                 }
                                 if (pick < 0 || !GameController.SpendSkillPoint(pl, pick)) break;
                             }
-                            if (near != null && best < 230)
+                            if (tag == "poses" && near != null && best < 230 && !posed.Contains("ult") && Time.time - stRoomAt > 6f)
+                            {
+                                // Pose shots: the ultimate is learned and affordable from the start, and goes first.
+                                int ui = pl.cls.skills.Count - 1;
+                                if (pl.SkillLv(pl.cls.skills[ui]) <= 0) { pl.prog.skillLv[pl.cls.skills[ui].id] = 1; pl.Recompute(false); }
+                                pl.sp = pl.maxSp;
+                                if (pl.CooldownLeft(pl.cls.skills[ui]) <= 0 && ui < 4) { GameInput.Press(GameAction.Skill0 + ui); ultPressed = true; }
+                            }
+                            if (tag != "poses" && near != null && best < 230)
                                 for (int i = 0; i < pl.cls.skills.Count && i < 4; i++)
                                     if (pl.SkillLv(pl.cls.skills[i]) > 0 && pl.CooldownLeft(pl.cls.skills[i]) <= 0) { GameInput.Press(GameAction.Skill0 + i); break; }
                         }

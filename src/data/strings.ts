@@ -149,6 +149,7 @@ export const STRINGS: Record<string, string> = {
   'elite.stardust': '精英擊殺 +{n} 星塵',
 
   // ---- 第 3 章教學提示 ----
+  'hint.wolfKing': '狼王壓低身體時，往牠身後閃！',
   'hint.burrow': '沙堆在動，沙蟲要竄出來了，先退開',
   'hint.revive': '打碎繃帶堆，不然木乃伊會再站起來',
   'hint.crab': '沙蟹正面有硬殼，繞到背後打',

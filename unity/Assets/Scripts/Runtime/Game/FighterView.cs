@@ -627,6 +627,7 @@ namespace BoLike.Game
             else if (e.Staggered) s = EF("stagger", "hurt");
             else if (e.Broken) s = EF("hurt");
             else if (e.PetrifiedBoss) s = EF("retreat", "idle_0");
+            else if (e.Howling && !e.dead && e.state != FighterState.Knock) s = EF("howl");
             else if (e.Burrowed)
             {
                 s = EnemyRest(e); sy = 0.3f; sx = 1.25f;
@@ -712,7 +713,7 @@ namespace BoLike.Game
                             : EF("attack", "spoon_slam", "slam");
                     break;
                 case FighterState.Walk:
-                    s = Loop("walk", now + phase, 125f) ?? Loop("fly", now + phase, 83f) ?? Loop("float", now + phase, 140f) ?? Loop("idle", now + phase, 95f);
+                    s = Loop("walk", now + phase, finalEnemy.walkMs > 0 ? finalEnemy.walkMs : 125f) ?? Loop("fly", now + phase, 83f) ?? Loop("float", now + phase, 140f) ?? Loop("idle", now + phase, 95f);
                     break;
             }
             // Idle, and anything the art has no frame for.
