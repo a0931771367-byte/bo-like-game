@@ -108,7 +108,6 @@ namespace BoLike.Sim
             this.world = world;
             this.o = o;
             until = world.Now + o.duration;
-            world.Fx.Ring(o.x, o.y, 90f, o.color, o.y - 1);
         }
 
         public float TimeLeft => (float)(until - world.Now);

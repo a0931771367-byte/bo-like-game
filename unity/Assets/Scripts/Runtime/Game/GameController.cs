@@ -736,7 +736,12 @@ namespace BoLike.Game
             }
             int exp = e.Revived ? 0 : ExpFor(e); // a revived mummy's second death is free of rewards (no double farming)
             int gained = exp > 0 ? StatFormulas.AddExp(p.prog, exp) : 0;
-            if (exp > 0) fx.Number(e.x, e.y - e.h - 60, $"+{exp} EXP", Colors.Gold);
+            if (exp > 0)
+            {
+                // Above and a moment after the killing blow's number, so the two do not sit on each other (審查 12/24).
+                float ex = e.x, ey = e.y - e.h - 100;
+                world.Delay(200, () => fx.Number(ex, ey, $"+{exp} EXP", Colors.Gold));
+            }
             world.Sfx.Play(e.def.boss ? "bossDie" : "enemyDie");
             p.OnKilled(e);
             if (gained > 0) LevelUp(p, gained);
