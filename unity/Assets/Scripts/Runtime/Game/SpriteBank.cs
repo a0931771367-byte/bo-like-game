@@ -111,7 +111,14 @@ namespace BoLike.Game
         /// sprite still covers the screen when the player stands at its edge.</summary>
         public static Sprite DarkHole => darkHole ??= Make(256, 256, (u, v) => Mathf.SmoothStep(0f, 1f, (Len(u, v) - 0.085f) / 0.08f));
 
-        static Sprite Make(int w, int h, System.Func<float, float, float> alpha)
+        static Sprite pool, poolRim;
+        static float PoolDist(float u, float v) => Len(Mathf.Max(0, Mathf.Abs(u) - 0.25f), Mathf.Max(0, Mathf.Abs(v) - 0.25f));
+        /// <summary>Rounded patch with a soft edge for water and ice on the floor; 9-sliced, so it stretches to any length.</summary>
+        public static Sprite Pool => pool ??= Make(128, 128, (u, v) => Mathf.SmoothStep(0f, 1f, (0.74f - PoolDist(u, v)) / 0.16f), 48);
+        /// <summary>The bright edge of <see cref="Pool"/>: shows exactly where the patch starts and ends.</summary>
+        public static Sprite PoolRim => poolRim ??= Make(128, 128, (u, v) => { float d = PoolDist(u, v); return Edge(0.72f - d, 0.035f) * Edge(d - 0.63f, 0.035f); }, 48);
+
+        static Sprite Make(int w, int h, System.Func<float, float, float> alpha, int border = 0)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];
@@ -124,7 +131,7 @@ namespace BoLike.Game
                 }
             tex.SetPixels32(px);
             tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
         }
     }
 }

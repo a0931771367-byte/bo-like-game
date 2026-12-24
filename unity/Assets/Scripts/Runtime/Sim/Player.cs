@@ -1020,7 +1020,7 @@ namespace BoLike.Sim
         public bool Slowed => Now < slowUntil;
         public bool PoisonedStatus => Now < poisonUntil;
         /// <summary>Walking speed after slows and water (×0.7 while wading).</summary>
-        float MoveSpeed => (float)d.move * (Now < slowUntil ? slowMult : 1f) * (z <= 0.5f && world.InWater(x) ? 0.7f : 1f);
+        float MoveSpeed => (float)d.move * (Now < slowUntil ? slowMult : 1f) * (z <= 0.5f && world.InWater(x) ? 0.7f : 1f) * world.TravelBoost;
 
         public void ApplySlow(float mult, float ms)
         {

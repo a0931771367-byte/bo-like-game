@@ -92,6 +92,8 @@ namespace BoLike.Sim
         public bool OnIce(float x) => In(Features?.ice, x);
 
         // ---------- breakable barrels (設計文件 09 §9.1) ----------
+        /// <summary>Walking speed multiplier while the room is cleared and its door is open (no fight left: just less walking).</summary>
+        public float TravelBoost = 1f;
         public readonly List<Breakable> Breakables = new();
         public event Action<Breakable> BreakableBroken;
 

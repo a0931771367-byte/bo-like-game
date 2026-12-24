@@ -108,6 +108,7 @@ namespace BoLike.Editor
         static double resumeAt;
         static double fullRoomAt;
         static bool fullForced;
+        static float stFight, stIdle, stWalk, stDmg, stWorst; static int stFrames, stSlow, stFrame; static float stLast;
         static T Field<T>(string name) => (T)typeof(GameController).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
         static void Call(string name, params object[] args) => typeof(GameController).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(gc, args);
 
@@ -121,8 +122,19 @@ namespace BoLike.Editor
             var run = Field<RunState>("run");
             bool finished = Field<bool>("finished");
             var overlay = Field<GameObject>("overlay");
+            // Pacing numbers for the room being played (game seconds): fighting, waiting with nothing alive, walking to the door.
+            if (!world.Player.dead && overlay == null)
+            {
+                float dts = Mathf.Min(0.2f, Time.time - stLast); // the editor ticks more often than the game renders
+                bool clr = Field<bool>("roomCleared");
+                if (clr) stWalk += dts; else if (world.AliveEnemies == 0) stIdle += dts; else stFight += dts;
+                if (Time.frameCount != stFrame) { stFrame = Time.frameCount; stWorst = Mathf.Max(stWorst, Time.unscaledDeltaTime); stFrames++; stSlow += Time.unscaledDeltaTime > 0.034f ? 1 : 0; }
+            }
+            stLast = Time.time;
             if (run.roomIndex != fullRoom)
             {
+                if (fullRoom >= 0) Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames}");
+                stFight = stIdle = stWalk = stDmg = stWorst = 0; stFrames = stSlow = 0;
                 fullRoom = run.roomIndex; fullRoomAt = now; fullForced = false;
                 Debug.Log($"[ShotRunner] FULL {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId} affix={run.AffixAt(fullRoom)} elite={run.EliteAt(fullRoom)} barrels={world.Breakables.Count} t={t:0}");
             }
@@ -132,6 +144,7 @@ namespace BoLike.Editor
                 if (choices != null && choices.Count > 0) { Call("PickPerk", choices[0]); return false; }
                 if (finished)
                 {
+                    Debug.Log($"[ShotRunner] PACE {cls} {stage} room {fullRoom + 1} fight={stFight:0.0} idle={stIdle:0.0} walk={stWalk:0.0} dmg={stDmg:0} forced={fullForced} worstFrame={stWorst * 1000:0}ms slow={stSlow}/{stFrames}");
                     Debug.Log($"[ShotRunner] FULL DONE {cls} {stage} rooms={run.roomsCleared}/{run.CombatRooms} boss={run.bossKilled} gems={GameController.GemCount(run.gemMask)} barrelPotions={run.barrelPotions} t={t:0}");
                     CameraShot($"{OutDir}/full{cls}_{stage}_result.png");
                     Time.timeScale = 1f;
@@ -143,13 +156,15 @@ namespace BoLike.Editor
             }
             double inRoom = now - fullRoomAt;
             bool cleared = Field<bool>("roomCleared");
-            if (!cleared && !fullForced && inRoom > (run.InBossRoom ? 45 : 30))
+            if (!cleared && !fullForced && inRoom > (run.InBossRoom ? 70 : 48))
             {
                 fullForced = true;
                 Debug.Log($"[ShotRunner] FULL forced room {fullRoom + 1}: alive={world.AliveEnemies} after {inRoom:0}s");
+                foreach (var e in world.Enemies) if (!e.dead) Debug.Log($"[ShotRunner]   left {e.def.id} x={e.x:0} y={e.y:0} z={e.z:0} hp={e.hp:0}/{e.maxHp:0} state={e.state} sub={e.Submerged} hit={e.CanBeHit} | player x={world.Player.x:0} y={world.Player.y:0} state={world.Player.state} lock={world.LockRight:0} cam={world.CamX:0}");
+                CameraShot($"{OutDir}/full{cls}_{stage}_forced{fullRoom + 1}.png");
             }
             if (fullForced && !cleared) foreach (var e in world.Enemies.ToArray()) if (!e.dead && !e.Submerged) e.TakeHit(new HitInfo { damage = 99999 });
-            if (inRoom > 75 && !finished)
+            if (inRoom > 110 && !finished)
             {
                 Debug.Log($"[ShotRunner] FULL STUCK {cls} {stage} room {fullRoom + 1} {run.CurrentRoomId}: cleared={cleared} alive={world.AliveEnemies} pending={Field<int>("pendingSpawns")} doorOpen={Field<bool>("doorOpen")} wave={Field<int>("waveIndex")} px={world.Player.x:0} width={world.StageWidth:0} lock={world.LockRight:0} state={world.Player.state}");
                 foreach (var e in world.Enemies) if (!e.dead) Debug.Log($"[ShotRunner]   alive {e.def.id} x={e.x:0} state={e.state} submerged={e.Submerged} canBeHit={e.CanBeHit}");
@@ -198,7 +213,7 @@ namespace BoLike.Editor
             if (tag == "full" && world?.Player != null && FullRun(world, now, t)) return;
             if (world?.Player != null)
             {
-                world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
+                stDmg += Mathf.Max(0, world.Player.maxHp - world.Player.hp); world.Player.hp = world.Player.maxHp; // keep going to the end of the capture
                 if (!bossSpawned && tag == "" && t > seconds * 0.55)
                 {
                     // Drop the chapter's boss in so its frames get captured without playing the whole stage.
@@ -235,6 +250,8 @@ namespace BoLike.Editor
                 {
                     float dx = near.x - world.Player.x, dy = near.y - world.Player.y;
                     move = new Vector2(Mathf.Abs(dx) > 95 ? Mathf.Sign(dx) : 0, Mathf.Abs(dy) > 14 ? -Mathf.Sign(dy) : 0);
+                    // Turn round when the target has got behind: without this the bot swung at the air with its back to it.
+                    if (tag == "full" && Mathf.Abs(dx) > 8 && Mathf.Sign(dx) != world.Player.facing) move.x = Mathf.Sign(dx);
                 }
                 if (tag == "loot") move = Vector2.zero;
                 GameInput.MoveOverride = move;

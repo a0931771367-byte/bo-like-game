@@ -272,6 +272,7 @@ namespace BoLike.Game
             pendingSpawns = 0;
             roomCleared = doorOpen = transitioning = false;
             boss = null;
+            world.TravelBoost = 1f;
             roomEnteredAt = world.Now;
             roomLog = new RoomLogEntry { roomId = run.CurrentRoomId, waveSet = run.CurrentWaveSet };
             runLog.rooms.Add(roomLog);
@@ -519,22 +520,52 @@ namespace BoLike.Game
                 Vector3 a = Space.ToWorld(x0, Units.GroundTopPx), b = Space.ToWorld(x1, Units.GroundBottomPx);
                 float pad = 26 * Space.Scale, unit = SpriteBank.Pixel.bounds.size.x;
                 float top = a.y + pad * 0.4f, bottom = b.y - pad;
-                void Quad(float cx, float cy, float w, float h, Color c, int order)
+                // A rounded patch with a bright rim and a few slow glints, instead of a flat box (12/24 polish).
+                float w = b.x - a.x + pad * 0.6f, h = top - bottom, k = h / 1.28f;
+                void Patch(Sprite sprite, Color c, int order)
                 {
-                    var go = new GameObject("Strip");
+                    var go = new GameObject("Patch");
                     go.transform.SetParent(terrainRoot, false);
-                    go.transform.position = new Vector3(cx, cy, 0);
-                    go.transform.localScale = new Vector3(w / unit, h / unit, 1);
+                    go.transform.position = new Vector3((a.x + b.x) / 2, (top + bottom) / 2, 0);
+                    go.transform.localScale = new Vector3(k, k, 1);
                     var sr = go.AddComponent<SpriteRenderer>();
-                    sr.sprite = SpriteBank.Pixel; sr.color = c; sr.sortingOrder = order;
+                    sr.sprite = sprite; sr.drawMode = SpriteDrawMode.Sliced; sr.size = new Vector2(w / k, 1.28f);
+                    sr.color = c; sr.sortingOrder = order;
                 }
-                Quad((a.x + b.x) / 2, (top + bottom) / 2, b.x - a.x, top - bottom, fill, Space.OrderGround + 3);
-                Quad((a.x + b.x) / 2, top, b.x - a.x, 4 * Space.Scale, edge, Space.OrderGround + 4);
-                Quad(a.x, (top + bottom) / 2, 4 * Space.Scale, top - bottom, edge, Space.OrderGround + 4);
-                Quad(b.x, (top + bottom) / 2, 4 * Space.Scale, top - bottom, edge, Space.OrderGround + 4);
+                Patch(SpriteBank.Pool, fill, Space.OrderGround + 3);
+                Patch(SpriteBank.PoolRim, edge, Space.OrderGround + 4);
+                int glints = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 90f));
+                for (int i = 0; i < glints; i++)
+                {
+                    var go = new GameObject("Glint");
+                    go.transform.SetParent(terrainRoot, false);
+                    float gx = Mathf.Lerp(a.x + h * 0.5f, b.x - h * 0.5f, (i + 0.5f) / glints);
+                    float gy = Mathf.Lerp(bottom, top, 0.3f + 0.4f * ((i * 7) % 5) / 4f);
+                    go.transform.position = new Vector3(gx, gy, 0);
+                    float gw = (34 + (i * 13) % 30) * Space.Scale / unit;
+                    go.transform.localScale = new Vector3(gw, 3.5f * Space.Scale / unit, 1);
+                    var sr = go.AddComponent<SpriteRenderer>();
+                    sr.sprite = SpriteBank.Pixel; sr.sortingOrder = Space.OrderGround + 5;
+                    var g = go.AddComponent<Glint>(); g.sr = sr; g.colour = edge; g.phase = i * 1.7f; g.drift = 10 * Space.Scale;
+                }
             }
-            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.2f, 0.62f, 0.9f, 0.3f), new Color(0.8f, 0.95f, 1f, 0.85f));
-            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.82f, 0.95f, 1f, 0.38f), new Color(1f, 1f, 1f, 0.75f));
+            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.22f, 0.66f, 0.95f, 0.42f), new Color(0.85f, 0.97f, 1f, 0.8f));
+            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.84f, 0.96f, 1f, 0.46f), new Color(1f, 1f, 1f, 0.8f));
+        }
+
+        /// <summary>A highlight on water or ice that fades in and out while sliding a little.</summary>
+        class Glint : MonoBehaviour
+        {
+            public SpriteRenderer sr; public Color colour; public float phase, drift;
+            Vector3 home; bool set;
+            void Update()
+            {
+                if (!set) { home = transform.position; set = true; }
+                float t = Time.time * 0.9f + phase;
+                var c = colour; c.a *= 0.75f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(t)), 2);
+                sr.color = c;
+                transform.position = home + new Vector3(Mathf.Sin(t * 0.5f) * drift, 0, 0);
+            }
         }
 
         /// <summary>黑暗房 / 章魚墨汁: darkness over the field with a lit circle around the hero. Drawn under the effects
@@ -634,6 +665,7 @@ namespace BoLike.Game
         void OpenDoor()
         {
             doorOpen = true;
+            world.TravelBoost = 1.35f; // the walk to the door took up to 14 s of nothing happening (12/24 playthrough numbers)
             world.LockRight = room.width + 400;
             hud.ShowGo(true);
             Hint("hint.door");
