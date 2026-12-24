@@ -111,7 +111,7 @@ namespace BoLike.Editor
         static ulong runSeed;
         /// <summary>-shotTag pace / pacebasic (設計 10.3): the full playthrough on a fixed 0.02 s step with every bot timer on game
         /// time, skills used as they come off cooldown and skill points spent; "pacebasic" keeps to the basic attack.</summary>
-        static bool Pace => tag == "pace" || tag == "pacebasic";
+        static bool Pace => tag == "pace" || tag == "pacebasic" || tag == "pace1x"; // pace1x: the same at real speed (50 steps a second), to check the fast runs against
         static float stClip; static bool stBoss;
         static float stFight, stIdle, stWalk, stDmg, stWorst; static int stFrames, stSlow, stFrame; static float stLast;
         static T Field<T>(string name) => (T)typeof(GameController).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(gc);
@@ -214,7 +214,7 @@ namespace BoLike.Editor
                 }
                 t0 = now; nextShot = now + 1.2; nextTap = now + 1.0;
                 fullRoom = -1; fullForced = false; if (tag == "full") Time.timeScale = 2.5f;
-                if (Pace) { Time.timeScale = 1f; Time.captureDeltaTime = 0.02f; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
+                if (Pace) { Time.timeScale = 1f; Time.captureDeltaTime = 0.02f; QualitySettings.vSyncCount = 0; Application.targetFrameRate = tag == "pace1x" ? 50 : -1; }
                 return;
             }
             double t = now - t0;
@@ -285,7 +285,7 @@ namespace BoLike.Editor
                     if (Pace)
                     {
                         var pl = world.Player;
-                        if (tag == "pace")
+                        if (tag != "pacebasic")
                         {
                             // Skill points: learn a new skill first, otherwise raise the lowest one.
                             for (int guard = 0; guard < 8 && pl.prog.skillPoints > 0; guard++)

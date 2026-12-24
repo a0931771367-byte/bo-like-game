@@ -514,7 +514,7 @@ namespace BoLike.Game
             if (f == null || (f.water == null && f.ice == null)) return;
             terrainRoot = new GameObject("Terrain").transform;
             terrainRoot.SetParent(worldRoot, false);
-            void Strip(RoomFeatures.Span sp, Color fill, string art, float maxH)
+            void Strip(RoomFeatures.Span sp, Color fill, string art, float maxH, float pairFrom)
             {
                 float x0 = Mathf.Min(sp.x0, sp.x1), x1 = Mathf.Max(sp.x0, sp.x1);
                 Vector3 a = Space.ToWorld(x0, Units.GroundTopPx), b = Space.ToWorld(x1, Units.GroundBottomPx);
@@ -527,7 +527,7 @@ namespace BoLike.Game
                 float spanPx = x1 - x0;
                 // A long span is two half-paintings: each keeps its outer tip and is cut at 63% of its width, and the second
                 // is the mirror of the first, so the cut edges are the same height and meet without a pinched waist (審查 12/24).
-                bool pair = spanPx > maxH * 6.2f;
+                bool pair = spanPx > pairFrom; // water is one stretched painting up to 500 px: mirrored ripples read as a join
                 float cy = (a.y + b.y) / 2 + 4 * Space.Scale;
                 if (pair && painted)
                 {
@@ -561,8 +561,8 @@ namespace BoLike.Game
                     sr.sprite = sprite; sr.color = painted ? Color.white : fill; sr.sortingOrder = Space.OrderGround + 3;
                 }
             }
-            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.3f, 0.72f, 0.98f, 0.5f), "terrain_water", 66f);
-            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.88f, 0.97f, 1f, 0.55f), "terrain_ice", 92f);
+            if (f.water != null) foreach (var sp in f.water) Strip(sp, new Color(0.3f, 0.72f, 0.98f, 0.5f), "terrain_water", 66f, 500f);
+            if (f.ice != null) foreach (var sp in f.ice) Strip(sp, new Color(0.88f, 0.97f, 1f, 0.55f), "terrain_ice", 92f, 570f);
         }
 
         /// <summary>黑暗房 / 章魚墨汁: darkness over the field with a lit circle around the hero. Drawn under the effects
