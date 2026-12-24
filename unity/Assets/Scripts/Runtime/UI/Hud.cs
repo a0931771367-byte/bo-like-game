@@ -241,6 +241,9 @@ namespace BoLike.UI
                 // boss_hp_frame is 1440×192 at 2x: name plate on top, a 1368×52 track centred at y 124.
                 const float s = 600f / 1440f;
                 y = 70;
+                // Narrow screens (4:3): the 600 px bar would sit on the gold and stardust counters, so it drops below them.
+                var mc = Camera.main;
+                if ((mc != null ? mc.aspect : Screen.width / (float)Mathf.Max(1, Screen.height)) < 1.55f) y = 112;
                 bossFrame = UiKit.Sprite(layer, F("boss_hp_frame"), 0, y, 1440 * s, 192 * s, UiKit.TopCenter, UiKit.TopCenter);
                 bossBar = Fill(layer, F("boss_hp_fill"), -1368 * s / 2, y + 98 * s, 1368 * s, 52 * s, UiKit.TopCenter);
                 bossBar.rectTransform.pivot = UiKit.TopLeft;

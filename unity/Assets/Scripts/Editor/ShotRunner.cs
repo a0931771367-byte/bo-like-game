@@ -143,7 +143,7 @@ namespace BoLike.Editor
             {
                 if (p.state == FighterState.Idle && Time.time > 1.5f && world.AliveEnemies == 0) Pose("idle");
                 if (p.state == FighterState.Attack && p.stateTime > 140 && world.AliveEnemies > 0 && Time.time - stRoomAt > 5f) Pose("attack");
-                if (ultPressed && (p.state == FighterState.CastEnd || (p.state == FighterState.Cast && p.stateTime > 480))) Pose("ult");
+                if (ultPressed && p.state == FighterState.Cast && p.stateTime > 300) Pose("ult");
             }
             if (run.InBossRoom && stage.StartsWith("desertRuins") && world.AliveEnemies > 0 && Time.time - stRoomAt > 4f)
             {

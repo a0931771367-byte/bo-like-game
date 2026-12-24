@@ -131,7 +131,7 @@ namespace BoLike.Game
                         outlines[i] = o;
                     }
                 }
-                if (!e.def.boss)
+                if (!e.def.BigBar) // bosses and mid-bosses use the big bar at the top of the screen
                 {
                     hpBg = MakeSprite("HpBg", view, SpriteBank.Pixel);
                     // 8 px bar inside a dark 2 px frame so it reads on bright backgrounds.

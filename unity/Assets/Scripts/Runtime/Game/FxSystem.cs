@@ -286,15 +286,15 @@ namespace BoLike.Game
             {
                 float px = x + R(-12, 12), py = y - R(0, 6);
                 float rad = (6 + R(0, 6)) * size;
-                var it = Make("Dust", SpriteBank.Circle, px, py, 0xf2ead8, 0.7f, Space.Order(y) + 1, 0.32f + R(0, 0.12f));
+                var it = Make("Dust", size > 1.1f ? SpriteBank.SoftCircle : SpriteBank.Circle, px, py, 0xf2ead8, size > 1.1f ? 0.55f : 0.7f, Space.Order(y) + 1, 0.32f + R(0, 0.12f));
                 float dir = (i % 2 == 1 ? 1 : -1) * (0.5f + R(0, 1));
                 var end = it.start + new Vector3(dir * 0.34f * size, (10 + R(0, 18)) * size * Space.Scale, 0);
                 it.tick = (o, k) =>
                 {
                     float e = EaseOutCubic(k);
                     o.transform.position = Vector3.Lerp(o.start, end, e);
-                    o.transform.localScale = Vector3.one * (rad / 32f) * Mathf.Lerp(1, 1.8f, e);
-                    var c = o.sr.color; c.a = 0.7f * (1 - e); o.sr.color = c;
+                    o.transform.localScale = Vector3.one * (rad / 32f) * Mathf.Lerp(1, size > 1.1f ? 3.2f : 1.8f, e);
+                    var c = o.sr.color; c.a = (size > 1.1f ? 0.55f : 0.7f) * (1 - e); o.sr.color = c;
                 };
             }
         }

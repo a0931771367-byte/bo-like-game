@@ -668,7 +668,7 @@ namespace BoLike.Sim
                     }
                     int col = stone ? 0xc9b28a : ph.action == "submerge" ? 0x6fc3df : 0xb9a6ff;
                     Fx.Ring(x, y, 200, col, y - 1);
-                    Fx.Number(x, y - h - 60, stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : howl ? "嗷嗚——！" : "召喚！", col, true);
+                    Fx.Number(x, y - (howl ? Mathf.Max(h, def.spriteH) + 70 : h + 60), stone ? "石化！" : ph.action == "submerge" ? "潛入水中！" : howl ? "嗷嗚——！" : "召喚！", col, true);
                     world.Sfx.Play(stone ? "guardianPetrify" : howl ? "wolfHowl" : "bossGrowl");
                     if (ph.spawn != null)
                         for (int k = 0; k < ph.spawn.Count; k++)

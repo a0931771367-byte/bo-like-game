@@ -35,6 +35,19 @@ namespace BoLike.Tests
         }
 
         [Test]
+        public void WolfKingRoomIsAlwaysTheThirdRoomOfChapterOne()
+        {
+            var save = new SaveData();
+            foreach (var cls in new[] { "swordsman", "mage", "archer", "merchant", "acolyte", "thief" })
+                for (ulong seed = 1; seed <= 100; seed++)
+                {
+                    var r = RunState.New(cls, save, "grassland-3", seed);
+                    Assert.AreEqual("wolfAmbush", r.roomOrder[2], $"{cls} seed {seed}");
+                    Assert.AreEqual(1, r.roomOrder.Count(id => id == "wolfAmbush"), $"{cls} seed {seed}: once only");
+                }
+        }
+
+        [Test]
         public void AffixesOnlyRollOnStagesClearedBeforeAndNeverInRoomOne()
         {
             var fresh = new SaveData();
